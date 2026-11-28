@@ -65,7 +65,7 @@
         }
         click(el, label, pointer = false, resuming = false) {
             const handoff=this.e.manual;
-            if (!enabled(el) || !this.e.running&&!this.e.nurseryAssist?.idleAccess || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
+            if (!enabled(el) || !this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
             this.lastClick = Date.now();
             if (pointer) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
             el.click(); this.e.action = label; return true;
@@ -83,12 +83,13 @@
             if (visible($(`#screen-${screen}.active`))) {this.navigation=null;return true;}
             const tab = $(`#tabs [data-screen="${screen}"]`);
             if (tab?.classList.contains('locked') || tab?.classList.contains('hold')) {this.navigation=null;this.e.status=tab.dataset.why||'目标页面尚未开放，请满足游戏解锁条件';this.e.lastProgress=Date.now();return false;}
-            if(!this.e.running&&!this.e.nurseryAssist?.idleAccess||this.e.manual||pageHidden())return false;
+            if(!this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam||this.e.manual||pageHidden())return false;
             const now=Date.now(),name={map:'进度',adventure:'冒险',raid:'团体战',team:'队伍 / PC',pension:'培育屋',underground:'地下通道',shop:'商店'}[screen]||screen;
             if(this.navigation?.screen!==screen)this.navigation={screen,name,started:now,attempts:0,nextAt:now};
             const task=this.navigation;
             if(now-task.started>=60000){
                 this.navigation=null;
+                if(this.importTeam)throw Error('打开游戏地图超时');
                 if(this.e.nurseryAssist?.idleAccess)this.e.nurseryAssist.cancelIdle();
                 else this.e.failTask(`无法打开${name}页面：入口缺失或切换未响应，请检查游戏页面后继续`);
                 return false;
@@ -111,11 +112,11 @@
             return navigate(tab);
         }
         input(el, value, label) {
-            if (!enabled(el) || !this.e.running || this.e.manual || pageHidden() || Date.now()-this.lastClick<GAME_ACTION_GAP) return false;
+            if (!enabled(el) || !this.e.running&&!this.importTeam || this.e.manual || pageHidden() || Date.now()-this.lastClick<GAME_ACTION_GAP) return false;
             this.lastClick=Date.now(); el.value=value; el.dispatchEvent(new Event('input',{bubbles:true})); this.e.action=label; return true;
         }
         drag(source, target, label) {
-            if (!enabled(source) || !enabled(target) || !this.e.running || this.e.manual || pageHidden() || Date.now()-this.lastClick<GAME_ACTION_GAP) return false;
+            if (!enabled(source) || !enabled(target) || !this.e.running&&!this.importTeam || this.e.manual || pageHidden() || Date.now()-this.lastClick<GAME_ACTION_GAP) return false;
             const a=source.getBoundingClientRect(),b=target.getBoundingClientRect(),pointer={bubbles:true,pointerId:927,pointerType:'mouse',isPrimary:true,button:0};
             const from={clientX:a.left+a.width/2,clientY:a.top+a.height/2},to={clientX:b.left+b.width/2,clientY:b.top+b.height/2};
             this.lastClick=Date.now();
@@ -671,7 +672,7 @@
         }
         factoryTeam(s,own){
             const now=Date.now(),background=own.type==='backgroundUnderTeam',under=background||own.type==='underTeam',desired=own.uids||[],teamKey=own.teamKey||'candy',current=s.eventTeams?.[teamKey]||[],search=$('#evt-search'),grid=$('#evt-pc'),sort=$('#evt-sort'),eff=$('#evt-eff');
-            const elite=own.type==='eliteTeam',legend=own.type==='legendEliteTeam',facility=under?'地下探险':elite?'精英联盟':legend?'精英传说战':'糖果工厂';
+            const imported=own.type==='simulatorTeam',elite=own.type==='eliteTeam',legend=own.type==='legendEliteTeam',facility=under?'地下探险':elite?'精英联盟':legend||imported?'精英传说战':'糖果工厂';
             if(legend){
                 const context=legendEliteContext(s,own.zoneId,own.tier,now);
                 if(!context||s.adv.zone||this.pendingMap?.row.id!==own.zoneId||(Number(s.elite?.[own.zoneId]?.t)||0)+1!==own.tier||
@@ -689,6 +690,7 @@
                 return true;
             }
             const fail=reason=>{
+                if(imported)throw Error(reason);
                 if(!background){this.e.failTask(reason);return true;}
                 const task=this.e.services.underground;
                 if(task){task.returning=true;task.teamReady=false;}
@@ -718,6 +720,7 @@
                 if(sort&&sort.value!==own.sortBefore){sort.value=own.sortBefore;sort.dispatchEvent(new Event('change',{bubbles:true}));return true;}
                 if(eff&&eff.classList.contains('on')!==own.effBefore){this.click(eff,'恢复'+facility+'配队筛选');return true;}
                 if(this.click($('#evt-pick [data-evt-close]'),'保存'+facility+'专属队伍')){
+                    if(imported){own.closed=true;return true;}
                     this.ownedDialog=null;finishUnderSpecialReview(this.e,teamKey);
                     if(background){const task=this.e.services.underground;task.teamReady=true;task.editorOpen=false;this.e.log('后台地下安全队伍已配置，派遣前再次核对占用');this.e.persist();}
                     else if(elite)this.e.log('已确认'+this.e.automation.elitePlan.label+'专属队伍');

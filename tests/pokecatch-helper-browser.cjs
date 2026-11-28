@@ -89,6 +89,10 @@ async function main() {
         const html = path.join(taskDir, 'fixture.html'); fs.writeFileSync(html, fixture()); await send('Page.navigate', { url: pathToFileURL(html).href });
         for (let n = 0; n < 60 && !await evaluate('!!window.__pcTest'); n++) await delay(100);
         assert.equal(await evaluate('!!window.__pcTest'), true);
+        if(process.argv.includes('--import-team-only')){
+            await require('./fixtures/pokecatch-import-team-ui.cjs')(evaluate);
+            assert.deepEqual(errors,[]);console.log('PASS: imported elite party and order persisted through the native picker.');return;
+        }
         if(process.argv.includes('--boss-moves-only')){
             await require('./fixtures/pokecatch-boss-moves-ui.cjs')(evaluate);
             assert.deepEqual(errors,[]);console.log('PASS: boss move settings, native list redraw, status transitions and restoration.');return;

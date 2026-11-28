@@ -1031,6 +1031,7 @@
             return true;
         }
         start(resume=false,daily=false) {
+            if(this.importingTeam){this.status='正在应用模拟器阵容';return;}
             if (this.running) return;
             let controlDenied=false;
             try {

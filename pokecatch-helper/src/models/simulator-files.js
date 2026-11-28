@@ -46,9 +46,9 @@
             inZone:!!s.adv?.zone,levelLimit:Number.isInteger(lvl)&&lvl>=1&&lvl<=100?lvl:null,
             learnedPower:s.mons.filter(m=>m.learn&&aliases.has(m.uid)).map(m=>aliases.get(m.uid))};
     }
-    async function simulatorBox(s,settings,now,build,resources=false,identity=simIdentity){
+    async function simulatorBox(s,settings,now,build,resources=false,identity=simIdentity,observe){
         const raw=new WeakMap(),aliases=new Map();
-        const box=boxSnapshot(s,settings,now,build,(alias,m,row)=>{raw.set(row,m);aliases.set(m.uid,alias);});
+        const box=boxSnapshot(s,settings,now,build,(alias,m,row)=>{raw.set(row,m);aliases.set(m.uid,alias);observe?.(alias,m);});
         const trainer=s.trainer?.id;
         const space=await identity(typeof trainer==='string'&&trainer||typeof trainer==='number'&&String(trainer)||null,[...aliases.keys()]);
         const zone=s.adv?.zone;const observedTarget=Number.isSafeInteger(zone?.id)&&Number.isInteger(zone.elite)&&zone.elite>=1&&zone.elite<=5?zone.id+'/'+(Number.isSafeInteger(zone.foe)?zone.foe:zone.id)+'/'+zone.elite:'unknown';

@@ -257,6 +257,10 @@
     },
     {
       "kind": "source",
+      "file": "src/ui/simulator-team.js"
+    },
+    {
+      "kind": "source",
       "file": "src/ui/mount.js"
     }
   ]

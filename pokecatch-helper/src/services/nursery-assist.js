@@ -104,7 +104,7 @@
         }
         idleStep(now=Date.now()){
             const e=this.e;
-            if(!this.key||e.running||!this.enabled&&!this.feed&&!this.idleAutomation.state.eggService)return;
+            if(!this.key||e.running||e.importingTeam||!this.enabled&&!this.feed&&!this.idleAutomation.state.eggService)return;
             if(!e.ownsGameTab()){this.note='等待当前游戏标签页取得控制权';return;}
             const s=e.read(),a=s?.adv;
             if(!a||accountId(s)!==e.account||a.layout!==DATA.layout)return;

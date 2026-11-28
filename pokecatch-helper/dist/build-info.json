@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "version": "8.8.5",
-  "scriptSha256": "152ab2e5402500a34d097ed0885fd7c12f489209e4dba29e3dadd2d66bf14a92",
-  "metadataSha256": "fb8b14710f28f4383aedf8f3836debd0762343058164db080428161fa6ec540e",
+  "version": "8.8.6",
+  "scriptSha256": "6a35ecce4b844d74667e971a434c8e63d5ea5b3899fe5f9a593f91b4314f9b84",
+  "metadataSha256": "4a6232d72ada8f45d34e05bca7af250bd7df7b78f2bfd01737ee92ed60403059",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "4b8866fc99456672df07b81b969d7dfa6b9cc040b00d596a5f24888fc1a927e0"
+      "sha256": "aab3ebfa2d375406024a41da7df6f8e5d8c32825fda5b2a8cb40a185d8dc08b9"
     },
     {
       "file": "build.manifest.json",
-      "sha256": "966cef99660154c8100539f6c4f8be3f6b33ace5fff6db4729d56e6b70018aa0"
+      "sha256": "0d288ab2fac46cbdb12d400b27977a1ea4e7dc7d00ad02213d2b016bd5f4b55f"
     },
     {
       "file": "userscript.header.txt",
@@ -86,7 +86,7 @@
     },
     {
       "file": "src/services/nursery-assist.js",
-      "sha256": "ba1811ba1ffb834cbc63c010addeaaf9c1dfd009c9fd8be29ea0c2d16e8189d3"
+      "sha256": "d7084606065aa7bba47ceecf4c6ff60adfe9928aca556c210045c2bed05af26b"
     },
     {
       "file": "data/weather.json",
@@ -122,7 +122,7 @@
     },
     {
       "file": "src/models/simulator-files.js",
-      "sha256": "2d35c6b02a37a11506f5dc3f78484882111045d99e001d0cf67e1fcf3224f3a3"
+      "sha256": "cab564433bee35da9633fd75668ba121f800a457d23f8fa79c881d06d6745890"
     },
     {
       "file": "data/evolution.json",
@@ -190,7 +190,7 @@
     },
     {
       "file": "src/runtime/dom-driver.js",
-      "sha256": "9cde689de4aa35b41a877663d0322352564e65c65782ce92e9d3820a6b56db75"
+      "sha256": "a38f2f256de03477b0f45786328218e5ae87e9403875224a6777a1de70175c8d"
     },
     {
       "file": "src/runtime/automation.js",
@@ -202,7 +202,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "0d32373c8ea3772176210d0d1bb5cf99efcb752fa9bbfa60a3aa9fd0dc2cdee3"
+      "sha256": "1cc694bdca6332bacd989d70abdefefe2d21a53cf75e68c04717b36cd2fa5c5c"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -261,8 +261,12 @@
       "sha256": "de9de875e0794958691426433419d8881d31ba046b6d960f0a1bace13b4f5556"
     },
     {
+      "file": "src/ui/simulator-team.js",
+      "sha256": "8c8fc4b6f98d5f00ec84169fab2c0429bd86b2d25f827abf0177083b10cd261b"
+    },
+    {
       "file": "src/ui/mount.js",
-      "sha256": "9893c7a0eec933cd68db611e678a9c5ee986369c38bfcbd5da7bae6a9b24b8e1"
+      "sha256": "ed67fc530dd926b1440c220e64dbf4399398b65710ba3810743864795d52fc6d"
     }
   ]
 }

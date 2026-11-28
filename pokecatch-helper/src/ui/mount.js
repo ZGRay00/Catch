@@ -297,7 +297,7 @@
                 <div class="hint">默认空闲 15 秒后继续。只读信息卡可自动关闭；正在输入、需要选择的弹窗或手动活动结束前保持等待。关闭自动恢复后，手动操作会直接停止助手。</div>
                 <div class="hint">停止助手会停止规划与点击；游戏自身的战斗和地图循环仍会继续。可在停止后恢复启动前的循环。</div>
             </details>
-            <div class="actions"><button type="button" id="simulator-export">导出模拟器 Box</button><span class="hint">在游戏的方块首领页导出，可带入当日首领、口味和方块队。</span><label><input type="checkbox" id="simulator-resources">附培养资源（当前钱包金币、进化道具、升阶宝石、口味糖果）</label><button type="button" id="simulator-reset-scope">重建匿名身份空间</button><button type="button" id="simulator-plan-open">核对挑战方案</button><input hidden type="file" accept=".json" id="simulator-plan-file"><section id="simulator-review"></section><button id="export">导出诊断</button><button id="reset">清除采样</button><button id="restore">恢复原循环</button><button id="export-profile">导出配置</button><button id="import-profile">导入配置</button><input id="profile-file" type="file" accept="application/json,.json" hidden></div><div class="hint" id="box-export-result" role="status"></div><div class="hint update-source">更新来源：<a href="https://github.com/ZGRay00/Catch" target="_blank" rel="noopener noreferrer">ZGRay00/Catch</a> · 安装新版后刷新游戏</div><div class="hint warn" id="build"></div></section></div></section>`;
+            <div class="actions"><button type="button" id="simulator-export">导出模拟器 Box</button><span class="hint">在游戏的方块首领页导出，可带入当日首领、口味和方块队。</span><label><input type="checkbox" id="simulator-resources">附培养资源（当前钱包金币、进化道具、升阶宝石、口味糖果）</label><button type="button" id="simulator-reset-scope">重建匿名身份空间</button><button type="button" id="simulator-plan-open">导入挑战方案</button><button type="button" id="simulator-paste-open">粘贴模拟器阵容</button><div id="simulator-paste" hidden><label>模拟器复制的阵容<textarea id="simulator-team-text" rows="6"></textarea></label><label>精英首领<select id="simulator-team-zone"></select></label><button type="button" id="simulator-paste-review">匹配阵容</button></div><input hidden type="file" accept=".json" id="simulator-plan-file"><section id="simulator-review"></section><button id="export">导出诊断</button><button id="reset">清除采样</button><button id="restore">恢复原循环</button><button id="export-profile">导出配置</button><button id="import-profile">导入配置</button><input id="profile-file" type="file" accept="application/json,.json" hidden></div><div class="hint" id="box-export-result" role="status"></div><div class="hint update-source">更新来源：<a href="https://github.com/ZGRay00/Catch" target="_blank" rel="noopener noreferrer">ZGRay00/Catch</a> · 安装新版后刷新游戏</div><div class="hint warn" id="build"></div></section></div></section>`;
         document.body.appendChild(host);
         const query = sel => root.querySelector(sel); let tab = 'maps', drag = null, miniDraggedAt = 0,category='adventure',lastMode='',editingJob=null,settingsViewKey='',viewSignature=null,queueSignature=null,queueError='';
         const newQueueJob=Symbol('new queue job');
@@ -1653,9 +1653,9 @@
             try{link.click();}
             finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
         }
-        const readSimBox=async()=>{
-            const s=engine.read();if(!s?.adv)throw Error('请先加载存档');
-            return simulatorBox(s,accountId(s)===engine.account?engine.settings:DEFAULTS,Date.now(),window.BUILD,query('#simulator-resources').checked);
+        const readSimBox=async(observe,s=engine.read())=>{
+            if(!s?.adv)throw Error('请先加载存档');
+            return simulatorBox(s,accountId(s)===engine.account?engine.settings:DEFAULTS,Date.now(),window.BUILD,query('#simulator-resources').checked,simIdentity,observe);
         };
         query('#simulator-export').onclick=async()=>{const status=query('#box-export-result');try{const box=await readSimBox();downloadJson(box,'pokecatch-simulator-box.json');
             const flagged=box.members.filter(m=>m.fieldDiagnostics).length;
@@ -1663,35 +1663,98 @@
         query('#simulator-reset-scope').onclick=async()=>{if(!confirm('重建当前存档的匿名身份空间？旧方案将需要手动核对。'))return;
             try{const s=engine.read();if(!s?.trainer?.id)throw Error('当前存档身份未知');await simIdentity(String(s.trainer.id),(s.mons??[]).map(m=>m.uid),true);
                 query('#box-export-result').textContent='已重建身份空间，请重新导出 Box。';}catch(e){query('#box-export-result').textContent=e.message;}};
+        const importPanel=query('#simulator-review'),zonePicker=query('#simulator-team-zone');
+        zonePicker.add(new Option('请选择目标首领',''));
+        for(const z of DATA.zones.filter(z=>LEGEND_ELITE.zones[z.id]))zonePicker.add(new Option(z.monName||MONS.get(z.id)?.name,String(z.id)));
+        let importRevision=0;
+        query('#simulator-paste-open').onclick=()=>{const form=query('#simulator-paste');form.hidden=!form.hidden;if(!form.hidden)query('#simulator-team-text').focus();};
         query('#simulator-plan-open').onclick=()=>query('#simulator-plan-file').click();
-        query('#simulator-plan-file').onchange=async event=>{
-            const file=event.target.files?.[0];event.target.value='';if(!file)return;
-            const panel=query('#simulator-review');try{
-                if(file.size>256*1024)throw Error('方案文件超过 256 KiB');
-                const plan=readSimulatorPlan(await file.text()),box=await readSimBox(),{rows,same}=await reviewSimulatorPlan(plan,box);
+        query('#simulator-paste-review').onclick=()=>reviewTeam(null,query('#simulator-team-text').value);
+        query('#simulator-plan-file').onchange=event=>{
+            const file=event.target.files?.[0];event.target.value='';if(file)reviewTeam(file);
+        };
+        async function reviewTeam(file,text){
+            if(engine.importingTeam)return;
+            const revision=++importRevision,panel=importPanel;
+            panel.textContent='正在匹配存档个体…';
+            try{
+                if(file?.size>256*1024)throw Error('方案文件超过 256 KiB');
+                const plan=file?readSimulatorPlan(await file.text()):null;
+                const zoneId=Number(plan?plan.target.split('/')[0]:zonePicker.value);
+                const zone=DATA.zones.find(z=>z.id===zoneId&&LEGEND_ELITE.zones[z.id]);
+                if(!zone)throw Error(file?'未识别此精英首领':'请选择要配置的精英首领');
+                const save=engine.read(),account=accountId(save),native=new Map();
+                const box=await readSimBox((alias,mon)=>native.set(alias,mon.uid),save);
+                const {rows,same}=plan?await reviewSimulatorPlan(plan,box):{rows:copiedSimulatorTeam(text,box),same:false};
+                if(revision!==importRevision)return;
                 const content=document.createElement('div'),line=text=>{const p=document.createElement('p');p.textContent=text;content.append(p);return p;};
-                line('挑战方案 · '+plan.target+' · '+plan.conditions.weather+' / '+plan.conditions.phase+' · 模拟 '+plan.sample.wins+'/'+plan.sample.trials);
-                for(const a of plan.training.actions)line('手动补练 · 第 '+a.position+' 位 Lv.'+a.from+' → '+a.to+' · 经验 '+(a.xp??'未知'));
-                if(!same)line('身份空间不同或旧版 Box，请逐只手工确认。');
+                line('目标专属队伍 · '+zone.monName);
+                if(plan)line('挑战方案 · '+plan.target+' · '+plan.conditions.weather+' / '+plan.conditions.phase+' · 模拟 '+plan.sample.wins+'/'+plan.sample.trials);
+                for(const a of plan?.training.actions??[])line('手动补练 · 第 '+a.position+' 位 Lv.'+a.from+' → '+a.to+' · 经验 '+(a.xp??'未知'));
+                if(plan&&!same)line('身份空间不同或旧版 Box，请逐只手工确认。');
                 if(box.rules.autoTeam||box.rules.activeSwitch)line('助手自动配队或切换已开启，可能覆盖推荐队。');
-                for(const key of ['weather','phase'])if(plan.conditions[key]!==box.conditionsSnapshot[key])line(key+' · 当前 '+box.conditionsSnapshot[key]+'，请核对方案条件。');
+                for(const key of ['weather','phase'])if(plan&&plan.conditions[key]!==box.conditionsSnapshot[key])line(key+' · 当前 '+box.conditionsSnapshot[key]+'，请核对方案条件。');
+                for(const r of rows){
+                    if(!plan)continue;
+                    if(r.mon&&(r.mon.id!==r.m.profile.id||r.mon.shiny!==r.m.profile.shiny)){
+                        r.mon=null;r.choices=box.members.filter(m=>m.id===r.m.profile.id);
+                    }
+                    r.choices=r.choices.filter(m=>m.shiny===r.m.profile.shiny&&m.availability.state==='available');
+                }
                 const selected=rows.map(r=>r.mon?.uid),messages=[];
                 const status=document.createElement('p'),done=document.createElement('button');
-                const refresh=()=>{done.disabled=selected.some(a=>!a)||new Set(selected).size!==rows.length;status.textContent=done.disabled?'尚有缺失、重复或待确认成员':selected.join(',')===box.activeTeam.join(',')?'当前队及顺序一致':'当前队与推荐队不同，请手动调整。';};
+                const apply=document.createElement('button'),cancel=document.createElement('button');
+                apply.type=cancel.type='button';apply.textContent='应用到游戏队伍';cancel.textContent='取消应用';cancel.hidden=true;
+                const refresh=()=>{
+                    done.disabled=selected.some(a=>!a)||new Set(selected).size!==rows.length;
+                    apply.disabled=done.disabled||selected.some(a=>!native.has(a));
+                    const saved=box.conditionsSnapshot.eliteTeams?.[zone.id]||[];
+                    status.textContent=done.disabled?'请确认每个位置对应的个体':JSON.stringify(selected)===JSON.stringify(saved)?'当前首领专属队伍及顺序一致':'成员已匹配，可应用到首领专属队伍';
+                };
+                apply.onclick=async()=>{
+                    if(engine.importingTeam||revision!==importRevision)return;
+                    if(accountId(engine.read())!==account){status.textContent='当前存档已切换，请重新导入';return;}
+                    if(engine.running||engine.suspended){
+                        if(!confirm('停止当前助手任务并应用这支精英队伍？'))return;
+                        engine.stop('应用模拟器阵容');
+                    }
+                    const job=new AbortController(),abort=()=>job.abort();
+                    life.signal.addEventListener('abort',abort,{once:true});
+                    const interrupt=event=>{if(event.isTrusted&&!event.composedPath().includes(host))abort();};
+                    for(const name of ['pointerdown','keydown','wheel'])document.addEventListener(name,interrupt,{capture:true,signal:job.signal});
+                    cancel.onclick=abort;cancel.hidden=false;apply.disabled=true;
+                    for(const select of content.querySelectorAll('select'))select.disabled=true;
+                    try{
+                        const party=selected.map(alias=>{
+                            const member=box.members.find(m=>m.uid===alias);
+                            return {uid:native.get(alias),id:member.id,shiny:member.shiny};
+                        });
+                        await applySimulatorTeam(engine,account,zone,party,job.signal,msg=>status.textContent=msg);
+                        status.textContent='已应用 · '+zone.monName+'专属队伍的 '+party.length+' 个位置已与游戏存档核对';
+                    }catch(error){
+                        const live=engine.read(),party=live?.eventTeams?.['zone:'+zone.id]||[];
+                        const matched=selected.filter((alias,i)=>native.get(alias)===party[i]).length;
+                        status.textContent='应用未完成 · '+error.message+(live&&accountId(live)===account?' · 存档中 '+matched+'/'+selected.length+' 个位置一致':'');
+                    }
+                    finally{
+                        abort();life.signal.removeEventListener('abort',abort);cancel.hidden=true;apply.disabled=false;
+                        for(const select of content.querySelectorAll('select'))select.disabled=false;
+                    }
+                };
                 for(const [i,r] of rows.entries()){
                     const label=(i+1)+'. '+r.m.name+(r.m.profile.shiny?' ✦ 异色':'')+' Lv.'+r.m.profile.level+' · '+r.m.profile.rank+' 阶';messages.push(label);line(label);
                     const describe=m=>{const dif=Object.keys(r.m.profile).filter(k=>simCanonical(simProfile(m)[k])!==simCanonical(r.m.profile[k]));return (m.fieldDiagnostics?'当前存档字段异常 · '+Object.keys(m.fieldDiagnostics).join('、')+' · ':'')+(dif.length?'字段变化 '+dif.join('、'):'画像相符')+(m.availability.state==='available'?'':' · 成员被占用或状态未知');};
                     if(r.m.sources){const supplied=Object.entries(r.m.sources).filter(([,v])=>['user-supplied','model-assumption'].includes(v));if(supplied.length)line('按模型假设或手动补充 · '+supplied.map(([k])=>k).join('、'));}
-                    if(r.mon)line(describe(r.mon));else{const sel=document.createElement('select'),details=line(r.choices.length?'请选择具体个体':'存档中没有此成员');sel.add(new Option('待确认',''));for(const m of r.choices)sel.add(new Option(m.name+' '+(m.shiny?'✦ 异色 ':'')+'Lv.'+m.level+' · '+m.rank+'阶 · '+m.uid,m.uid));content.append(sel);
-                        sel.onchange=()=>{selected[i]=sel.value;const m=r.choices.find(m=>m.uid===sel.value);details.textContent=m?describe(m):'待确认';refresh();};}
+                    if(r.mon)line(plan?describe(r.mon):'已匹配');else{const sel=document.createElement('select'),details=line(r.choices.length?'请选择具体个体':'存档中没有此成员');sel.add(new Option('待确认',''));for(const m of r.choices)sel.add(new Option(m.name+' '+(m.shiny?'✦ 异色 ':'')+'Lv.'+m.level+' · '+m.rank+'阶 · '+m.uid,m.uid));content.append(sel);
+                        sel.onchange=()=>{selected[i]=sel.value;const m=r.choices.find(m=>m.uid===sel.value);details.textContent=m?(plan?describe(m):'已选择 '+m.uid):'待确认';refresh();};}
                 }
                 const copy=document.createElement('button');copy.textContent='复制核对清单';copy.onclick=()=>navigator.clipboard.writeText(messages.join('\n'));
                 done.textContent='标记已核对';done.onclick=()=>{status.textContent='已由玩家核对 · '+new Date().toLocaleTimeString();};
                 const share=document.createElement('button');share.textContent='导出分享问题包';
                 share.onclick=()=>{if(confirm('分享文件包含队伍画像、条件和模拟结果，仍可能被识别。继续导出？'))downloadJson({format:'pokecatch-team-review-share',schema:1,target:plan.target,conditions:plan.conditions,
                     team:plan.team.map(m=>({profile:m.profile})),sample:plan.sample,engine:plan.engine,rules:plan.rules},'pokecatch-review-share.json');};
-                content.append(status,copy,done,share);refresh();panel.replaceChildren(content);
-            }catch(e){panel.textContent='无法核对 · '+e.message;}
+                content.append(status,apply,cancel,copy,done);if(plan)content.append(share);refresh();panel.replaceChildren(content);
+            }catch(e){if(revision===importRevision)panel.textContent='无法导入 · '+e.message;}
         };
         query('#export').onclick=()=>{
             const s=engine.state,diagnostic={version:VERSION,build:window.BUILD,dataBuild:DATA.build,mechanismBuild:DATA.economy.build,mechanismChecked:DATA.economy.checked,settings:engine.settings,status:engine.status,flow:engine.automation.state,services:engine.services,execution:taskExecutionState(s,engine),preparation:engine.preparation,queue:engine.queue,budget:{spent:engine.budget.spent,used:engine.budget.used},game:s?.adv?{chapter:s.adv.chapter,unlocked:s.adv.unlocked,layout:s.adv.layout,event:s.adv.event?.raid?'raid':!!s.adv.event,zone:s.adv.zone?.id,money:s.money,teamSize:s.team?.length}:null,metrics:engine.metrics,logs:engine.logHistory()};

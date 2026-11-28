@@ -58,17 +58,17 @@ test('the new permissions default off and only survive for the account that enab
     const storage={getItem:key=>data.get(key)??null,setItem:(key,value)=>data.set(key,String(value)),removeItem:key=>data.delete(key)};
     const e=new H.Engine(storage);
     e.loadAccount(s);
-    assert.deepEqual(e.nurseryAssist.prefs,{idleHatch:false,autoFeed:false,allowReferenceFeed:false});
+    assert.deepEqual(e.nurseryAssist.prefs,{routeBerries:false,idleHatch:false,autoFeed:false,allowReferenceFeed:false});
     e.nurseryAssist.set('autoFeed',true);
     // Older installations saved the two existing permissions without this opt-in.
     storage.setItem(e.nurseryAssist.key,JSON.stringify({idleHatch:false,autoFeed:true}));
     const reload=new H.Engine(storage);reload.loadAccount(s);
-    assert.deepEqual(reload.nurseryAssist.prefs,{idleHatch:false,autoFeed:true,allowReferenceFeed:false});
+    assert.deepEqual(reload.nurseryAssist.prefs,{routeBerries:false,idleHatch:false,autoFeed:true,allowReferenceFeed:false});
     reload.nurseryAssist.set('allowReferenceFeed',true);
     e.nurseryAssist.refresh();
-    assert.deepEqual(e.nurseryAssist.prefs,{idleHatch:false,autoFeed:true,allowReferenceFeed:true});
+    assert.deepEqual(e.nurseryAssist.prefs,{routeBerries:false,idleHatch:false,autoFeed:true,allowReferenceFeed:true});
     const other={...s,trainer:{id:'other',since:1234}};
     storage.setItem('gachamon-save-v1',JSON.stringify(other));
     reload.loadAccount(other);
-    assert.deepEqual(reload.nurseryAssist.prefs,{idleHatch:false,autoFeed:false,allowReferenceFeed:false});
+    assert.deepEqual(reload.nurseryAssist.prefs,{routeBerries:false,idleHatch:false,autoFeed:false,allowReferenceFeed:false});
 });

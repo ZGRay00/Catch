@@ -1,5 +1,5 @@
     const NURSERY_AUTOMATION_KEY=PREFIX+'nursery-auto:';
-    const NURSERY_AUTOMATION_DEFAULTS={idleHatch:false,autoFeed:false,allowReferenceFeed:false};
+    const NURSERY_AUTOMATION_DEFAULTS={idleHatch:false,autoFeed:false,allowReferenceFeed:false,routeBerries:false};
 
     function nurseryFeedPlan(s,options={}){
         const p=s?.pension,build=options.build,parents=p?.mons;
@@ -43,13 +43,14 @@
             this.prefs={...NURSERY_AUTOMATION_DEFAULTS};
             this.note='';
         }
-        get enabled(){return this.prefs.idleHatch||this.prefs.autoFeed;}
+        get enabled(){return this.prefs.idleHatch||this.prefs.autoFeed||this.prefs.routeBerries;}
         load(){
             this.key=NURSERY_AUTOMATION_KEY+this.e.account;
             this.cancelIdle();
             const previous=this.feedReceipt();
             this.feed=previous?.attempt&&!previous.confirmed?{...previous,screen:null}:null;
             this.uiRetry=null;
+            this.routeForecastCache={};
             this.note='';
             this.refresh();
         }
@@ -110,6 +111,7 @@
             if(this.priorityFeed(s,now,{idle:true}))return;
             if(e.suspended||e.checkpoint?.wanted&&e.settings.resumeOnReload||pageHidden()||now<this.manualUntil||
                 this.blocked()||a.paused||backgroundActivityBlock(a,'eggs'))return;
+            if(!this.idleAutomation.state.eggService&&this.routeBerryStep(s,now,true))return;
             const service=this.idleAutomation.state.eggService;
             const due=this.prefs.idleHatch&&!service?readyBackgroundEggs(s,now):[];
             if(!service&&(!due.length||!this.idleAutomation.hatchChoices(s,due,now).eligible.length))return;
@@ -125,6 +127,34 @@
                 Object.assign(e,{status,lastProgress,action});
                 e.release();
             }
+        }
+        routeBerryStep(s,now,idle=false){
+            const e=this.e;
+            if(!this.prefs.routeBerries||!this.key||this.feed||s.adv.league||s.adv.pending||s.adv.paused||e.manual||e.inputHeld||
+                pageHidden()||this.blocked()||now<this.manualUntil||e.driver.ownedDialog||
+                visible($('#modal-root.open'))||visible($('#evt-pick'))||!e.ownsGameTab())return false;
+            const hashes=gameBundleHashes(),bundle=hashes.size===1?[...hashes][0]:null;
+            if(!WILD_COUNTER_BUNDLES.has(bundle)||!Number.isSafeInteger(s.wildN))return false;
+            const f=wildShinyForecast(s,bundle,now,this.routeForecastCache);
+            const id=nextRouteBerry(s,f,now);
+            if(!id||!idle&&e.budget.check(s,0,1))return false;
+            const key=this.key+':route:'+id,target=JSON.stringify([nurserySeed(s),f.region,s.wildN+f.berryOnly-1]);
+            let receipt;
+            try{receipt=JSON.parse(e.storage.getItem(key)||'null');}catch{}
+            if(receipt?.target===target&&now-receipt.at<DATA.automation.buffMinutes*60000||!e.acquire(now))return false;
+            try{
+                if(idle)this.idleAccess=true;
+                if(!e.ownsGameTab()||e.raw!==e.storage.getItem(SAVE_KEY))return false;
+                if(!e.driver.nav('adventure'))return true;
+                const button=$('#bag-panel .bag-cell[data-k="'+id+'"]'),open=$('#bag-panel .bag-box.folded .zone-head');
+                if(!enabled(button)){return enabled(open)&&e.driver.click(open,'展开路闪树果');}
+                e.storage.setItem(key,JSON.stringify({target,at:now}));
+                const label=id==='starf-berry'?'路闪自动使用星桃果':'路闪自动使用金色蔓莓果';
+                const clicked=idle?e.driver.click(button,label):e.automation.spentClick(button,s,0,1,label);
+                if(!clicked)e.storage.removeItem(key);
+                else e.log(label);
+                return clicked;
+            }finally{if(idle){this.idleAccess=false;e.release();}}
         }
         feedScreen(screen,refresh=false){
             if(this.activeScreen()===screen&&!refresh)return true;

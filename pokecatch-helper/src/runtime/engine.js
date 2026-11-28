@@ -1973,6 +1973,7 @@
                 return;
             }
             const safeBoundary = !s.adv.battle && !s.adv.pending;
+            if(this.nurseryAssist.routeBerryStep(s,now))return;
             if(this.settings.mode==='legend'&&this.settings.legendIds?.length>1&&!this.selectLegendTarget(s,now))return;
             if(this.settings.mode==='roam'||this.settings.mode==='legend'&&!this.settings.legendTier&&DATA.zones.some(zone=>zone.id===this.settings.legendId&&zone.eliteOnly)){
                 this.roaming(s,now);return;
@@ -2025,7 +2026,7 @@
                 const remaining=missingShinies(s,this.settings);
                 const rows=shinyRanking(s,this.settings,this.cooldowns,now),current=rows.find(row=>row.key===this.target?.key);
                 if(rows.length)this.weatherWindow=null;
-                if(safeBoundary&&rows.length&&this.automation.autoBuff(s,now)){this.telemetry.sample=null;return;}
+                if(safeBoundary&&rows.length&&this.automation.autoBuff(s,now,'shiny',remaining)){this.telemetry.sample=null;return;}
                 const alternate=this.huntAlternate(s,current,rows,now);
                 if(current&&current.members.includes(s.adv.chapter)&&this.visit&&!alternate){
                     if(this.restartFarmTail(s,current,now))return;
@@ -2073,7 +2074,7 @@
                     if(stillNeeded.gateItems&&this.restartForPickups(s,stillNeeded,stillNeeded.gateItems,now))return;
                     if(this.restartForRotom(s,stillNeeded,now))return;
                     if(directedHunt&&this.settings.autoTeam&&!stillNeeded.requiredParty?.length&&this.fitTeam(s,now))return;
-                    if(safeBoundary&&stillNeeded.hasWild&&this.automation.autoBuff(s,now)){this.telemetry.sample=null;return;}
+                    if(safeBoundary&&stillNeeded.hasWild&&this.automation.autoBuff(s,now,'dex',stillNeeded.targets.map(t=>t.id))){this.telemetry.sample=null;return;}
                     const limit=stillNeeded.window;
                     const detail=limit?` · 优先 ${MONS.get(limit.id).name}（${limit.place}，至 ${new Date(limit.until).toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}）`:stillNeeded.specialNodesOnly?' · 等待生成目标节点':'';
                     this.status = stillNeeded.prepNote ? `${this.target.name} · ${stillNeeded.prepNote}` :
@@ -2082,7 +2083,7 @@
                 if (!safeBoundary&&!startingBattle&&!(directedHunt&&this.ordinaryBattleKey(s))) {this.waitForHuntBoundary(rows[0]);return;}
                 const next=alternate||rows[0];
                 if (next) {
-                    if(!directedHunt&&safeBoundary&&next.hasWild&&this.automation.autoBuff(s,now)){this.telemetry.sample=null;return;}
+                    if(!directedHunt&&safeBoundary&&next.hasWild&&this.automation.autoBuff(s,now,'dex',next.targets.map(t=>t.id))){this.telemetry.sample=null;return;}
                     this.travelHunt(next,alternate,now); return;
                 }
                 if (!gate && this.settings.legends && !this.settings.dexWeather?.length && now >= this.nextLegend && this.findLegend(s, status, now)) return;

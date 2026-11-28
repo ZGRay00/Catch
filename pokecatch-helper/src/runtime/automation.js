@@ -1419,31 +1419,32 @@
             const open=$('#bag-panel .bag-box.folded .zone-head');if(enabled(open)){d.click(open,'展开冒险消耗品');return;}
             this.fail('当前页面没有可用的树果消耗入口');
         }
-        autoBuff(s,now,mode=this.e.settings.mode){
+        autoBuff(s,now,mode=this.e.settings.mode,routeTargets=[]){
             const cfg=this.e.settings,allowed=mode==='train'?cfg.trainBuff:mode==='money'?cfg.moneyBuff:cfg.autoBuff;
-            const family={money:'money',train:'xp',shiny:'shiny',dex:'dex',roam:'roam',roamCapture:'capture'}[mode];
             const tx=this.state.autoBuffTx;
             if(tx){
                 const confirmed=(Number(s.items?.[tx.id])||0)<tx.stock||(Number(s.stats?.itemOut?.[tx.id])||0)>tx.out||s.buffs?.[tx.family]?.key===tx.id&&!!activeYieldBuff(s,tx.family,now);
                 if(confirmed){delete this.state.autoBuffTx;}
-                else if(now-tx.at<10000){this.e.action='等待增益树果使用确认';this.buffUI=null;return !!allowed&&family===tx.family;}
+                else if(now-tx.at<10000){this.e.action='等待增益树果使用确认';this.buffUI=null;return !!allowed&&(tx.mode?tx.mode===mode:tx.family===({money:'money',train:'xp',shiny:'shiny',dex:'dex',roam:'roam',roamCapture:'capture'})[mode]);}
                 else{
                     if(!tx.warned){tx.warned=true;(this.buffRetry||={})[tx.family]=now+60000;this.e.log('树果使用未确认，保留待核验记录并继续任务');}
                     this.buffUI=null;return false;
                 }
             }
-            if(!allowed||!family){this.buffUI=null;return false;}
+            if(!allowed){this.buffUI=null;return false;}
             if(mode==='train'&&(!selectTrainingBuddy(s,cfg,this.e.preparation,this.e.trainProtected)||Array.isArray(s.road)&&s.road.length&&JSON.stringify(s.road)!==JSON.stringify(s.team))){this.buffUI=null;return false;}
-            if(activeYieldBuff(s,family,now)||this.e.budget.check(s,0,1)||(this.buffRetry?.[family]||0)>now){this.buffUI=null;return false;}
-            const id=Object.keys(DATA.automation.buffs).filter(id=>DATA.automation.buffs[id].family===family&&s.items?.[id]>0).sort((a,b)=>(DATA.automation.buffs[b].mult||0)-(DATA.automation.buffs[a].mult||0))[0];
+            if(this.e.budget.check(s,0,1)){this.buffUI=null;return false;}
+            const id=taskBerryChoices(s,now,mode,routeTargets,this.e.nurseryAssist?.prefs?.routeBerries)
+                .find(key=>s.items?.[key]>0&&(this.buffRetry?.[DATA.automation.buffs[key].family]||0)<=now);
             if(!id){this.buffUI=null;return false;}
+            const family=DATA.automation.buffs[id].family;
             this.buffUI??={family,started:now};
             if(this.buffUI.family!==family)this.buffUI={family,started:now};
             if(now-this.buffUI.started>30000){this.buffUI=null;(this.buffRetry||={})[family]=now+60000;return false;}
             if(!this.page('adventure'))return true;
             const button=$(`#bag-panel .bag-cell[data-k="${id}"]`),open=$('#bag-panel .bag-box.folded .zone-head');
             if(enabled(button)){
-                this.state.autoBuffTx={id,family,stock:Number(s.items[id])||0,out:Number(s.stats?.itemOut?.[id])||0,at:now};
+                this.state.autoBuffTx={id,family,mode,stock:Number(s.items[id])||0,out:Number(s.stats?.itemOut?.[id])||0,at:now};
                 const clicked=this.spentClick(button,s,0,1,`自动使用${family==='xp'?'经验':family==='money'?'金币':'当前任务'}增益树果`);
                 if(!clicked){delete this.state.autoBuffTx;this.e.persist();}this.buffUI=null;return clicked;
             }

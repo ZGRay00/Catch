@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.8.2",
-  "scriptSha256": "1bab2d3cee91e48d96fd5f891776054221aebeba159abca8f3a960e2ed71dcc6",
-  "metadataSha256": "2e3303da80c2b1cbc0378f733c332e6a7666b93311f674e28167c8fb0ec7a7e1",
+  "version": "8.8.3",
+  "scriptSha256": "a9ddbad33b11d5eb9d8b65a57c02da769e0629e678f6d90f81ea4a214de56e74",
+  "metadataSha256": "ccbff28f2f46705852c9238d55093b53c87da85d01f742afdba4550a9fd5b2e7",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "9d6dec3ea80b6fa7f70323777132688ab57b611a8ec2d12da9dae45225d3ec4c"
+      "sha256": "249d0a3234ecb6a65125dd42f496d10cb0f61b1a248301b58084cd9a50c7c48e"
     },
     {
       "file": "build.manifest.json",
@@ -86,7 +86,7 @@
     },
     {
       "file": "src/services/nursery-assist.js",
-      "sha256": "a8014d1bae47c4ea0422231e1550d1cce047e0f0b43e341b56c0ae9ce4b86439"
+      "sha256": "ba1811ba1ffb834cbc63c010addeaaf9c1dfd009c9fd8be29ea0c2d16e8189d3"
     },
     {
       "file": "data/weather.json",
@@ -110,7 +110,7 @@
     },
     {
       "file": "src/models/wild-forecast.js",
-      "sha256": "ef8ecb15f5230efb869f609240505fed6428391c0e4f863449a14d31ffa3cbef"
+      "sha256": "8debb67ecb9e1da9673d3effc635f8a35ee37f2c4e4e2a88c162b8d091b3f48c"
     },
     {
       "file": "src/models/egg-family.js",
@@ -194,7 +194,7 @@
     },
     {
       "file": "src/runtime/automation.js",
-      "sha256": "f7c8c39fbf2064427710f51442784da62eacd550f15b5c880c62b1aa9907127f"
+      "sha256": "362a4e4bb67cd0a32fe759e6a86212a48067fec9d59d7df1d5e60f086a254f5c"
     },
     {
       "file": "src/runtime/level-coach.js",
@@ -202,7 +202,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "6dbbde40092eeb63383ed780431446a520d1ccddc6a6805392d6d9258798fab8"
+      "sha256": "131d449d2fb5efaf3181cfc5cfaf6d08f8999e52f672eb70cf2650cadc254a2f"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -210,7 +210,7 @@
     },
     {
       "file": "src/runtime/node-exports.js",
-      "sha256": "8857960596044d4ce72f9fdb6a15ac61239aec1f4f021cb014846dc043902bbc"
+      "sha256": "0b01cea6017bc254a9128e4eaa4eceb1d1556e38c7711000bb5f79f933ac8158"
     },
     {
       "file": "data/ui-icons.json",
@@ -262,7 +262,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "d9a3b3f6d0429b580a2baca9b2c7e4203b9c423b6209b071da2c3ccd688cd7c1"
+      "sha256": "2e3a5c93c01709eb3c10d4dda9fc6266a7ee642d7a79c0a07246a2ebd667ee79"
     }
   ]
 }

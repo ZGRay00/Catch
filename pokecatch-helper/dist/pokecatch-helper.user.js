@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.8.6
+// @version      8.8.7
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.8.6', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.8.7', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -19432,7 +19432,24 @@
         zonePicker.add(new Option('请选择目标首领',''));
         for(const z of DATA.zones.filter(z=>LEGEND_ELITE.zones[z.id]))zonePicker.add(new Option(z.monName||MONS.get(z.id)?.name,String(z.id)));
         let importRevision=0;
-        query('#simulator-paste-open').onclick=()=>{const form=query('#simulator-paste');form.hidden=!form.hidden;if(!form.hidden)query('#simulator-team-text').focus();};
+        const pasteForm=query('#simulator-paste'),pasteCancel=document.createElement('button');
+        pasteCancel.type='button';pasteCancel.textContent='取消';pasteForm.append(pasteCancel);
+        function dismissImport(file=false){
+            if(engine.importingTeam)return;
+            importRevision++;
+            pasteForm.hidden=true;
+            query('#simulator-team-text').value='';
+            zonePicker.value='';
+            query('#simulator-plan-file').value='';
+            importPanel.replaceChildren();
+            query(file?'#simulator-plan-open':'#simulator-paste-open').focus();
+        }
+        pasteCancel.onclick=()=>dismissImport();
+        query('#simulator-paste-open').onclick=()=>{
+            if(engine.importingTeam)return;
+            if(!pasteForm.hidden){dismissImport();return;}
+            pasteForm.hidden=false;query('#simulator-team-text').focus();
+        };
         query('#simulator-plan-open').onclick=()=>query('#simulator-plan-file').click();
         query('#simulator-paste-review').onclick=()=>reviewTeam(null,query('#simulator-team-text').value);
         query('#simulator-plan-file').onchange=event=>{
@@ -19441,7 +19458,14 @@
         async function reviewTeam(file,text){
             if(engine.importingTeam)return;
             const revision=++importRevision,panel=importPanel;
+            const cancel=document.createElement('button');
+            const dismiss=()=>{
+                if(revision!==importRevision)return;
+                dismissImport(!!file);
+            };
+            cancel.type='button';cancel.textContent='取消导入';cancel.onclick=dismiss;
             panel.textContent='正在匹配存档个体…';
+            panel.append(cancel);
             try{
                 if(file?.size>256*1024)throw Error('方案文件超过 256 KiB');
                 const plan=file?readSimulatorPlan(await file.text()):null;
@@ -19468,8 +19492,8 @@
                 }
                 const selected=rows.map(r=>r.mon?.uid),messages=[];
                 const status=document.createElement('p'),done=document.createElement('button');
-                const apply=document.createElement('button'),cancel=document.createElement('button');
-                apply.type=cancel.type='button';apply.textContent='应用到游戏队伍';cancel.textContent='取消应用';cancel.hidden=true;
+                const apply=document.createElement('button');
+                apply.type='button';apply.textContent='应用到游戏队伍';
                 const refresh=()=>{
                     done.disabled=selected.some(a=>!a)||new Set(selected).size!==rows.length;
                     apply.disabled=done.disabled||selected.some(a=>!native.has(a));
@@ -19487,7 +19511,7 @@
                     life.signal.addEventListener('abort',abort,{once:true});
                     const interrupt=event=>{if(event.isTrusted&&!event.composedPath().includes(host))abort();};
                     for(const name of ['pointerdown','keydown','wheel'])document.addEventListener(name,interrupt,{capture:true,signal:job.signal});
-                    cancel.onclick=abort;cancel.hidden=false;apply.disabled=true;
+                    cancel.textContent='取消应用';cancel.onclick=abort;apply.disabled=true;pasteCancel.disabled=true;
                     for(const select of content.querySelectorAll('select'))select.disabled=true;
                     try{
                         const party=selected.map(alias=>{
@@ -19502,7 +19526,7 @@
                         status.textContent='应用未完成 · '+error.message+(live&&accountId(live)===account?' · 存档中 '+matched+'/'+selected.length+' 个位置一致':'');
                     }
                     finally{
-                        abort();life.signal.removeEventListener('abort',abort);cancel.hidden=true;apply.disabled=false;
+                        abort();life.signal.removeEventListener('abort',abort);cancel.textContent='关闭核对';cancel.onclick=dismiss;apply.disabled=false;pasteCancel.disabled=false;
                         for(const select of content.querySelectorAll('select'))select.disabled=false;
                     }
                 };
@@ -19519,7 +19543,7 @@
                 share.onclick=()=>{if(confirm('分享文件包含队伍画像、条件和模拟结果，仍可能被识别。继续导出？'))downloadJson({format:'pokecatch-team-review-share',schema:1,target:plan.target,conditions:plan.conditions,
                     team:plan.team.map(m=>({profile:m.profile})),sample:plan.sample,engine:plan.engine,rules:plan.rules},'pokecatch-review-share.json');};
                 content.append(status,apply,cancel,copy,done);if(plan)content.append(share);refresh();panel.replaceChildren(content);
-            }catch(e){if(revision===importRevision)panel.textContent='无法导入 · '+e.message;}
+            }catch(e){if(revision===importRevision){panel.textContent='无法导入 · '+e.message;panel.append(cancel);}}
         };
         query('#export').onclick=()=>{
             const s=engine.state,diagnostic={version:VERSION,build:window.BUILD,dataBuild:DATA.build,mechanismBuild:DATA.economy.build,mechanismChecked:DATA.economy.checked,settings:engine.settings,status:engine.status,flow:engine.automation.state,services:engine.services,execution:taskExecutionState(s,engine),preparation:engine.preparation,queue:engine.queue,budget:{spent:engine.budget.spent,used:engine.budget.used},game:s?.adv?{chapter:s.adv.chapter,unlocked:s.adv.unlocked,layout:s.adv.layout,event:s.adv.event?.raid?'raid':!!s.adv.event,zone:s.adv.zone?.id,money:s.money,teamSize:s.team?.length}:null,metrics:engine.metrics,logs:engine.logHistory()};

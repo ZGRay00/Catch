@@ -256,8 +256,8 @@ test('a shiny task waiting for night keeps its boost in inventory',async t=>{
     const {s,e,calls,save}=fixture(t,{shinyId:163}),day=new Date(2026,10,16,12).getTime();Object.assign(s.adv,{chapter:14,unlocked:14});s.travel.to=['johto'];save();
     await e.step(day);assert.equal(e.running,true);assert.match(e.status,/出没时段/);assert.equal(calls.buff,0);e.stop();
 });
-test('an available shiny route still applies its owned boost at a safe boundary',async t=>{
-    const {e,calls}=fixture(t);await e.step();assert.equal(calls.buff,1);assert.equal(e.driver.pendingMap,undefined);e.stop();
+test('an available shiny route proceeds without invoking task berry automation',async t=>{
+    const {e,calls}=fixture(t,{autoBuff:true});await e.step();assert.equal(calls.buff,0);assert.equal(e.running,true);e.stop();
 });
 test('completed dex collection switches to money without consuming a dex boost',async t=>{
     const {s,e,calls,save}=fixture(t,{mode:'dex'});catchAll(s);save();await e.step();assert.equal(calls.buff,0);assert.equal(calls.money,1);e.stop();

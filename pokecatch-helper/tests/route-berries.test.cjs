@@ -14,11 +14,10 @@ test('berry-only ETA window and active item identity',()=>{
     assert.equal(H.nextRouteBerry(s,{...f,verified:false},2000),null);
     assert.equal(H.nextRouteBerry(s,{...f,legacyCounter:true},2000),null);
 });
-test('task berries use the target species and current pool; a timed hunt saves its starf berry',()=>{
+test('dex berries use the target species and current pool; shiny hunting has no task berries',()=>{
     const s=save();
     assert.deepEqual(H.taskBerryChoices(s,0,'dex',[12]),[dex,gold,rare]);
-    assert.deepEqual(H.taskBerryChoices(s,0,'shiny',[12],true),[rare]);
-    assert.deepEqual(H.taskBerryChoices(s,0,'shiny',[12],false),[starf,rare]);
+    assert.deepEqual(H.taskBerryChoices(s,0,'shiny',[12]),[]);
     assert.deepEqual(H.taskBerryChoices(s,0,'dex',[19,248]),[dex,gold]);
     s.buffs.capture={key:gold,until:5};assert.deepEqual(H.taskBerryChoices(s,0,'dex',[19]),[dex]);
 });

@@ -219,8 +219,8 @@
                     <div class="hint">每个新任务单独计数，续跑原任务沿用已花金额和已用份数。每日支出按账号累计，金币保留额每笔检查。</div>
                     <label class="setting"><span><input type="checkbox" data-setting="trainBuff">练级 / 补练自动吃经验树果</span></label>
                     <label class="setting"><span><input type="checkbox" data-setting="moneyBuff">刷钱自动吃金币树果</span></label>
-                    <label class="setting"><span><input type="checkbox" data-setting="autoBuff">补图鉴 / 刷闪 / 游荡自动吃对应树果</span></label>
-                    <p class="hint">补图鉴用迷之果和金色蔓莓果。补图鉴、刷闪时，路线上的稀有目标另用蕉香果。</p>
+                    <label class="setting"><span><input type="checkbox" data-setting="autoBuff">补图鉴 / 游荡自动吃对应树果</span></label>
+                    <p class="hint">补图鉴用迷之果和金色蔓莓果，当前路线有稀有目标时另用蕉香果。</p>
                     <div class="hint">自动吃树果仅使用库存，也受道具使用上限限制。用完后继续原任务。若要购买树果，请指定采购任务。</div>
                 </details>
             </section>

@@ -2026,7 +2026,6 @@
                 const remaining=missingShinies(s,this.settings);
                 const rows=shinyRanking(s,this.settings,this.cooldowns,now),current=rows.find(row=>row.key===this.target?.key);
                 if(rows.length)this.weatherWindow=null;
-                if(safeBoundary&&rows.length&&this.automation.autoBuff(s,now,'shiny',remaining)){this.telemetry.sample=null;return;}
                 const alternate=this.huntAlternate(s,current,rows,now);
                 if(current&&current.members.includes(s.adv.chapter)&&this.visit&&!alternate){
                     if(this.restartFarmTail(s,current,now))return;

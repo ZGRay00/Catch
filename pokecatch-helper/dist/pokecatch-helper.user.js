@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.8.4
+// @version      8.8.5
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.8.4', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.8.5', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -3131,12 +3131,12 @@
     // Game.tierOf(id).key === rare in app.a736e7726c (includes alternate forms).
     const RARE_WILD_SPECIES=new Set([1,2,3,4,5,6,7,8,9,12,15,18,31,34,36,38,45,55,59,62,65,68,71,73,76,78,83,85,89,91,94,95,103,106,107,108,113,114,115,121,122,123,124,125,126,127,128,130,131,132,133,134,135,136,137,138,139,140,141,142,143,147,148,149,152,153,154,155,156,157,158,159,160,169,176,181,182,186,189,190,196,197,198,200,202,208,211,212,213,214,217,225,226,227,229,230,232,233,234,235,237,238,239,240,241,242,246,247,248,252,253,254,255,256,257,258,259,260,267,269,272,275,277,279,282,289,292,295,302,303,306,310,321,330,334,337,338,344,345,346,347,348,349,350,351,354,358,359,365,369,371,372,373,374,375,376,387,388,389,390,391,392,393,394,395,398,402,405,407,408,409,410,411,413,414,416,424,429,430,437,441,442,443,444,445,448,450,452,458,461,462,463,464,465,466,467,468,469,470,471,472,473,474,475,476,477,479,495,496,497,498,499,500,501,502,503,508,511,512,513,514,515,516,521,526,528,529,530,531,534,537,538,539,542,545,550,553,561,564,565,566,567,570,571,576,579,580,581,584,587,594,601,604,609,610,611,612,614,615,620,621,625,626,628,630,633,634,635,636,637,35101,35102,35103,41301,41302,47901,47902,47903,47904,47905]);
     const WILD_FORECAST_LIMIT=30000;
-    function taskBerryChoices(s,now,mode,targets=[],timedShiny=false){
+    function taskBerryChoices(s,now,mode,targets=[]){
         const ordinary=s.adv&&!s.adv.zone&&!s.adv.event&&!s.adv.tower&&!s.adv.league;
         let keys;
-        if(mode==='dex'||mode==='shiny'){
+        if(mode==='dex'){
             if(!ordinary)return [];
-            keys=mode==='dex'?['enigma-berry','golden-razz-berry']:timedShiny?[]:['starf-berry'];
+            keys=['enigma-berry','golden-razz-berry'];
             if(targets.some(id=>RARE_WILD_SPECIES.has(id))){
                 const pool=currentWildPool(s,s.adv.chapter,now);
                 if(targets.some(id=>RARE_WILD_SPECIES.has(id)&&pool.get(id)>0))keys.push('nanab-berry');
@@ -10952,7 +10952,7 @@
             if(!allowed){this.buffUI=null;return false;}
             if(mode==='train'&&(!selectTrainingBuddy(s,cfg,this.e.preparation,this.e.trainProtected)||Array.isArray(s.road)&&s.road.length&&JSON.stringify(s.road)!==JSON.stringify(s.team))){this.buffUI=null;return false;}
             if(this.e.budget.check(s,0,1)){this.buffUI=null;return false;}
-            const id=taskBerryChoices(s,now,mode,routeTargets,this.e.nurseryAssist?.prefs?.routeBerries)
+            const id=taskBerryChoices(s,now,mode,routeTargets)
                 .find(key=>s.items?.[key]>0&&(this.buffRetry?.[DATA.automation.buffs[key].family]||0)<=now);
             if(!id){this.buffUI=null;return false;}
             const family=DATA.automation.buffs[id].family;
@@ -13652,7 +13652,6 @@
                 const remaining=missingShinies(s,this.settings);
                 const rows=shinyRanking(s,this.settings,this.cooldowns,now),current=rows.find(row=>row.key===this.target?.key);
                 if(rows.length)this.weatherWindow=null;
-                if(safeBoundary&&rows.length&&this.automation.autoBuff(s,now,'shiny',remaining)){this.telemetry.sample=null;return;}
                 const alternate=this.huntAlternate(s,current,rows,now);
                 if(current&&current.members.includes(s.adv.chapter)&&this.visit&&!alternate){
                     if(this.restartFarmTail(s,current,now))return;
@@ -17904,8 +17903,8 @@
                     <div class="hint">每个新任务单独计数，续跑原任务沿用已花金额和已用份数。每日支出按账号累计，金币保留额每笔检查。</div>
                     <label class="setting"><span><input type="checkbox" data-setting="trainBuff">练级 / 补练自动吃经验树果</span></label>
                     <label class="setting"><span><input type="checkbox" data-setting="moneyBuff">刷钱自动吃金币树果</span></label>
-                    <label class="setting"><span><input type="checkbox" data-setting="autoBuff">补图鉴 / 刷闪 / 游荡自动吃对应树果</span></label>
-                    <p class="hint">补图鉴用迷之果和金色蔓莓果。补图鉴、刷闪时，路线上的稀有目标另用蕉香果。</p>
+                    <label class="setting"><span><input type="checkbox" data-setting="autoBuff">补图鉴 / 游荡自动吃对应树果</span></label>
+                    <p class="hint">补图鉴用迷之果和金色蔓莓果，当前路线有稀有目标时另用蕉香果。</p>
                     <div class="hint">自动吃树果仅使用库存，也受道具使用上限限制。用完后继续原任务。若要购买树果，请指定采购任务。</div>
                 </details>
             </section>

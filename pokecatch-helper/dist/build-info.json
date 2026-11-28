@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.8.4",
-  "scriptSha256": "c725c469e7f8afc5517b295a3be294b66d6635fb40efa6826c0409526c24df9d",
-  "metadataSha256": "f8f495add35fe9273f7758e2019d8332d9ab7addb94e60faac9cc5ce0b061006",
+  "version": "8.8.5",
+  "scriptSha256": "152ab2e5402500a34d097ed0885fd7c12f489209e4dba29e3dadd2d66bf14a92",
+  "metadataSha256": "fb8b14710f28f4383aedf8f3836debd0762343058164db080428161fa6ec540e",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "94b9338a81122442da8c787904dbe02d7c2791af843e8ebf8c650ba8c7e012d6"
+      "sha256": "4b8866fc99456672df07b81b969d7dfa6b9cc040b00d596a5f24888fc1a927e0"
     },
     {
       "file": "build.manifest.json",
@@ -110,7 +110,7 @@
     },
     {
       "file": "src/models/wild-forecast.js",
-      "sha256": "8debb67ecb9e1da9673d3effc635f8a35ee37f2c4e4e2a88c162b8d091b3f48c"
+      "sha256": "c417c8384df0b3be3f848cc9076f89cb6ccd2e540b2550470e2b77754e2ef341"
     },
     {
       "file": "src/models/egg-family.js",
@@ -194,7 +194,7 @@
     },
     {
       "file": "src/runtime/automation.js",
-      "sha256": "362a4e4bb67cd0a32fe759e6a86212a48067fec9d59d7df1d5e60f086a254f5c"
+      "sha256": "5b7bb4c87618b0a97502c8fa82f7f3c32935dfde5f5568abab5fbb1bb227b87f"
     },
     {
       "file": "src/runtime/level-coach.js",
@@ -202,7 +202,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "131d449d2fb5efaf3181cfc5cfaf6d08f8999e52f672eb70cf2650cadc254a2f"
+      "sha256": "0d32373c8ea3772176210d0d1bb5cf99efcb752fa9bbfa60a3aa9fd0dc2cdee3"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -262,7 +262,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "39fe3518ffc310a48c100ce204f7d21cb14b6e7c88a5b1a69359649e8b2fc5e4"
+      "sha256": "9893c7a0eec933cd68db611e678a9c5ee986369c38bfcbd5da7bae6a9b24b8e1"
     }
   ]
 }

@@ -1434,7 +1434,7 @@
             if(!allowed){this.buffUI=null;return false;}
             if(mode==='train'&&(!selectTrainingBuddy(s,cfg,this.e.preparation,this.e.trainProtected)||Array.isArray(s.road)&&s.road.length&&JSON.stringify(s.road)!==JSON.stringify(s.team))){this.buffUI=null;return false;}
             if(this.e.budget.check(s,0,1)){this.buffUI=null;return false;}
-            const id=taskBerryChoices(s,now,mode,routeTargets,this.e.nurseryAssist?.prefs?.routeBerries)
+            const id=taskBerryChoices(s,now,mode,routeTargets)
                 .find(key=>s.items?.[key]>0&&(this.buffRetry?.[DATA.automation.buffs[key].family]||0)<=now);
             if(!id){this.buffUI=null;return false;}
             const family=DATA.automation.buffs[id].family;

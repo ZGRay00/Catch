@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.8.3",
-  "scriptSha256": "a9ddbad33b11d5eb9d8b65a57c02da769e0629e678f6d90f81ea4a214de56e74",
-  "metadataSha256": "ccbff28f2f46705852c9238d55093b53c87da85d01f742afdba4550a9fd5b2e7",
+  "version": "8.8.4",
+  "scriptSha256": "c725c469e7f8afc5517b295a3be294b66d6635fb40efa6826c0409526c24df9d",
+  "metadataSha256": "f8f495add35fe9273f7758e2019d8332d9ab7addb94e60faac9cc5ce0b061006",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "249d0a3234ecb6a65125dd42f496d10cb0f61b1a248301b58084cd9a50c7c48e"
+      "sha256": "94b9338a81122442da8c787904dbe02d7c2791af843e8ebf8c650ba8c7e012d6"
     },
     {
       "file": "build.manifest.json",
@@ -262,7 +262,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "2e3a5c93c01709eb3c10d4dda9fc6266a7ee642d7a79c0a07246a2ebd667ee79"
+      "sha256": "39fe3518ffc310a48c100ce204f7d21cb14b6e7c88a5b1a69359649e8b2fc5e4"
     }
   ]
 }

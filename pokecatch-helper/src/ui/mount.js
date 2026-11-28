@@ -219,8 +219,6 @@
                     <div class="hint">每个新任务单独计数，续跑原任务沿用已花金额和已用份数。每日支出按账号累计，金币保留额每笔检查。</div>
                     <label class="setting"><span><input type="checkbox" data-setting="trainBuff">练级 / 补练自动吃经验树果</span></label>
                     <label class="setting"><span><input type="checkbox" data-setting="moneyBuff">刷钱自动吃金币树果</span></label>
-                    <label class="setting"><span><input type="checkbox" data-nursery-pref="routeBerries">路闪自动吃果（运行及待命）</span></label>
-                    <p class="hint">当前路线预计 2 分钟内遇到仅吃果才闪的目标时，补上星桃果与金色蔓莓果。</p>
                     <label class="setting"><span><input type="checkbox" data-setting="autoBuff">补图鉴 / 刷闪 / 游荡自动吃对应树果</span></label>
                     <p class="hint">补图鉴用迷之果和金色蔓莓果。补图鉴、刷闪时，路线上的稀有目标另用蕉香果。</p>
                     <div class="hint">自动吃树果仅使用库存，也受道具使用上限限制。用完后继续原任务。若要购买树果，请指定采购任务。</div>
@@ -254,6 +252,8 @@
             ${underStartControls}<div class="hint">地下主任务和后台派遣共用起点。归队领取后按最高纪录开放 25、50、75、100 层。跳过的楼层没有经验和掉落。</div>
             </details>
             <details class="settings-group"><summary>孵蛋与喂果</summary>
+            <label class="setting"><span><input type="checkbox" data-nursery-pref="routeBerries" aria-describedby="route-berries-hint">路闪自动吃果（运行及待命）</span></label>
+            <p class="hint" id="route-berries-hint">当前路线预计 2 分钟内遇到仅吃果才闪的目标时，补上星桃果与金色蔓莓果。</p>
             <label class="setting"><span><input type="checkbox" data-setting="autoEggs">任务中自动领取成熟蛋</span></label>
             <label class="setting"><span><input type="checkbox" data-nursery-pref="idleHatch">待命时自动领取成熟蛋</span></label>
             <label class="setting"><span><input type="checkbox" data-nursery-pref="autoFeed">下一枚自然蛋喂果才闪时自动喂靛莓果</span></label>

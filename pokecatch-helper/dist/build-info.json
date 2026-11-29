@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.4",
-  "scriptSha256": "4086ece0f3f9883d014913805e02ee7cd658d8245e4cf022a9624a5115e4e287",
-  "metadataSha256": "d29e44d668d2589a48da9f2e28f9246190f33fc501bc61a7b73aa476fdc6814e",
+  "version": "8.9.5",
+  "scriptSha256": "24ebbf6edf938c2a99dd587c58b24d95af7e710ee7740c52005ac7f162e3bf3f",
+  "metadataSha256": "1991bb321363ae6c143d069b96b3aa45bd455faf664ccad6090c40a4c58bb065",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "11b708ec4ae8863aae2b4dce13e19ece7f509a8f4d0d39b0fca0f32f6d6e31bb"
+      "sha256": "1e86445a9801b0e09b24e0a8df8e63786c7c862c55f64f03189202d49f06adb8"
     },
     {
       "file": "build.manifest.json",
@@ -50,7 +50,7 @@
     },
     {
       "file": "src/core/settings-save.js",
-      "sha256": "83c607701ea61a878aa78704926eb1f6476d85c73186989936155b9640e1fdde"
+      "sha256": "ec8f197680f8966e27623ae35385b5c5ac100fdcd817c118df333d6716d10252"
     },
     {
       "file": "src/models/facilities.js",
@@ -158,7 +158,7 @@
     },
     {
       "file": "src/models/routes-training.js",
-      "sha256": "f3e738d7d2eb1e4a996e97dd8f5ecce46e751022ae3895558d4f49d8736fe29f"
+      "sha256": "ceec8054088d6840fb81060923d8f478f73117f7f95cbc6ac1122a7661e8b986"
     },
     {
       "file": "src/models/legend-requirements.js",
@@ -190,7 +190,7 @@
     },
     {
       "file": "src/models/field-insights.js",
-      "sha256": "62053c8e49fcb961924a50601710b37618c9010984230d5af5922dc8fbde7f2b"
+      "sha256": "0cd3e5b1be18659c9883089519b3e4d591bc9f457976ad1b7df1d8a704d11eef"
     },
     {
       "file": "src/core/telemetry.js",
@@ -198,7 +198,7 @@
     },
     {
       "file": "src/runtime/dom-driver.js",
-      "sha256": "b01f9d256eb9b7b13b8cf4eaa4e4a85c94d1a0fc6f12f0063f686af345d6cc30"
+      "sha256": "3e165260c4a2e3e1d53c8392a3f00325becbf25fda79f7b3cee257d44388aaf1"
     },
     {
       "file": "src/runtime/wild-handoff.js",
@@ -214,7 +214,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "9ab7a63b795e72d6f921cae669c49f70d7fcc70df188ae5e9bdd728eaab7d517"
+      "sha256": "1576df404834c9f5744d0b202fa1d86cf7ee165cea385222bdf84b7545ad5297"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -278,7 +278,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "4798da0cd0d3982a185d2f96b619471e8ad1b384759c316b4296ba871c597353"
+      "sha256": "eccf93457bcf2b8d90a7f4b3f7a64dc6759719c544b1ec75b8ca130a9aed3a69"
     }
   ]
 }

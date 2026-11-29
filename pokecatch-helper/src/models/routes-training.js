@@ -336,8 +336,7 @@
         }
         return maps;
     }
-    function yieldRankingRequest(kind,s,settings,metrics,now,{separateMoney=false}={}){
-        if(settings.mode==='dex')settings={...settings,mode:kind==='xp'?'train':'money',autoTeam:false};
+    function yieldRouteScope(kind,s,settings){
         let maps=yieldCandidates(s,settings,kind==='xp');
         let otherWallet=null;
         if(s.link){
@@ -349,6 +348,11 @@
             }
             if(!otherWallet)maps=maps.filter(onCurrentSide);
         }
+        return {maps,otherWallet};
+    }
+    function yieldRankingRequest(kind,s,settings,metrics,now,{separateMoney=false}={}){
+        if(settings.mode==='dex')settings={...settings,mode:kind==='xp'?'train':'money',autoTeam:false};
+        const {maps,otherWallet}=yieldRouteScope(kind,s,settings);
         return makeYieldRankingRequest(kind,s,settings,metrics,now,maps,undefined,otherWallet,undefined,separateMoney);
     }
     let nextBoxContext=0;
@@ -698,7 +702,10 @@
         return JSON.stringify([row.reg,options.zone?'zone':row.league?'league':'chapter',row.id,String(row.key),options.tier||0,options.roamId||0,row.members||[]]);
     }
     function routePlanSettings(settings){
-        return JSON.stringify([settings.mode,settings.autoTeam,settings.speed,settings.activeSwitch,settings.region,settings.moneyTarget]);
+        const chosen=farmMapChoice(settings);
+        const signature=[settings.mode,settings.autoTeam,settings.speed,settings.activeSwitch,settings.region,settings.moneyTarget];
+        if(chosen)signature.push(chosen);
+        return JSON.stringify(signature);
     }
     // Native elite rooms reuse the story gym's roster and power, without its route trainers.
     const ELITE_GYM_POWER={9:.36,10:.48,11:.73,12:.57,13:1.72,25:.4,26:.57,27:.75,28:.82,29:1.2,

@@ -1903,6 +1903,7 @@
             if (!(s.team || []).length && this.settings.mode !== 'legend' && !this.settings.autoTeam) { this.stop('当前战斗已结束，冒险队伍为空，请先配置队伍'); return; }
             if (this.driver.pendingMap) {
                 const pending = this.driver.pendingMap;
+                if(pending.options?.farmSegment){this.followFarmSegment(s,pending,now);return;}
                 const mode=this.settings.mode;
                 if(!pending.options?.zone&&!pending.routePlan)this.previewDestination(s,pending.row,now);
                 if(pending.arrival){this.observeMapArrival(s,pending,now);return;}
@@ -2604,6 +2605,7 @@
             const cfg=this.settings;
             return JSON.stringify([this.localSnapshot.sourceEpoch,cfg.mode,kind,cfg.region,cfg.speed,cfg.autoTeam,
                 s.autoSwitch!==false,helperSwitchEnabled(s,cfg),s.link?.side,s.link?.to,
+                farmMapChoice(cfg),kind==='xp'?cfg.trainNode:cfg.moneyNode,
                 kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,cfg.trainCandyYield,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
         }
         farmingTeamHeld(s,now,check=this.teamCheck){
@@ -2631,7 +2633,9 @@
             return held;
         }
         rememberFarm(s,kind,row,rows,now){
+            const preferred=farmMapChoice(this.settings);
             if(!this.visit||this.target?.key!==row.key||!this.routeReached(s,row)||
+                preferred&&preferred!==row.key||
                 this.settings.autoTeam&&this.strictPlanning&&!this.farmingTeamHeld(s,now)||
                 s.road?.length&&s.road.join('|')!==s.team.join('|'))return;
             this.visit.farmPlan={kind,row,rows,battleRows:rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
@@ -2773,11 +2777,13 @@
                 if(safe&&this.automation.autoBuff(s,now,'train')){this.telemetry.sample=null;return;}
             }
             const current = rows.find(row => row.key === this.target?.key);
+            const preferred=mode==='train'&&rows.find(row=>row.key===farmMapChoice(this.settings)&&row.trainingSafe);
+            const first=preferred||rows[0];
             const label = mode === 'item' ? `${ITEMS.get(this.settings.itemId)?.name} · 本次 ${Math.max(0, itemCounter(s, this.settings.itemId) - this.startItems)}/${this.settings.itemQuantity}` : `练级至 Lv.${this.settings.trainLevel}`;
             if(mode==='train'&&current&&current.members.includes(s.adv.chapter)&&this.visit){
                 const rateLabel=this.settings.trainCandyYield?'含糖估算':current.measured?'战斗实测':'战斗预计';
                 if(!held||this.settings.trainCandyYield){
-                    const next=rows[0],switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
+                    const next=first,switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
                     if(safe&&switchRoute){
                         this.log(`选择练级路线：${current.name} → ${next.name} · ${this.settings.trainCandyYield?'含糖估算 ':''}${Math.round(next.rate)} EXP/分钟`);
                         this.travel(next,now);return;
@@ -2785,7 +2791,8 @@
                     if(!held&&!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
                 }
                 this.target=current;
-                this.status=`${label} · ${current.name} · ${rateLabel} ${Math.round(current.rate)} EXP/分钟`;
+                if(this.restartFarmSegment(s,current,now))return;
+                this.status=`${label} · ${current.name} · ${this.farmSegmentLabel(s,current)||`${rateLabel} ${Math.round(current.rate)} EXP/分钟`}`;
                 this.driver.nav('adventure');return;
             }
             if (mode==='item'&&current&&current.members.includes(s.adv.chapter)&&!this.routeWorthSwitch(s,current,rows[0],now,'item')) {
@@ -2799,8 +2806,46 @@
                 else this.status=`${label} · 等待当前遭遇结算，恢复${current.name}循环`;
                 this.driver.nav('adventure');return;
             }
-            if (!this.canStartRoute(s)) {this.previewDestination(s,rows[0],now);this.driver.nav('adventure');return;}
-            this.travel(rows[0],now);
+            if (!this.canStartRoute(s)) {this.previewDestination(s,first,now);this.driver.nav('adventure');return;}
+            this.travel(first,now);
+        }
+        farmSegmentLabel(s,row){
+            const end=farmNodeChoice(this.settings,row);
+            if(!end)return '';
+            if(this.visit?.segmentUnavailable===end)return '重开按钮暂不可用 · 本次跑完整轮';
+            if(s.adv.nodes?.length&&s.adv.nodes.length<=end)return `本轮共 ${s.adv.nodes.length} 个节点 · 跑完整轮`;
+            return `第 ${end} 个节点结算后重开`;
+        }
+        restartFarmSegment(s,row,now){
+            const end=farmNodeChoice(this.settings,row);
+            if(!this.visit||this.visit.segmentUnavailable===end||!farmSegmentBoundary(s,row,this.settings))return false;
+            const pending={row,options:{restart:true,farmSegment:end},started:now,segmentRun:s.adv.runs||0};
+            this.driver.pendingMap=pending;
+            this.telemetry.sample=null;
+            this.followFarmSegment(s,pending,now);
+            return true;
+        }
+        followFarmSegment(s,pending,now){
+            const {row,options,arrival,segmentRun}=pending,end=options.farmSegment;
+            const a=s.adv;
+            const routeMatches=this.routeReached(s,row)&&farmNodeChoice(this.settings,row)===end;
+            const newRound=(a.runs||0)!==segmentRun;
+            const reset=arrival&&a.node<arrival.node;
+            const expired=now-(arrival?.at??pending.started)>=8000;
+            if(!routeMatches||newRound||reset||expired||!arrival&&!farmSegmentBoundary(s,row,this.settings,segmentRun)){
+                this.driver.pendingMap=null;
+                if(routeMatches&&reset&&!newRound){
+                    this.log(`${row.name} · 已从第 ${arrival.node} 个节点之后重开`);
+                }else if(routeMatches&&expired&&!newRound&&this.visit){
+                    this.visit.segmentUnavailable=end;
+                    this.log(`${row.name} · 未确认原生重开，本次继续跑完整轮`);
+                }
+                this.driver.nav('adventure');
+                return;
+            }
+            this.lastProgress=now;
+            this.status=`${row.name} · ${arrival?'等待游戏确认重开':`已过第 ${end} 个节点，准备重开`}`;
+            if(!arrival&&this.driver.map(row,s,options,now))pending.arrival={at:now,node:a.node};
         }
         farmTailProtected(s,row,now){
             if(CHAPTERS.get(s.adv.chapter)?.name==='冠军之路')return true;
@@ -3376,7 +3421,8 @@
             const held=this.heldFarm(s,'money',now);
             if(held){
                 if(!s.adv.battle&&!s.adv.pending&&this.automation.autoBuff(s,now,'money')){this.telemetry.sample=null;return;}
-                this.status=`刷钱 · ${held.row.name} · ${held.row.measured?'实测':'预计'} ${Math.round(held.row.rate)} ₽/分钟`;
+                if(this.restartFarmSegment(s,held.row,now))return;
+                this.status=`刷钱 · ${held.row.name} · ${this.farmSegmentLabel(s,held.row)||`${held.row.measured?'实测':'预计'} ${Math.round(held.row.rate)} ₽/分钟`}`;
                 this.driver.nav('adventure');return;
             }
             const rows=this.rankedYieldRoutes(s,'money',this.cooldowns,now);
@@ -3406,7 +3452,9 @@
             const current=live||rows.find(row=>row.key===this.target?.key&&row.members.includes(s.adv.chapter));
             const rate=row=>this.settings.mode==='money'&&row.routePlan?.party?row.projectedMoneyRate:row.rate;
             const safer=rows.filter(row=>!row.battleFit?.roamingRisk);
-            const shortlist=safer.length?safer:rows;
+            const eligible=safer.length?safer:rows;
+            const preferred=eligible.find(row=>row.key===farmMapChoice(this.settings));
+            const shortlist=preferred?[preferred]:eligible;
             const base=shortlist[0];
             let winner=shortlist.reduce((best,row)=>rate(row)>rate(best)?row:best);
             const ready=this.moneyReadyRoute;
@@ -3436,8 +3484,9 @@
             if(stays(next)&&!reviewing){
                 settle(next);
                 const roadPending=s.road?.length&&s.road.join('|')!==s.team.join('|');
+                if(!roadPending&&this.restartFarmSegment(s,current,now))return;
                 this.status = roadPending?`刷钱 · ${current.name} · 等待治疗点应用新队伍`:
-                    `刷钱 · ${current.name} · ${current.measured ? '实测' : '预计'} ${Math.round(current.rate)} ₽/分钟`;
+                    `刷钱 · ${current.name} · ${this.farmSegmentLabel(s,current)||`${current.measured?'实测':'预计'} ${Math.round(current.rate)} ₽/分钟`}`;
                 this.driver.nav('adventure'); return;
             }
             if(usePlan&&this.strictPlanning&&!readyValid){
@@ -3508,6 +3557,7 @@
             if(!next||next.key===current.key)return false;
             if(kind==='money'&&current.battleFit?.roamingRisk&&!next.battleFit?.roamingRisk)return next.rate>0;
             if(next.trainingSafe&&!current.trainingSafe&&kind==='xp')return true;
+            if((kind==='money'||kind==='xp')&&next.key===farmMapChoice(this.settings))return true;
             if(!(next.rate>0))return false;
             if(kind!=='xp'&&this.visit&&now-this.visit.started<15000)return false;
             const dependable=row=>kind==='item'?row.useMeasuredTime:row.rankWithCandy?

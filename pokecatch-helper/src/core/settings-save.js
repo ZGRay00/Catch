@@ -2,6 +2,17 @@
         breed:'繁殖孵蛋',shiny:'指定野生刷闪',underground:'地下通道',tower:'对战塔',candy:'糖果工厂',elite:'精英联盟',world:'世界首领',raid:'每日团体战',resource:'采购与使用' };
     const FLOW_MODES = new Set(['breed','underground','tower','candy','elite','world','resource']);
     const SESSION_FIELDS=['started','startMoney','walletScope','startItems','sessionItemId','trainProtected','trainingSelection','startTrainingXp','trainingXpMultiplier','trainingXpRebased','oldLoops','zoneStarted','legendDeferred','roamStarted','raidPreparation','cooldowns','routeLosses','partyOrigin','raidCooldown','nextRaid','nextLegend','teamRetryAt','teamRetryLoop','lastExplore'];
+    const FARM_MAPS=new Map(DATA.chapters.map(chapter=>[String(chapter.loop),chapter]));
+    const FARM_NODE_LIMIT=999;
+    function farmMapChoice(settings){
+        if(settings.mode==='money')return settings.moneyMap||'';
+        if(settings.mode==='train')return settings.trainMap||'';
+        return '';
+    }
+    function farmNodeChoice(settings,row){
+        if(!row||row.league||farmMapChoice(settings)!==row.key)return 0;
+        return (settings.mode==='train'?settings.trainNode:settings.moneyNode)||0;
+    }
     function raidIdentity(s,value=s?.adv?.event){
         if(!value?.raid)return null;
         return JSON.stringify([value.reg||currentRegion(s),value.id,value.date||parisDay()]);
@@ -28,12 +39,12 @@
         mode: 'dex', raids: true, progress: true, legends: true, gifts: true, animations: true,
         optimizeRaid: true, skipOwnedShiny: true, speed: 4, sampleMinutes: 4,
         rotateMinutes: 15, raidMinutes: 90, lossLimit: 3, stopMinutes: 0,
-        moneyTarget: 0, region: 'current', afterDex: 'money', manualPause: true,
+        moneyTarget: 0, moneyMap:'',moneyNode:0,region: 'current', afterDex: 'money', manualPause: true,
         manualResume: true, resumeSeconds: 15, dismissInfo:true,
         autoTeam: true, teamMinutes: 5,autoEvolve:true,activeSwitch:false,
         autoPrepare:true,prepareMargin:2,prepareGap:3,prepareIdleMinutes:5,progressCandy:true,
         legendId: 145, legendIds: [], legendTier: 0, legendMinutes: 0, roamId:243,roamMinutes:0,roamAllowMasterBall:false,itemId: 'rare-candy', itemQuantity: 10,
-        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1, trainCandyYield:false,
+        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1, trainCandyYield:false,trainMap:'',trainNode:0,
         breedId:1,breedGoal:1,breedShiny:false,pensionExpand:false,autoEggs:true,autoUnderCollect:true,autoUnderDispatch:true,
         shinyId:25,shinyFastRoute:false,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
         dexRegions:[],dexSpecies:[],dexWeather:[],shinyRegions:[],shinySpecies:[],shinyWeather:[],
@@ -78,6 +89,12 @@
                 out[key]=Number(minutes)===0?0:clamp(minutes,5,720,DEFAULTS[key]);
         }
         for (const key of ['legendTier', 'itemQuantity', 'trainLevel']) out[key] = Math.floor(out[key]);
+        for(const mode of ['money','train']){
+            const map=raw[mode+'Map'],chapter=FARM_MAPS.get(map),node=raw[mode+'Node'];
+            if(!chapter)continue;
+            out[mode+'Map']=map;
+            if(!chapter.league&&Number.isSafeInteger(node)&&node>0&&node<=FARM_NODE_LIMIT)out[mode+'Node']=node;
+        }
         for(const[k,lo,hi]of [['breedGoal',1,9999],['underRuns',1,999],['underFrom',1,300],['towerFloor',1,999],['towerRuns',1,100],['eliteTier',1,5],['worldActions',1,3],['resourceQuantity',1,99999],['progressUntil',0,DATA.chapters.at(-1).id]])out[k]=Math.floor(clamp(raw[k],lo,hi,DEFAULTS[k]));
         let invalidCoinLimit = false;
         for (const key of Object.keys(BUDGET_LIMITS)) {

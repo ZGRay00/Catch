@@ -47,6 +47,12 @@
         return true;
     }
     const farmNodeTypes=new Set(['wild','trainer','gym','static','heal','town','berry','item','gift','unlock','npcTrade','candy','riddle']);
+    function farmSegmentBoundary(s,row,settings,run){
+        const a=s.adv,end=farmNodeChoice(settings,row);
+        return end>0&&a.chapter===row.id&&row.members.length===1&&a.loops?.length===1&&String(a.loops[0])===row.key&&
+            (run===undefined||(a.runs||0)===run)&&!a.battle&&!a.pending&&!a.paused&&!a.event&&!a.zone&&!a.tower&&!a.league&&
+            Number.isSafeInteger(a.node)&&a.node>=end&&Array.isArray(a.nodes)&&a.node<a.nodes.length;
+    }
     function farmTailExhausted(s,row,settings,now){
         const a=s?.adv,mode=settings.mode;
         if(!a||!['shiny','item'].includes(mode)||row.league||row.id!==a.chapter||row.members?.length!==1||

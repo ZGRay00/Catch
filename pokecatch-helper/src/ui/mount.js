@@ -79,6 +79,11 @@
         host.style.cssText = 'display:block!important;visibility:visible!important;opacity:1!important;position:fixed;right:14px;top:86px;z-index:2147483000;max-width:calc(100vw - 20px);';
         const root = host.attachShadow({ mode: 'open' });
         const underStartControls = `<label class="field"><span>地下探险出发层</span><select data-setting="underStartChoice"><option value="auto">最高已解锁层</option>${UNDER_START_FLOORS.map(n=>`<option value="${n}">第 ${n} 层</option>`).join('')}</select></label><div class="hint" data-under-start-note></div><label class="field"><span>地下探险配队</span><select data-setting="underGoal"><option value="depth">冲层 · 优先连战和守卫</option><option value="money">刷金币 · 优先每小时收益</option><option value="native">自动优化 · 地下探险优先（游戏推荐）</option></select></label><div class="hint">配队方式按账号自动保存，已有队列也会使用。自动优化可派出主队成员，确认出发后会重新检查当前任务的队伍。</div>`;
+        const farmFields=mode=>`<div data-farm-fields="${mode}">
+            <label class="field"><span>首选地图</span><select data-setting="${mode}Map"><option value="">自动按收益选图</option></select></label>
+            <div data-farm-node-row hidden><label class="field"><span>每轮终点</span><input type="number" min="0" max="${FARM_NODE_LIMIT}" step="1" list="${mode}-farm-nodes" data-setting="${mode}Node" aria-describedby="${mode}-farm-hint"></label><datalist id="${mode}-farm-nodes"></datalist></div>
+            <div class="hint" id="${mode}-farm-hint" data-farm-hint></div>
+        </div>`;
         const purchaseToggle = `<label class="purchase-toggle">
             <strong>自动购买</strong><span data-purchase-state aria-hidden="true"></span>
             <input type="checkbox" role="switch" data-setting="autoPurchase" aria-label="自动购买">
@@ -148,6 +153,7 @@
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
                 <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div>
                     <label class="setting"><span>计入掉落经验糖选图</span><input data-setting="trainCandyYield" type="checkbox" aria-describedby="train-candy-yield-hint"></label><div class="hint" id="train-candy-yield-hint">糖果入库，达标耗时按战斗经验估算。</div>
+                    ${farmFields('train')}
                     <label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
                 <div data-fields="shiny" class="hidden wild-handoff-card">
@@ -173,7 +179,7 @@
                 <div data-fields="elite" class="hidden"><div class="field"><span>联盟地区</span><select data-setting="eliteRegion"><option value="current">当前地区</option>${DATA.regions.map(r=>`<option value="${r.key}">${r.name}</option>`).join('')}</select></div><div class="field"><span>目标阶级</span><select data-setting="eliteTier">${[1,2,3,4,5].map(n=>`<option value="${n}">推进至 ${n} 阶</option>`).join('')}</select></div></div>
                 <div data-fields="world" class="hidden"><div class="field"><span>本次攻击</span><input data-setting="worldActions" type="number" min="1" max="3"></div><label class="setting"><span><input type="checkbox" data-setting="worldCapture">攻击后等待开放，并自动捕获本期首领</span></label></div>
                 <div data-fields="resource" class="hidden"><label class="field"><span>目标道具</span><select data-setting="resourceItem"></select></label><label class="field"><span>执行动作</span><select data-setting="resourceAction"><option value="buy">只购买</option><option value="use">只使用背包道具</option><option value="buyUse">不足时购买并使用</option></select></label><label class="field"><span id="resource-quantity-label">目标份数</span><input data-setting="resourceQuantity" type="number" min="1" max="99999"></label><label id="resource-member" class="field"><span>使用对象</span><select data-setting="useUid"><option value="">冒险队伍首位</option></select></label></div>
-                <div data-fields="money" class="hidden"><div class="field"><span>目标金币</span><input data-setting="moneyTarget" type="number" min="0" placeholder="0 为持续执行"></div></div>
+                <div data-fields="money" class="hidden">${farmFields('money')}<div class="field"><span>目标金币</span><input data-setting="moneyTarget" type="number" min="0" placeholder="0 为持续执行"></div></div>
                 <section id="task-purchase" class="purchase-card" hidden>
                     ${purchaseToggle}
                     <div class="hint" id="task-purchase-policy"></div>
@@ -625,6 +631,41 @@
             legendClear.disabled=locked||selected.size===0;
         }
         function addOption(select,value,label){const el=document.createElement('option');el.value=String(value);el.textContent=label;select.appendChild(el);}
+        const farmFieldVersions=new Map();
+        function updateFarmFields(s){
+            const cfg=formSettings(),mode=cfg.mode;
+            if(mode!=='money'&&mode!=='train')return;
+            const group=query(`[data-farm-fields="${mode}"]`),selected=farmMapChoice(cfg);
+            const map=group.querySelector('select'),input=group.querySelector('input'),list=group.querySelector('datalist');
+            const maps=s?.adv?yieldRouteScope(mode==='train'?'xp':'money',s,cfg).maps:[];
+            const available=maps.find(row=>row.key===selected),chapter=FARM_MAPS.get(selected);
+            const supportsNode=!!chapter&&!chapter.league;
+            const nodes=supportsNode&&s?.adv?.chapter===chapter.id&&!s.adv.zone&&!s.adv.event&&!s.adv.tower&&!s.adv.league&&Array.isArray(s.adv.nodes)?s.adv.nodes:[];
+            const options=maps.map(row=>[row.key,row.league?row.name:`${DATA.regions.find(region=>region.key===row.reg)?.name} · ${row.name}`]);
+            if(chapter&&!available)options.push([selected,(chapter.league?`${DATA.regions.find(region=>region.key===chapter.reg)?.name} · 联盟`:chapter.name)+'（当前不可用）']);
+            const labels=nodes.map(node=>node?.name||node?.type||'');
+            const signature=JSON.stringify([options,labels]);
+            if(farmFieldVersions.get(group)!==signature){
+                farmFieldVersions.set(group,signature);
+                map.replaceChildren();addOption(map,'','自动按收益选图');
+                for(const [key,label] of options)addOption(map,key,label);
+                list.replaceChildren();addOption(list,0,'跑完整轮');
+                labels.forEach((label,i)=>addOption(list,i+1,label?`第 ${i+1} 节点 · ${label}`:`第 ${i+1} 节点`));
+            }
+            map.value=selected;
+            map.disabled=formLocked()||!s?.adv;
+            input.disabled=map.disabled||!supportsNode;
+            group.querySelector('[data-farm-node-row]').hidden=!supportsNode;
+            const end=cfg[mode+'Node'];
+            let hint='选图时优先考虑所选地图，退避或不可用时按收益选图。';
+            if(supportsNode){
+                hint='填 0 跑完整轮。填写节点序号后，结算即从起点重开。布局会随每轮刷新。';
+                if(nodes.length)hint+=labels[end-1]?`当前布局第 ${end} 个节点 · ${labels[end-1]}。`:`当前布局共 ${nodes.length} 个节点。`;
+            }else if(chapter?.league)hint+='联盟按整轮挑战。';
+            if(chapter&&!available)hint+='首选地图超出当前范围或尚未开放。';
+            const note=group.querySelector('[data-farm-hint]');
+            if(note.textContent!==hint)note.textContent=hint;
+        }
         for(const group of ROAMING_DATA.groups){const options=document.createElement('optgroup');options.label=DATA.regions.find(region=>region.key===group.reg)?.name||group.reg;for(const id of group.ids)addOption(options,id,`#${id} ${MONS.get(id)?.name||id}`);query('[data-setting="roamId"]').appendChild(options);}
         function huntChecks(container,suffix,entries){
             for(const [value,name] of entries){
@@ -802,6 +843,7 @@
                 else if(!budgetDrafts.has(input))input.value = String(value);
                 if(key!=='autoPurchase'&&key!=='underGoal')input.disabled = formLocked();
             }
+            updateFarmFields(engine.state);
             const card=selectedCard();
             query('#shiny-fast-state').textContent=formSettings().shinyFastRoute?'已开启':'已关闭';
             const dailyBase=queueForm||engine.daily?.base||formSettings();
@@ -1127,6 +1169,7 @@
             }
             if(taskPage&&(trainingEntry()||formSettings().mode==='resource'))partyOptions(s);
             if(taskPage&&formSettings().mode==='breed')updateBreedingOptions(s);
+            if(taskPage)updateFarmFields(s);
             const preparation=engine.preparation;query('#prepare-info').classList.toggle('hidden',!preparation||!engine.running);
             const canEstimateTraining=!paused&&!engine.daily?.job&&!s.adv.event&&!s.adv.zone&&!s.adv.tower&&!s.adv.league&&!engine.driver.pendingMap&&
                 (!s.road?.length||s.road.join('|')===s.team.join('|'));
@@ -1202,11 +1245,13 @@
                     const rank=settings.trainGems&&settings.trainUid!=='team'?settings.trainRank:0;
                     const goals=p.targets.map(mon=>({mon,level:settings.trainLevel}));
                     const eta=canEstimateTraining&&!p.missing&&route?.key===engine.target?.key&&trainingCompletionTime(s,goals,route,rank);
-                    etaLine.textContent=trainingEtaText(eta,now,rank,paused);
+                    etaLine.textContent=farmNodeChoice(settings,route)?'分段刷图 · 达标时间随每轮实际用时变化':trainingEtaText(eta,now,rank,paused);
                 }
                 const gained=engine.started&&engine.trainingSelection===settings.trainUid&&xp!=null&&engine.startTrainingXp!=null?Math.max(0,xp-engine.startTrainingXp):0;
                 primary = gained.toLocaleString(); primaryLabel = engine.trainingXpRebased?'恢复后新增 EXP':settings.trainUid==='team'?'本次全队 EXP':'练级对象 EXP'; goalLabel = `目标 Lv.${settings.trainLevel} · 上限 ${p.cap || '—'}`; goalValue = `${p.targets.filter(m=>m.level>=settings.trainLevel).length}/${p.targets.length} 达标`; percent = p.targets.length ? p.targets.reduce((n,m)=>n+Math.min(1,m.level/settings.trainLevel),0)/p.targets.length*100 : 0;
-                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${settings.trainCandyYield?'按含掉落经验糖的收益选图，糖果入库。':'按战斗经验选图。'}达到目标或当前等级上限时停止。`;
+                const ranking=settings.trainCandyYield?'含糖收益':'战斗经验';
+                const routeRule=farmMapChoice(settings)?`首选地图可用时优先选用，其余按${ranking}比较。`:`按${ranking}选图。`;
+                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${routeRule}达到目标或当前等级上限时停止。`;
             } else if (mode === 'money') { goalLabel = '金币目标'; goalValue = settings.moneyTarget ? `${s.money.toLocaleString()} / ${settings.moneyTarget.toLocaleString()}` : '持续刷钱'; percent = settings.moneyTarget ? s.money/settings.moneyTarget*100 : 0; }
             else if(mode==='shiny'){const goals=shinyGoals(settings),left=missingShinies(s,settings).length;primary=(goals.length-left)+'/'+goals.length;primaryLabel='目标异色';goalLabel=goals.slice(0,3).map(id=>MONS.get(id).name).join('、')+(goals.length>3?' 等':'');goalValue=`${shinyRoutes?.length||0} 张可刷地图`;percent=(goals.length-left)/goals.length*100;hint='按当前野生遭遇表、轮换与特殊现象选图。运行实况显示各地图每轮预计遇到目标物种的次数，捕获目标异色后完成。';}
             else if(mode==='breed'){
@@ -1305,6 +1350,7 @@
                 return;
             }
             const preview=mode!==taskMode;
+            const preferredKey=preview||prep?'':farmMapChoice(engine.settings);
             const moneyAfterDex=!status.missing.length&&engine.settings.afterDex==='money'&&!engine.queueRunning;
             if(tab==='maps'&&mode==='dex'&&!moneyAfterDex){
                 engine.releaseRankingView();
@@ -1341,7 +1387,7 @@
                     }
                     return;
                 }
-                signature=JSON.stringify([mode,preview,!!prep,retained,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
+                signature=JSON.stringify([mode,preview,!!prep,retained,preferredKey,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
             }
             if(signature!==null&&signature===viewSignature)return;viewSignature=signature;
             const view = query('#view'), scroll = view.scrollTop; view.replaceChildren();
@@ -1361,9 +1407,16 @@
                 } else {
                     const showCandy=mode==='train'&&!prep;
                     const rankWithCandy=showCandy&&!preview&&engine.settings.trainCandyYield;
+                    const chosenRoute=rows.find(row=>row.key===preferredKey);
+                    if(chosenRoute){
+                        const note=document.createElement('div');note.className='hint';
+                        note.textContent=`首选地图 · ${chosenRoute.name}。各地图收益按整轮比较。`;
+                        view.appendChild(note);
+                    }
                     if(showCandy&&rows.length){
                         const note=document.createElement('div');note.className='hint';
-                        note.textContent=(rankWithCandy?'按含糖收益选图。':'按战斗经验选图。')+'含糖估算按目标剩余经验和地图掉落计算。糖果入库，达标耗时按战斗经验显示。';
+                        const ranking=rankWithCandy?'含糖收益':'战斗经验';
+                        note.textContent=(chosenRoute?`备选地图按${ranking}比较。`:`按${ranking}选图。`)+'含糖估算按目标剩余经验和地图掉落计算。糖果入库。';
                         view.appendChild(note);
                     }else if(retained){
                         const note=document.createElement('div');note.className='hint';note.textContent='沿用已规划的路线与队伍。继续记录整轮实测，战败后复评。';view.appendChild(note);
@@ -1451,6 +1504,7 @@
             const draft=queueForm&&!accountSetting;
             const previous=draft?queueForm:engine.settings;
             const patch=key==='underStartChoice'?{underAutoStart:value==='auto',underFrom:value==='auto'?previous.underFrom:Number(value)}:{[key]:value};
+            if((key==='trainMap'||key==='moneyMap')&&previous[key]!==value)patch[key==='trainMap'?'trainNode':'moneyNode']=0;
             if(key==='trainUids')patch.trainUid='selected';
             if(key==='legendIds')patch.legendId=value[0]??null;
             const settings=normalizeSettings({...previous,...patch});
@@ -1629,7 +1683,7 @@
         function goalIdentity(cfg){
             const keys={
                 dex:['dexSpecies','dexWeather','dexRegions'],shiny:['shinyId','shinySpecies','shinyWeather','shinyRegions'],
-                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield'],
+                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],money:['moneyMap','moneyNode'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield','trainMap','trainNode'],
                 breed:['breedId','breedShiny'],elite:['eliteRegion','eliteTier'],world:['worldCapture'],
                 resource:['resourceItem','resourceAction','useUid'],progress:['progressUntil'],
             };

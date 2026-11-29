@@ -456,7 +456,28 @@
             if (!control) throw new Error('找不到已有循环的控制按钮');
             this.click(control, '关闭其他章节循环'); return false;
         }
+        restartFarmSegment(row,s,options,now){
+            const cfg=this.e.settings,end=options.farmSegment,run=s.adv.runs||0;
+            if(farmNodeChoice(cfg,row)!==end||!farmSegmentBoundary(s,row,cfg,run))return false;
+            let button=$(`#side-chapter .side-restart[data-side-restart="${row.id}"]`);
+            if(!enabled(button)&&!responsiveRestartEnabled(button)){
+                if(!this.nav('map'))return false;
+                const region=$(`#map-root .rg.open[data-rg="${row.reg}"]`);
+                if(!region)return false;
+                if(!region.classList.contains('active')){this.click(region,'打开首选地图所在地区');return false;}
+                const chapter=$(`#map-root .mp-row[data-ch="${row.id}"]`);
+                if(!chapter||chapter.classList.contains('locked'))return false;
+                if(!chapter.classList.contains('sel')){this.click(chapter,`选择${row.name}重开`);return false;}
+                button=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
+                if(!enabled(button))return false;
+            }
+            const live=this.e.read();
+            if(!live?.adv||accountId(live)!==this.e.account||!farmSegmentBoundary(live,row,cfg,run)||
+                this.e.shinySettlement||this.e.holdWildShiny?.(live,now))return false;
+            return this.click(button,`第 ${end} 个节点已结算，重开${row.name}`,false,false,true);
+        }
         restartChapter(row,s,options,now) {
+            if(options.farmSegment)return this.restartFarmSegment(row,s,options,now);
             const a=s.adv;
             if(row.league||a.chapter!==row.id||a.pending||a.paused||a.event||a.zone||a.tower||a.league||
                 !this.nav('adventure'))return false;

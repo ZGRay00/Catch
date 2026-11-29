@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.9.4
+// @version      8.9.5
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.9.4', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.5', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -427,6 +427,17 @@
         breed:'繁殖孵蛋',shiny:'指定野生刷闪',underground:'地下通道',tower:'对战塔',candy:'糖果工厂',elite:'精英联盟',world:'世界首领',raid:'每日团体战',resource:'采购与使用' };
     const FLOW_MODES = new Set(['breed','underground','tower','candy','elite','world','resource']);
     const SESSION_FIELDS=['started','startMoney','walletScope','startItems','sessionItemId','trainProtected','trainingSelection','startTrainingXp','trainingXpMultiplier','trainingXpRebased','oldLoops','zoneStarted','legendDeferred','roamStarted','raidPreparation','cooldowns','routeLosses','partyOrigin','raidCooldown','nextRaid','nextLegend','teamRetryAt','teamRetryLoop','lastExplore'];
+    const FARM_MAPS=new Map(DATA.chapters.map(chapter=>[String(chapter.loop),chapter]));
+    const FARM_NODE_LIMIT=999;
+    function farmMapChoice(settings){
+        if(settings.mode==='money')return settings.moneyMap||'';
+        if(settings.mode==='train')return settings.trainMap||'';
+        return '';
+    }
+    function farmNodeChoice(settings,row){
+        if(!row||row.league||farmMapChoice(settings)!==row.key)return 0;
+        return (settings.mode==='train'?settings.trainNode:settings.moneyNode)||0;
+    }
     function raidIdentity(s,value=s?.adv?.event){
         if(!value?.raid)return null;
         return JSON.stringify([value.reg||currentRegion(s),value.id,value.date||parisDay()]);
@@ -453,12 +464,12 @@
         mode: 'dex', raids: true, progress: true, legends: true, gifts: true, animations: true,
         optimizeRaid: true, skipOwnedShiny: true, speed: 4, sampleMinutes: 4,
         rotateMinutes: 15, raidMinutes: 90, lossLimit: 3, stopMinutes: 0,
-        moneyTarget: 0, region: 'current', afterDex: 'money', manualPause: true,
+        moneyTarget: 0, moneyMap:'',moneyNode:0,region: 'current', afterDex: 'money', manualPause: true,
         manualResume: true, resumeSeconds: 15, dismissInfo:true,
         autoTeam: true, teamMinutes: 5,autoEvolve:true,activeSwitch:false,
         autoPrepare:true,prepareMargin:2,prepareGap:3,prepareIdleMinutes:5,progressCandy:true,
         legendId: 145, legendIds: [], legendTier: 0, legendMinutes: 0, roamId:243,roamMinutes:0,roamAllowMasterBall:false,itemId: 'rare-candy', itemQuantity: 10,
-        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1, trainCandyYield:false,
+        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1, trainCandyYield:false,trainMap:'',trainNode:0,
         breedId:1,breedGoal:1,breedShiny:false,pensionExpand:false,autoEggs:true,autoUnderCollect:true,autoUnderDispatch:true,
         shinyId:25,shinyFastRoute:false,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
         dexRegions:[],dexSpecies:[],dexWeather:[],shinyRegions:[],shinySpecies:[],shinyWeather:[],
@@ -503,6 +514,12 @@
                 out[key]=Number(minutes)===0?0:clamp(minutes,5,720,DEFAULTS[key]);
         }
         for (const key of ['legendTier', 'itemQuantity', 'trainLevel']) out[key] = Math.floor(out[key]);
+        for(const mode of ['money','train']){
+            const map=raw[mode+'Map'],chapter=FARM_MAPS.get(map),node=raw[mode+'Node'];
+            if(!chapter)continue;
+            out[mode+'Map']=map;
+            if(!chapter.league&&Number.isSafeInteger(node)&&node>0&&node<=FARM_NODE_LIMIT)out[mode+'Node']=node;
+        }
         for(const[k,lo,hi]of [['breedGoal',1,9999],['underRuns',1,999],['underFrom',1,300],['towerFloor',1,999],['towerRuns',1,100],['eliteTier',1,5],['worldActions',1,3],['resourceQuantity',1,99999],['progressUntil',0,DATA.chapters.at(-1).id]])out[k]=Math.floor(clamp(raw[k],lo,hi,DEFAULTS[k]));
         let invalidCoinLimit = false;
         for (const key of Object.keys(BUDGET_LIMITS)) {
@@ -5806,8 +5823,7 @@
         }
         return maps;
     }
-    function yieldRankingRequest(kind,s,settings,metrics,now,{separateMoney=false}={}){
-        if(settings.mode==='dex')settings={...settings,mode:kind==='xp'?'train':'money',autoTeam:false};
+    function yieldRouteScope(kind,s,settings){
         let maps=yieldCandidates(s,settings,kind==='xp');
         let otherWallet=null;
         if(s.link){
@@ -5819,6 +5835,11 @@
             }
             if(!otherWallet)maps=maps.filter(onCurrentSide);
         }
+        return {maps,otherWallet};
+    }
+    function yieldRankingRequest(kind,s,settings,metrics,now,{separateMoney=false}={}){
+        if(settings.mode==='dex')settings={...settings,mode:kind==='xp'?'train':'money',autoTeam:false};
+        const {maps,otherWallet}=yieldRouteScope(kind,s,settings);
         return makeYieldRankingRequest(kind,s,settings,metrics,now,maps,undefined,otherWallet,undefined,separateMoney);
     }
     let nextBoxContext=0;
@@ -6168,7 +6189,10 @@
         return JSON.stringify([row.reg,options.zone?'zone':row.league?'league':'chapter',row.id,String(row.key),options.tier||0,options.roamId||0,row.members||[]]);
     }
     function routePlanSettings(settings){
-        return JSON.stringify([settings.mode,settings.autoTeam,settings.speed,settings.activeSwitch,settings.region,settings.moneyTarget]);
+        const chosen=farmMapChoice(settings);
+        const signature=[settings.mode,settings.autoTeam,settings.speed,settings.activeSwitch,settings.region,settings.moneyTarget];
+        if(chosen)signature.push(chosen);
+        return JSON.stringify(signature);
     }
     // Native elite rooms reuse the story gym's roster and power, without its route trainers.
     const ELITE_GYM_POWER={9:.36,10:.48,11:.73,12:.57,13:1.72,25:.4,26:.57,27:.75,28:.82,29:1.2,
@@ -8488,6 +8512,12 @@
         return true;
     }
     const farmNodeTypes=new Set(['wild','trainer','gym','static','heal','town','berry','item','gift','unlock','npcTrade','candy','riddle']);
+    function farmSegmentBoundary(s,row,settings,run){
+        const a=s.adv,end=farmNodeChoice(settings,row);
+        return end>0&&a.chapter===row.id&&row.members.length===1&&a.loops?.length===1&&String(a.loops[0])===row.key&&
+            (run===undefined||(a.runs||0)===run)&&!a.battle&&!a.pending&&!a.paused&&!a.event&&!a.zone&&!a.tower&&!a.league&&
+            Number.isSafeInteger(a.node)&&a.node>=end&&Array.isArray(a.nodes)&&a.node<a.nodes.length;
+    }
     function farmTailExhausted(s,row,settings,now){
         const a=s?.adv,mode=settings.mode;
         if(!a||!['shiny','item'].includes(mode)||row.league||row.id!==a.chapter||row.members?.length!==1||
@@ -9334,7 +9364,28 @@
             if (!control) throw new Error('找不到已有循环的控制按钮');
             this.click(control, '关闭其他章节循环'); return false;
         }
+        restartFarmSegment(row,s,options,now){
+            const cfg=this.e.settings,end=options.farmSegment,run=s.adv.runs||0;
+            if(farmNodeChoice(cfg,row)!==end||!farmSegmentBoundary(s,row,cfg,run))return false;
+            let button=$(`#side-chapter .side-restart[data-side-restart="${row.id}"]`);
+            if(!enabled(button)&&!responsiveRestartEnabled(button)){
+                if(!this.nav('map'))return false;
+                const region=$(`#map-root .rg.open[data-rg="${row.reg}"]`);
+                if(!region)return false;
+                if(!region.classList.contains('active')){this.click(region,'打开首选地图所在地区');return false;}
+                const chapter=$(`#map-root .mp-row[data-ch="${row.id}"]`);
+                if(!chapter||chapter.classList.contains('locked'))return false;
+                if(!chapter.classList.contains('sel')){this.click(chapter,`选择${row.name}重开`);return false;}
+                button=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
+                if(!enabled(button))return false;
+            }
+            const live=this.e.read();
+            if(!live?.adv||accountId(live)!==this.e.account||!farmSegmentBoundary(live,row,cfg,run)||
+                this.e.shinySettlement||this.e.holdWildShiny?.(live,now))return false;
+            return this.click(button,`第 ${end} 个节点已结算，重开${row.name}`,false,false,true);
+        }
         restartChapter(row,s,options,now) {
+            if(options.farmSegment)return this.restartFarmSegment(row,s,options,now);
             const a=s.adv;
             if(row.league||a.chapter!==row.id||a.pending||a.paused||a.event||a.zone||a.tower||a.league||
                 !this.nav('adventure'))return false;
@@ -13851,6 +13902,7 @@
             if (!(s.team || []).length && this.settings.mode !== 'legend' && !this.settings.autoTeam) { this.stop('当前战斗已结束，冒险队伍为空，请先配置队伍'); return; }
             if (this.driver.pendingMap) {
                 const pending = this.driver.pendingMap;
+                if(pending.options?.farmSegment){this.followFarmSegment(s,pending,now);return;}
                 const mode=this.settings.mode;
                 if(!pending.options?.zone&&!pending.routePlan)this.previewDestination(s,pending.row,now);
                 if(pending.arrival){this.observeMapArrival(s,pending,now);return;}
@@ -14552,6 +14604,7 @@
             const cfg=this.settings;
             return JSON.stringify([this.localSnapshot.sourceEpoch,cfg.mode,kind,cfg.region,cfg.speed,cfg.autoTeam,
                 s.autoSwitch!==false,helperSwitchEnabled(s,cfg),s.link?.side,s.link?.to,
+                farmMapChoice(cfg),kind==='xp'?cfg.trainNode:cfg.moneyNode,
                 kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,cfg.trainCandyYield,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
         }
         farmingTeamHeld(s,now,check=this.teamCheck){
@@ -14579,7 +14632,9 @@
             return held;
         }
         rememberFarm(s,kind,row,rows,now){
+            const preferred=farmMapChoice(this.settings);
             if(!this.visit||this.target?.key!==row.key||!this.routeReached(s,row)||
+                preferred&&preferred!==row.key||
                 this.settings.autoTeam&&this.strictPlanning&&!this.farmingTeamHeld(s,now)||
                 s.road?.length&&s.road.join('|')!==s.team.join('|'))return;
             this.visit.farmPlan={kind,row,rows,battleRows:rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
@@ -14721,11 +14776,13 @@
                 if(safe&&this.automation.autoBuff(s,now,'train')){this.telemetry.sample=null;return;}
             }
             const current = rows.find(row => row.key === this.target?.key);
+            const preferred=mode==='train'&&rows.find(row=>row.key===farmMapChoice(this.settings)&&row.trainingSafe);
+            const first=preferred||rows[0];
             const label = mode === 'item' ? `${ITEMS.get(this.settings.itemId)?.name} · 本次 ${Math.max(0, itemCounter(s, this.settings.itemId) - this.startItems)}/${this.settings.itemQuantity}` : `练级至 Lv.${this.settings.trainLevel}`;
             if(mode==='train'&&current&&current.members.includes(s.adv.chapter)&&this.visit){
                 const rateLabel=this.settings.trainCandyYield?'含糖估算':current.measured?'战斗实测':'战斗预计';
                 if(!held||this.settings.trainCandyYield){
-                    const next=rows[0],switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
+                    const next=first,switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
                     if(safe&&switchRoute){
                         this.log(`选择练级路线：${current.name} → ${next.name} · ${this.settings.trainCandyYield?'含糖估算 ':''}${Math.round(next.rate)} EXP/分钟`);
                         this.travel(next,now);return;
@@ -14733,7 +14790,8 @@
                     if(!held&&!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
                 }
                 this.target=current;
-                this.status=`${label} · ${current.name} · ${rateLabel} ${Math.round(current.rate)} EXP/分钟`;
+                if(this.restartFarmSegment(s,current,now))return;
+                this.status=`${label} · ${current.name} · ${this.farmSegmentLabel(s,current)||`${rateLabel} ${Math.round(current.rate)} EXP/分钟`}`;
                 this.driver.nav('adventure');return;
             }
             if (mode==='item'&&current&&current.members.includes(s.adv.chapter)&&!this.routeWorthSwitch(s,current,rows[0],now,'item')) {
@@ -14747,8 +14805,46 @@
                 else this.status=`${label} · 等待当前遭遇结算，恢复${current.name}循环`;
                 this.driver.nav('adventure');return;
             }
-            if (!this.canStartRoute(s)) {this.previewDestination(s,rows[0],now);this.driver.nav('adventure');return;}
-            this.travel(rows[0],now);
+            if (!this.canStartRoute(s)) {this.previewDestination(s,first,now);this.driver.nav('adventure');return;}
+            this.travel(first,now);
+        }
+        farmSegmentLabel(s,row){
+            const end=farmNodeChoice(this.settings,row);
+            if(!end)return '';
+            if(this.visit?.segmentUnavailable===end)return '重开按钮暂不可用 · 本次跑完整轮';
+            if(s.adv.nodes?.length&&s.adv.nodes.length<=end)return `本轮共 ${s.adv.nodes.length} 个节点 · 跑完整轮`;
+            return `第 ${end} 个节点结算后重开`;
+        }
+        restartFarmSegment(s,row,now){
+            const end=farmNodeChoice(this.settings,row);
+            if(!this.visit||this.visit.segmentUnavailable===end||!farmSegmentBoundary(s,row,this.settings))return false;
+            const pending={row,options:{restart:true,farmSegment:end},started:now,segmentRun:s.adv.runs||0};
+            this.driver.pendingMap=pending;
+            this.telemetry.sample=null;
+            this.followFarmSegment(s,pending,now);
+            return true;
+        }
+        followFarmSegment(s,pending,now){
+            const {row,options,arrival,segmentRun}=pending,end=options.farmSegment;
+            const a=s.adv;
+            const routeMatches=this.routeReached(s,row)&&farmNodeChoice(this.settings,row)===end;
+            const newRound=(a.runs||0)!==segmentRun;
+            const reset=arrival&&a.node<arrival.node;
+            const expired=now-(arrival?.at??pending.started)>=8000;
+            if(!routeMatches||newRound||reset||expired||!arrival&&!farmSegmentBoundary(s,row,this.settings,segmentRun)){
+                this.driver.pendingMap=null;
+                if(routeMatches&&reset&&!newRound){
+                    this.log(`${row.name} · 已从第 ${arrival.node} 个节点之后重开`);
+                }else if(routeMatches&&expired&&!newRound&&this.visit){
+                    this.visit.segmentUnavailable=end;
+                    this.log(`${row.name} · 未确认原生重开，本次继续跑完整轮`);
+                }
+                this.driver.nav('adventure');
+                return;
+            }
+            this.lastProgress=now;
+            this.status=`${row.name} · ${arrival?'等待游戏确认重开':`已过第 ${end} 个节点，准备重开`}`;
+            if(!arrival&&this.driver.map(row,s,options,now))pending.arrival={at:now,node:a.node};
         }
         farmTailProtected(s,row,now){
             if(CHAPTERS.get(s.adv.chapter)?.name==='冠军之路')return true;
@@ -15324,7 +15420,8 @@
             const held=this.heldFarm(s,'money',now);
             if(held){
                 if(!s.adv.battle&&!s.adv.pending&&this.automation.autoBuff(s,now,'money')){this.telemetry.sample=null;return;}
-                this.status=`刷钱 · ${held.row.name} · ${held.row.measured?'实测':'预计'} ${Math.round(held.row.rate)} ₽/分钟`;
+                if(this.restartFarmSegment(s,held.row,now))return;
+                this.status=`刷钱 · ${held.row.name} · ${this.farmSegmentLabel(s,held.row)||`${held.row.measured?'实测':'预计'} ${Math.round(held.row.rate)} ₽/分钟`}`;
                 this.driver.nav('adventure');return;
             }
             const rows=this.rankedYieldRoutes(s,'money',this.cooldowns,now);
@@ -15354,7 +15451,9 @@
             const current=live||rows.find(row=>row.key===this.target?.key&&row.members.includes(s.adv.chapter));
             const rate=row=>this.settings.mode==='money'&&row.routePlan?.party?row.projectedMoneyRate:row.rate;
             const safer=rows.filter(row=>!row.battleFit?.roamingRisk);
-            const shortlist=safer.length?safer:rows;
+            const eligible=safer.length?safer:rows;
+            const preferred=eligible.find(row=>row.key===farmMapChoice(this.settings));
+            const shortlist=preferred?[preferred]:eligible;
             const base=shortlist[0];
             let winner=shortlist.reduce((best,row)=>rate(row)>rate(best)?row:best);
             const ready=this.moneyReadyRoute;
@@ -15384,8 +15483,9 @@
             if(stays(next)&&!reviewing){
                 settle(next);
                 const roadPending=s.road?.length&&s.road.join('|')!==s.team.join('|');
+                if(!roadPending&&this.restartFarmSegment(s,current,now))return;
                 this.status = roadPending?`刷钱 · ${current.name} · 等待治疗点应用新队伍`:
-                    `刷钱 · ${current.name} · ${current.measured ? '实测' : '预计'} ${Math.round(current.rate)} ₽/分钟`;
+                    `刷钱 · ${current.name} · ${this.farmSegmentLabel(s,current)||`${current.measured?'实测':'预计'} ${Math.round(current.rate)} ₽/分钟`}`;
                 this.driver.nav('adventure'); return;
             }
             if(usePlan&&this.strictPlanning&&!readyValid){
@@ -15456,6 +15556,7 @@
             if(!next||next.key===current.key)return false;
             if(kind==='money'&&current.battleFit?.roamingRisk&&!next.battleFit?.roamingRisk)return next.rate>0;
             if(next.trainingSafe&&!current.trainingSafe&&kind==='xp')return true;
+            if((kind==='money'||kind==='xp')&&next.key===farmMapChoice(this.settings))return true;
             if(!(next.rate>0))return false;
             if(kind!=='xp'&&this.visit&&now-this.visit.started<15000)return false;
             const dependable=row=>kind==='item'?row.useMeasuredTime:row.rankWithCandy?
@@ -18294,6 +18395,11 @@
         host.style.cssText = 'display:block!important;visibility:visible!important;opacity:1!important;position:fixed;right:14px;top:86px;z-index:2147483000;max-width:calc(100vw - 20px);';
         const root = host.attachShadow({ mode: 'open' });
         const underStartControls = `<label class="field"><span>地下探险出发层</span><select data-setting="underStartChoice"><option value="auto">最高已解锁层</option>${UNDER_START_FLOORS.map(n=>`<option value="${n}">第 ${n} 层</option>`).join('')}</select></label><div class="hint" data-under-start-note></div><label class="field"><span>地下探险配队</span><select data-setting="underGoal"><option value="depth">冲层 · 优先连战和守卫</option><option value="money">刷金币 · 优先每小时收益</option><option value="native">自动优化 · 地下探险优先（游戏推荐）</option></select></label><div class="hint">配队方式按账号自动保存，已有队列也会使用。自动优化可派出主队成员，确认出发后会重新检查当前任务的队伍。</div>`;
+        const farmFields=mode=>`<div data-farm-fields="${mode}">
+            <label class="field"><span>首选地图</span><select data-setting="${mode}Map"><option value="">自动按收益选图</option></select></label>
+            <div data-farm-node-row hidden><label class="field"><span>每轮终点</span><input type="number" min="0" max="${FARM_NODE_LIMIT}" step="1" list="${mode}-farm-nodes" data-setting="${mode}Node" aria-describedby="${mode}-farm-hint"></label><datalist id="${mode}-farm-nodes"></datalist></div>
+            <div class="hint" id="${mode}-farm-hint" data-farm-hint></div>
+        </div>`;
         const purchaseToggle = `<label class="purchase-toggle">
             <strong>自动购买</strong><span data-purchase-state aria-hidden="true"></span>
             <input type="checkbox" role="switch" data-setting="autoPurchase" aria-label="自动购买">
@@ -18363,6 +18469,7 @@
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
                 <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div>
                     <label class="setting"><span>计入掉落经验糖选图</span><input data-setting="trainCandyYield" type="checkbox" aria-describedby="train-candy-yield-hint"></label><div class="hint" id="train-candy-yield-hint">糖果入库，达标耗时按战斗经验估算。</div>
+                    ${farmFields('train')}
                     <label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
                 <div data-fields="shiny" class="hidden wild-handoff-card">
@@ -18388,7 +18495,7 @@
                 <div data-fields="elite" class="hidden"><div class="field"><span>联盟地区</span><select data-setting="eliteRegion"><option value="current">当前地区</option>${DATA.regions.map(r=>`<option value="${r.key}">${r.name}</option>`).join('')}</select></div><div class="field"><span>目标阶级</span><select data-setting="eliteTier">${[1,2,3,4,5].map(n=>`<option value="${n}">推进至 ${n} 阶</option>`).join('')}</select></div></div>
                 <div data-fields="world" class="hidden"><div class="field"><span>本次攻击</span><input data-setting="worldActions" type="number" min="1" max="3"></div><label class="setting"><span><input type="checkbox" data-setting="worldCapture">攻击后等待开放，并自动捕获本期首领</span></label></div>
                 <div data-fields="resource" class="hidden"><label class="field"><span>目标道具</span><select data-setting="resourceItem"></select></label><label class="field"><span>执行动作</span><select data-setting="resourceAction"><option value="buy">只购买</option><option value="use">只使用背包道具</option><option value="buyUse">不足时购买并使用</option></select></label><label class="field"><span id="resource-quantity-label">目标份数</span><input data-setting="resourceQuantity" type="number" min="1" max="99999"></label><label id="resource-member" class="field"><span>使用对象</span><select data-setting="useUid"><option value="">冒险队伍首位</option></select></label></div>
-                <div data-fields="money" class="hidden"><div class="field"><span>目标金币</span><input data-setting="moneyTarget" type="number" min="0" placeholder="0 为持续执行"></div></div>
+                <div data-fields="money" class="hidden">${farmFields('money')}<div class="field"><span>目标金币</span><input data-setting="moneyTarget" type="number" min="0" placeholder="0 为持续执行"></div></div>
                 <section id="task-purchase" class="purchase-card" hidden>
                     ${purchaseToggle}
                     <div class="hint" id="task-purchase-policy"></div>
@@ -18840,6 +18947,41 @@
             legendClear.disabled=locked||selected.size===0;
         }
         function addOption(select,value,label){const el=document.createElement('option');el.value=String(value);el.textContent=label;select.appendChild(el);}
+        const farmFieldVersions=new Map();
+        function updateFarmFields(s){
+            const cfg=formSettings(),mode=cfg.mode;
+            if(mode!=='money'&&mode!=='train')return;
+            const group=query(`[data-farm-fields="${mode}"]`),selected=farmMapChoice(cfg);
+            const map=group.querySelector('select'),input=group.querySelector('input'),list=group.querySelector('datalist');
+            const maps=s?.adv?yieldRouteScope(mode==='train'?'xp':'money',s,cfg).maps:[];
+            const available=maps.find(row=>row.key===selected),chapter=FARM_MAPS.get(selected);
+            const supportsNode=!!chapter&&!chapter.league;
+            const nodes=supportsNode&&s?.adv?.chapter===chapter.id&&!s.adv.zone&&!s.adv.event&&!s.adv.tower&&!s.adv.league&&Array.isArray(s.adv.nodes)?s.adv.nodes:[];
+            const options=maps.map(row=>[row.key,row.league?row.name:`${DATA.regions.find(region=>region.key===row.reg)?.name} · ${row.name}`]);
+            if(chapter&&!available)options.push([selected,(chapter.league?`${DATA.regions.find(region=>region.key===chapter.reg)?.name} · 联盟`:chapter.name)+'（当前不可用）']);
+            const labels=nodes.map(node=>node?.name||node?.type||'');
+            const signature=JSON.stringify([options,labels]);
+            if(farmFieldVersions.get(group)!==signature){
+                farmFieldVersions.set(group,signature);
+                map.replaceChildren();addOption(map,'','自动按收益选图');
+                for(const [key,label] of options)addOption(map,key,label);
+                list.replaceChildren();addOption(list,0,'跑完整轮');
+                labels.forEach((label,i)=>addOption(list,i+1,label?`第 ${i+1} 节点 · ${label}`:`第 ${i+1} 节点`));
+            }
+            map.value=selected;
+            map.disabled=formLocked()||!s?.adv;
+            input.disabled=map.disabled||!supportsNode;
+            group.querySelector('[data-farm-node-row]').hidden=!supportsNode;
+            const end=cfg[mode+'Node'];
+            let hint='选图时优先考虑所选地图，退避或不可用时按收益选图。';
+            if(supportsNode){
+                hint='填 0 跑完整轮。填写节点序号后，结算即从起点重开。布局会随每轮刷新。';
+                if(nodes.length)hint+=labels[end-1]?`当前布局第 ${end} 个节点 · ${labels[end-1]}。`:`当前布局共 ${nodes.length} 个节点。`;
+            }else if(chapter?.league)hint+='联盟按整轮挑战。';
+            if(chapter&&!available)hint+='首选地图超出当前范围或尚未开放。';
+            const note=group.querySelector('[data-farm-hint]');
+            if(note.textContent!==hint)note.textContent=hint;
+        }
         for(const group of ROAMING_DATA.groups){const options=document.createElement('optgroup');options.label=DATA.regions.find(region=>region.key===group.reg)?.name||group.reg;for(const id of group.ids)addOption(options,id,`#${id} ${MONS.get(id)?.name||id}`);query('[data-setting="roamId"]').appendChild(options);}
         function huntChecks(container,suffix,entries){
             for(const [value,name] of entries){
@@ -19017,6 +19159,7 @@
                 else if(!budgetDrafts.has(input))input.value = String(value);
                 if(key!=='autoPurchase'&&key!=='underGoal')input.disabled = formLocked();
             }
+            updateFarmFields(engine.state);
             const card=selectedCard();
             query('#shiny-fast-state').textContent=formSettings().shinyFastRoute?'已开启':'已关闭';
             const dailyBase=queueForm||engine.daily?.base||formSettings();
@@ -19342,6 +19485,7 @@
             }
             if(taskPage&&(trainingEntry()||formSettings().mode==='resource'))partyOptions(s);
             if(taskPage&&formSettings().mode==='breed')updateBreedingOptions(s);
+            if(taskPage)updateFarmFields(s);
             const preparation=engine.preparation;query('#prepare-info').classList.toggle('hidden',!preparation||!engine.running);
             const canEstimateTraining=!paused&&!engine.daily?.job&&!s.adv.event&&!s.adv.zone&&!s.adv.tower&&!s.adv.league&&!engine.driver.pendingMap&&
                 (!s.road?.length||s.road.join('|')===s.team.join('|'));
@@ -19417,11 +19561,13 @@
                     const rank=settings.trainGems&&settings.trainUid!=='team'?settings.trainRank:0;
                     const goals=p.targets.map(mon=>({mon,level:settings.trainLevel}));
                     const eta=canEstimateTraining&&!p.missing&&route?.key===engine.target?.key&&trainingCompletionTime(s,goals,route,rank);
-                    etaLine.textContent=trainingEtaText(eta,now,rank,paused);
+                    etaLine.textContent=farmNodeChoice(settings,route)?'分段刷图 · 达标时间随每轮实际用时变化':trainingEtaText(eta,now,rank,paused);
                 }
                 const gained=engine.started&&engine.trainingSelection===settings.trainUid&&xp!=null&&engine.startTrainingXp!=null?Math.max(0,xp-engine.startTrainingXp):0;
                 primary = gained.toLocaleString(); primaryLabel = engine.trainingXpRebased?'恢复后新增 EXP':settings.trainUid==='team'?'本次全队 EXP':'练级对象 EXP'; goalLabel = `目标 Lv.${settings.trainLevel} · 上限 ${p.cap || '—'}`; goalValue = `${p.targets.filter(m=>m.level>=settings.trainLevel).length}/${p.targets.length} 达标`; percent = p.targets.length ? p.targets.reduce((n,m)=>n+Math.min(1,m.level/settings.trainLevel),0)/p.targets.length*100 : 0;
-                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${settings.trainCandyYield?'按含掉落经验糖的收益选图，糖果入库。':'按战斗经验选图。'}达到目标或当前等级上限时停止。`;
+                const ranking=settings.trainCandyYield?'含糖收益':'战斗经验';
+                const routeRule=farmMapChoice(settings)?`首选地图可用时优先选用，其余按${ranking}比较。`:`按${ranking}选图。`;
+                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${routeRule}达到目标或当前等级上限时停止。`;
             } else if (mode === 'money') { goalLabel = '金币目标'; goalValue = settings.moneyTarget ? `${s.money.toLocaleString()} / ${settings.moneyTarget.toLocaleString()}` : '持续刷钱'; percent = settings.moneyTarget ? s.money/settings.moneyTarget*100 : 0; }
             else if(mode==='shiny'){const goals=shinyGoals(settings),left=missingShinies(s,settings).length;primary=(goals.length-left)+'/'+goals.length;primaryLabel='目标异色';goalLabel=goals.slice(0,3).map(id=>MONS.get(id).name).join('、')+(goals.length>3?' 等':'');goalValue=`${shinyRoutes?.length||0} 张可刷地图`;percent=(goals.length-left)/goals.length*100;hint='按当前野生遭遇表、轮换与特殊现象选图。运行实况显示各地图每轮预计遇到目标物种的次数，捕获目标异色后完成。';}
             else if(mode==='breed'){
@@ -19520,6 +19666,7 @@
                 return;
             }
             const preview=mode!==taskMode;
+            const preferredKey=preview||prep?'':farmMapChoice(engine.settings);
             const moneyAfterDex=!status.missing.length&&engine.settings.afterDex==='money'&&!engine.queueRunning;
             if(tab==='maps'&&mode==='dex'&&!moneyAfterDex){
                 engine.releaseRankingView();
@@ -19556,7 +19703,7 @@
                     }
                     return;
                 }
-                signature=JSON.stringify([mode,preview,!!prep,retained,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
+                signature=JSON.stringify([mode,preview,!!prep,retained,preferredKey,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
             }
             if(signature!==null&&signature===viewSignature)return;viewSignature=signature;
             const view = query('#view'), scroll = view.scrollTop; view.replaceChildren();
@@ -19576,9 +19723,16 @@
                 } else {
                     const showCandy=mode==='train'&&!prep;
                     const rankWithCandy=showCandy&&!preview&&engine.settings.trainCandyYield;
+                    const chosenRoute=rows.find(row=>row.key===preferredKey);
+                    if(chosenRoute){
+                        const note=document.createElement('div');note.className='hint';
+                        note.textContent=`首选地图 · ${chosenRoute.name}。各地图收益按整轮比较。`;
+                        view.appendChild(note);
+                    }
                     if(showCandy&&rows.length){
                         const note=document.createElement('div');note.className='hint';
-                        note.textContent=(rankWithCandy?'按含糖收益选图。':'按战斗经验选图。')+'含糖估算按目标剩余经验和地图掉落计算。糖果入库，达标耗时按战斗经验显示。';
+                        const ranking=rankWithCandy?'含糖收益':'战斗经验';
+                        note.textContent=(chosenRoute?`备选地图按${ranking}比较。`:`按${ranking}选图。`)+'含糖估算按目标剩余经验和地图掉落计算。糖果入库。';
                         view.appendChild(note);
                     }else if(retained){
                         const note=document.createElement('div');note.className='hint';note.textContent='沿用已规划的路线与队伍。继续记录整轮实测，战败后复评。';view.appendChild(note);
@@ -19666,6 +19820,7 @@
             const draft=queueForm&&!accountSetting;
             const previous=draft?queueForm:engine.settings;
             const patch=key==='underStartChoice'?{underAutoStart:value==='auto',underFrom:value==='auto'?previous.underFrom:Number(value)}:{[key]:value};
+            if((key==='trainMap'||key==='moneyMap')&&previous[key]!==value)patch[key==='trainMap'?'trainNode':'moneyNode']=0;
             if(key==='trainUids')patch.trainUid='selected';
             if(key==='legendIds')patch.legendId=value[0]??null;
             const settings=normalizeSettings({...previous,...patch});
@@ -19844,7 +19999,7 @@
         function goalIdentity(cfg){
             const keys={
                 dex:['dexSpecies','dexWeather','dexRegions'],shiny:['shinyId','shinySpecies','shinyWeather','shinyRegions'],
-                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield'],
+                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],money:['moneyMap','moneyNode'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield','trainMap','trainNode'],
                 breed:['breedId','breedShiny'],elite:['eliteRegion','eliteTier'],world:['worldCapture'],
                 resource:['resourceItem','resourceAction','useUid'],progress:['progressUntil'],
             };

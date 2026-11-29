@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.2",
-  "scriptSha256": "6654c4d94eb38e0c1d863b2ab711b4cc9624744181aa18a2e9bbbd8736e1ccaf",
-  "metadataSha256": "02cd48607da63cec77b06688c64b05e978460298a77511db60fdcf6346173635",
+  "version": "8.9.3",
+  "scriptSha256": "902316e92699644f0e52a6d0b2832ab9259c48be2d6d99f4bb678bee9ad92564",
+  "metadataSha256": "ad9f0d3217fae427a0ffe8ef72dc88442ebf9a120a586753b82d66a489d8adb9",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "d7fc1eb3a5a42c152fdae86386e529b366c9a181e558b5312bc8d1a078a35573"
+      "sha256": "7e857ed7d854f06ee8fefad26dab737b44a17eadf23ac2295b0b67784903dfc1"
     },
     {
       "file": "build.manifest.json",
@@ -230,7 +230,7 @@
     },
     {
       "file": "src/ui/panel-style.js",
-      "sha256": "bf66f72f247cc1363cd3bded63371a99d22bb88ed0cb538a5a162ccc7f21a7dc"
+      "sha256": "0fe8adf8a9333d93ce318a7e0e3b6d677dbe50c3b96f65323bcd413b485d3747"
     },
     {
       "file": "src/ui/species-ranking.js",
@@ -242,7 +242,7 @@
     },
     {
       "file": "src/ui/field-insights.js",
-      "sha256": "c400df7861662fe73ce24a24752fc1710aa361cc325c26df7e55491ed3a0434a"
+      "sha256": "9bcce0c0fcc1752f0caecf09ef5a38eb47980f55dd7ec94c97df3c8aad064caf"
     },
     {
       "file": "src/ui/dex-panel.js",

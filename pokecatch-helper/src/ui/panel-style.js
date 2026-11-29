@@ -387,6 +387,28 @@
     #under-field-insight li { padding:2px 0 }
     #under-field-insight .reached { color:#a8ddca }
     #under-field-insight .upcoming { color:#c3cfde }
+    #under-field-insight .geode-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:7px 0 }
+    #under-field-insight .geode-controls label { display:block; min-width:0; margin:0; font-size:12px }
+    .geode-controls select { display:block; margin-top:3px }
+    .geode-controls .game-item-icon { width:16px; height:16px }
+    .geode-highlights { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr)); gap:8px }
+    .geode-highlights:empty,.geode-rolls:empty { display:none }
+    .geode-card { min-width:0; display:grid; align-content:start; gap:5px; padding:9px; border:1px solid #455b74; border-radius:8px; background:#192839 }
+    .geode-card-label,.geode-card-detail { font-size:11px; line-height:1.4; color:#b1c1d5 }
+    .geode-card-value { font-size:15px; line-height:1.35; color:#f0f6ff; overflow-wrap:anywhere }
+    .geode-card-next .geode-card-detail { color:#d0dcf0 }
+    .geode-card-upgrade { border-color:#90704f; background:#35291f }
+    .geode-card-upgrade .geode-card-value { font-size:20px; color:#ffd89d; font-variant-numeric:tabular-nums }
+    .geode-card-upgrade .geode-card-detail { color:#e2bd8e }
+    .geode-gem { display:inline-flex; min-width:0; align-items:baseline; gap:5px }
+    .geode-color { flex:none; width:8px; height:8px; border-radius:50%; border:1px solid #647387; background:#8997aa }
+    #under-field-insight .geode-rolls { padding-inline-start:0; margin:7px 0 0; list-style:none }
+    #under-field-insight .geode-roll { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 8px; padding:5px 6px; border-block-end:1px solid #34465b }
+    .geode-roll[data-upgrade=true] { background:#35291f }
+    .geode-position { flex:0 0 4em; color:#b1c1d5; font-size:11px; font-variant-numeric:tabular-nums }
+    .geode-roll-result { flex:1 1 100px; min-width:0; font-size:12px; overflow-wrap:anywhere }
+    .geode-roll-result small { display:block; margin-top:2px; font-size:10px; color:#9aaec5 }
+    .geode-upgrade-tag { max-width:100%; padding:2px 5px; border-radius:5px; color:#ffd89d; background:#443325; font-size:11px; overflow-wrap:anywhere }
     .log[data-level=warn] .log-source { color:#efc47c }
     .log[data-level=error] .log-source { color:#ef9999 }
     @media(pointer:coarse) {

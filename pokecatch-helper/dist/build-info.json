@@ -1,16 +1,16 @@
 {
   "schema": 1,
-  "version": "8.8.8",
-  "scriptSha256": "71ffb1670bbb2c6d4119ea18d8d275c5eebaada2fa34582af1a4d654710adfe6",
-  "metadataSha256": "71ec626be668aee5e1443577dc2c8ceac3e046e83bda67d4cc4a0db4949f74d3",
+  "version": "8.8.9",
+  "scriptSha256": "e3dde308d52ed8d4708beb72d5e895ccb9b320b1e1d1bda70017ec7e73141118",
+  "metadataSha256": "e95caf08354c3f6d7723f53d0914454cac603742c0433671fde6546a8f7bb3fb",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "8068e9f07e1494c1421f4ca2fce7c4dcac8e0c01195bc43ca582c027a4845930"
+      "sha256": "ab8eec6a81548641624774ab13ac2fdcb40d1ad1b13688b2bc371f204c1dfb25"
     },
     {
       "file": "build.manifest.json",
-      "sha256": "0d288ab2fac46cbdb12d400b27977a1ea4e7dc7d00ad02213d2b016bd5f4b55f"
+      "sha256": "273ec7719fb65297def940f7b43df9a6dbd5f460305e93d9e7ff32a3fb261501"
     },
     {
       "file": "userscript.header.txt",
@@ -50,7 +50,7 @@
     },
     {
       "file": "src/core/settings-save.js",
-      "sha256": "e0ebe9a59775179e65d8d4e06d73161ea490f873745401a5a851c0a63cbc0e02"
+      "sha256": "076affcf7507e07ddb2f0ac206679a6f91e3698c1078c2d1e2f1464f41b8b27a"
     },
     {
       "file": "src/models/facilities.js",
@@ -111,6 +111,14 @@
     {
       "file": "src/models/wild-forecast.js",
       "sha256": "c417c8384df0b3be3f848cc9076f89cb6ccd2e540b2550470e2b77754e2ef341"
+    },
+    {
+      "file": "data/wild-handoff.json",
+      "sha256": "8f644a08087811232905a084787e86a98ae9b0d8469df1ed484b37141b0b4cf4"
+    },
+    {
+      "file": "src/models/wild-handoff.js",
+      "sha256": "4e06397c009a3c04478caae7b9738913cf6ec94e9d51cc4a56d27be633e2be96"
     },
     {
       "file": "src/models/egg-family.js",
@@ -190,7 +198,11 @@
     },
     {
       "file": "src/runtime/dom-driver.js",
-      "sha256": "a38f2f256de03477b0f45786328218e5ae87e9403875224a6777a1de70175c8d"
+      "sha256": "b01f9d256eb9b7b13b8cf4eaa4e4a85c94d1a0fc6f12f0063f686af345d6cc30"
+    },
+    {
+      "file": "src/runtime/wild-handoff.js",
+      "sha256": "b720a972f3dcdcd7c3624e222897aae99bfbf18e02d26ef723792885b5f5ceba"
     },
     {
       "file": "src/runtime/automation.js",
@@ -202,7 +214,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "08b9428c776f55c18e964674582a89dab6e80fcf8259fb7274959b543da4db54"
+      "sha256": "81ed05b5abcfef05751c941af9ebbf78ce246d3f92e309bcfc81df6660bc87ce"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -210,7 +222,7 @@
     },
     {
       "file": "src/runtime/node-exports.js",
-      "sha256": "0b01cea6017bc254a9128e4eaa4eceb1d1556e38c7711000bb5f79f933ac8158"
+      "sha256": "580ad67b4ca46d9ce273566a847c5724839d550739115ec5773e679e9e932551"
     },
     {
       "file": "data/ui-icons.json",
@@ -218,7 +230,7 @@
     },
     {
       "file": "src/ui/panel-style.js",
-      "sha256": "412a41dab252dc001cf27663935fd0fdfa4fdfdea55a69b3837d3a65bc45baf0"
+      "sha256": "bf66f72f247cc1363cd3bded63371a99d22bb88ed0cb538a5a162ccc7f21a7dc"
     },
     {
       "file": "src/ui/species-ranking.js",
@@ -266,7 +278,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "740c84e60fe324cc849f6be780fcbd3f427226b1859cdd8990aa1a82108b63e9"
+      "sha256": "28de6b9a8b24d5c5a190757e026908dd98ef3b153f686a2a583c064eaabf1059"
     }
   ]
 }

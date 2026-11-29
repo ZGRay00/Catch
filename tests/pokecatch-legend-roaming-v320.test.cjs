@@ -204,6 +204,20 @@ test('queued restart is abandoned if the marker moves, another target appears he
     s.adv.nodes.pop();s.roam.caught=[243];e.driver.pendingMap=pending();save();await e.step(now+2000);assert.equal(e.driver.pendingMap,null);
 });
 
+test('the adventure restart rechecks the live roaming marker and uses the matching chapter button',t=>{
+    const {s,e,calls}=fixture(t);
+    Object.assign(s.adv,{chapter:15,node:1,nodes:[{type:'wild'},{type:'trainer'}]});
+    const {row}=H.roamingPlan(s,e.settings,now),button={};
+    global.document.querySelector=selector=>selector==='#side-chapter .side-restart[data-side-restart="15"]'?button:null;
+    const live=structuredClone(s);e.read=()=>live;
+    const restart=()=>e.driver.map(row,s,{restart:true,roamId:243},now);
+    live.roam.at[243].ch=16;assert.equal(restart(),false);
+    live.roam.at[243].ch=15;live.adv.nodes[1].roamer=243;assert.equal(restart(),false);
+    delete live.adv.nodes[1].roamer;assert.equal(restart(),true);
+    assert.deepEqual(calls.map(call=>call[0]),['nav','nav','nav','click']);
+    assert.ok(calls.filter(call=>call[0]==='nav').every(call=>call[1]==='adventure'));
+});
+
 test('Ho-Oh prioritizes active and generated beasts, follows relocation, then returns to the tower',t=>{
     const {s,e}=fixture(t,{mode:'legend',legendId:250});s.adv.chapter=16;s.adv.node=1;
     s.roam.at[244]={ch:17,until:now+60000};s.roam.at[245]={ch:18,until:now+60000};

@@ -148,6 +148,10 @@
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
                 <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div><label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
+                <div data-fields="shiny" class="hidden wild-handoff-card">
+                    <label class="purchase-toggle" for="shiny-fast-route"><strong>快图攒次数 · 回目标图刷闪</strong><span id="shiny-fast-state">已关闭</span><input id="shiny-fast-route" data-setting="shinyFastRoute" type="checkbox" role="switch" aria-describedby="shiny-fast-hint"></label>
+                    <div class="hint" id="shiny-fast-hint">在已核对的普通路线，核对自然闪落点并确认预计省时后才绕路。</div>
+                </div>
                 <fieldset id="hunt-filters" style="min-width:0;margin:8px 0;padding:9px;border:1px solid #40516a;border-radius:8px">
                     <legend>搜寻条件</legend>
                     <details><summary id="hunt-species-summary"></summary>
@@ -797,6 +801,7 @@
                 if(key!=='autoPurchase'&&key!=='underGoal')input.disabled = formLocked();
             }
             const card=selectedCard();
+            query('#shiny-fast-state').textContent=formSettings().shinyFastRoute?'已开启':'已关闭';
             const dailyBase=queueForm||engine.daily?.base||formSettings();
             query('#daily-shiny-raid').checked=dailyBase.raids;
             query('#daily-shiny-raid').disabled=formLocked();

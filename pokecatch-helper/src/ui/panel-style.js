@@ -40,6 +40,13 @@
     .purchase-toggle input:checked { background:#79dcba; border-color:#79dcba }
     .purchase-toggle input:checked::after { transform:translateX(16px); background:#133b31 }
     .purchase-toggle input:disabled { opacity:.55; cursor:default }
+    .wild-handoff-card {
+        margin:9px 0; padding:8px 10px; border:1px solid #4b8c81; border-radius:10px;
+        background:color-mix(in srgb, currentColor 7%, transparent);
+    }
+    .wild-handoff-card .purchase-toggle strong { color:inherit }
+    .wild-handoff-card .hint { margin-top:2px }
+    #shiny-fast-state { flex:none; font-size:11px }
     #budget-details input[aria-invalid="true"] { outline:2px solid #edac61; outline-offset:1px }
     .purchase-budget {
         display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin-top:7px;

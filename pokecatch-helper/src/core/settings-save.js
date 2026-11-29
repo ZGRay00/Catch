@@ -35,7 +35,7 @@
         legendId: 145, legendIds: [], legendTier: 0, legendMinutes: 0, roamId:243,roamMinutes:0,roamAllowMasterBall:false,itemId: 'rare-candy', itemQuantity: 10,
         trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1,
         breedId:1,breedGoal:1,breedShiny:false,pensionExpand:false,autoEggs:true,autoUnderCollect:true,autoUnderDispatch:true,
-        shinyId:25,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
+        shinyId:25,shinyFastRoute:false,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
         dexRegions:[],dexSpecies:[],dexWeather:[],shinyRegions:[],shinySpecies:[],shinyWeather:[],
         underRuns:1,underAutoStart:true,underFrom:1,underGoal:'depth',underOpenGeodes:true,towerFloor:100,towerRuns:1,candyFloor:50,candyRuns:1,
         eliteRegion:'current',eliteTier:1,worldActions:3,worldCapture:true,

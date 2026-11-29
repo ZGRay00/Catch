@@ -6,6 +6,12 @@
         return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > .05 && el.getClientRects().length > 0;
     }
     function enabled(el) { return visible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true'; }
+    function responsiveRestartEnabled(el) {
+        if(!el?.isConnected||el.disabled||el.getAttribute('aria-disabled')==='true'||el.closest('[hidden],[inert],[aria-disabled="true"]'))return false;
+        const card=el.closest('#side-chapter');
+        // The game keeps this native control mounted when mobile CSS hides the card.
+        return card&&!card.disabled&&el.matches('.side-restart[data-side-restart][role="button"]')&&getComputedStyle(card).display==='none';
+    }
     const GAME_ACTION_GAP=700;
     function highestShopCandy(s,cards,expected=shopCandyTier(s)){
         // An unlocked card still sets the tier if its price or button is unavailable.
@@ -63,9 +69,9 @@
                 this.recent.delete(savedKey);characters-=savedKey.length;
             }
         }
-        click(el, label, pointer = false, resuming = false) {
+        click(el, label, pointer = false, resuming = false, responsiveRestart = false) {
             const handoff=this.e.manual;
-            if (!enabled(el) || !this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
+            if (!(enabled(el)||responsiveRestart&&responsiveRestartEnabled(el)) || !this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
             this.lastClick = Date.now();
             if (pointer) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
             el.click(); this.e.action = label; return true;
@@ -450,33 +456,42 @@
             if (!control) throw new Error('找不到已有循环的控制按钮');
             this.click(control, '关闭其他章节循环'); return false;
         }
-        map(row, s, options = {}) {
-            if(this.e.holdWildShiny?.(s,Date.now()))return false;
+        restartChapter(row,s,options,now) {
+            const a=s.adv;
+            if(row.league||a.chapter!==row.id||a.pending||a.paused||a.event||a.zone||a.tower||a.league||
+                !this.nav('adventure'))return false;
+            const button=$(`#side-chapter .side-restart[data-side-restart="${row.id}"]`);
+            if(!button)return false;
+            const live=this.e.read(),adv=live?.adv;
+            if(!adv||accountId(live)!==this.e.account||adv.chapter!==row.id||adv.pending||adv.paused||
+                adv.event||adv.zone||adv.tower||adv.league||this.e.shinySettlement||this.e.holdWildShiny?.(live,now))return false;
+            const settings=this.e.settings;
+            let label;
+            if(options.farmTail){
+                if(!this.e.routeReached(live,row)||!farmTailExhausted(live,row,settings,now)||
+                    this.e.farmTailProtected(live,row,now))return false;
+                label='本轮目标机会已用尽，重开'+row.name;
+            }else if(options.pickup){
+                if(!this.e.routeReached(live,row)||!pickupRouteExhausted(live,row,options.pickupIds,now))return false;
+                label='本轮目标拾取机会已用尽，重开'+row.name;
+            }else if(options.rotom){
+                if(!this.e.routeReached(live,row)||!rotomRouteExhausted(live,row,settings,now))return false;
+                label='本轮没有剩余目标洛托姆，重开'+row.name;
+            }else{
+                if(!options.roamId||!Number(adv.node)||adv.battle&&!this.e.ordinaryBattleKey(live))return false;
+                if(live!==s&&!this.e.pendingRoamingPlanMatches(live,row,options,now))return false;
+                label='重新进入'+row.name+'，生成当前游荡遭遇';
+            }
+            return this.click(button,label,false,false,true);
+        }
+        map(row, s, options = {}, now = Date.now()) {
+            if(this.e.holdWildShiny?.(s,now))return false;
             // Clear a previous native condition wait before inspecting the current controls.
             // Missing or hidden controls must use the normal UI timeout rather than wait forever.
             if(this.pendingMap?.row===row)delete this.pendingMap.waiting;
-            const exhausted=options.restart&&(options.pickup||options.rotom||options.farmTail),a=s.adv;
-            if(exhausted&&(a.chapter!==row.id||a.battle&&!options.farmTail||a.pending||a.paused||a.event||a.zone||a.tower||a.league))return false;
+            if(options.restart)return this.restartChapter(row,s,options,now);
             if (!this.nav('map')) return false;
-            if(exhausted){
-                // The native control identifies its chapter directly. A visible
-                // detail panel can already be usable while its list is redrawing.
-                const restart=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
-                if(enabled(restart)){
-                    if(options.farmTail){
-                        // Opening the map takes more than one tick. Recheck the
-                        // current lap, including captures, before clicking Restart.
-                        const live=this.e.read();
-                        if(!live?.adv||accountId(live)!==this.e.account||this.e.shinySettlement||
-                            !this.e.routeReached(live,row)||!farmTailExhausted(live,row,this.e.settings,Date.now())||
-                            this.e.farmTailProtected(live,row,Date.now()))return false;
-                        return this.click(restart,'本轮目标机会已用尽，重开'+row.name);
-                    }
-                    const action=(options.pickup?'本轮目标拾取机会已用尽，重开':'本轮没有剩余目标洛托姆，重开')+row.name;
-                    return this.click(restart,action);
-                }
-            }
-            if (!options.zone && !options.leaveZone && !options.restart && !this.clearLoops(s, row.key)) return false;
+            if (!options.zone && !options.leaveZone && !options.keepSourceLoop && !this.clearLoops(s, row.key)) return false;
             const reg = $(`#map-root .rg.open[data-rg="${row.reg}"]`);
             if (!reg) throw new Error(`地图地区未解锁：${row.reg}`);
             if (!reg.classList.contains('active')) {
@@ -534,18 +549,14 @@
                 const go=$(`#map-root .mp-go[data-go="${row.league?'L':row.id}"]`);
                 return this.click(go,options.leaveLabel||(s.adv.league?'退出精英联盟，返回'+row.name:'返回原章节，先处理通关日常'));
             }
-            if(options.restart){
-                if(exhausted||a.chapter!==row.id||!Number(a.node))return false;
-                const restart=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
-                return enabled(restart)&&this.click(restart,'重新进入'+row.name+'，生成当前游荡遭遇');
-            }
             // Give the helper exclusive native looping; remember the previous set for restoration.
             const unwanted = $$('#map-root [data-loop][aria-checked="true"]').find(el => String(el.dataset.loop) !== row.key);
-            if (unwanted) { this.click(unwanted, '关闭其他章节循环'); return false; }
+            if (unwanted&&!options.keepSourceLoop) { this.click(unwanted, '关闭其他章节循环'); return false; }
             const loop = $$('#map-root [data-loop]').find(el => String(el.dataset.loop) === row.key);
             if (!loop) return false;
             if (loop.getAttribute('aria-checked') !== 'true') { this.click(loop, '启用目标地图循环'); return false; }
             const go = $(`#map-root .mp-go[data-go="${row.league ? 'L' : row.id}"]`);
+            if(options.allowGo&&!options.allowGo())return false;
             return this.click(go, `前往${row.name}`);
         }
         eliteLegendKey(s,context){

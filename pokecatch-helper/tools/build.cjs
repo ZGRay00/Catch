@@ -24,6 +24,14 @@ function validateData(name,data){
     if(!data.chart||typeof data.chart!=='object'||!data.combat||typeof data.combat!=='object')throw Error('DATA lacks battle rules');
   }
   if(name==='EVOLUTION_DATA'&&(!data.rules||typeof data.rules!=='object'||Array.isArray(data.rules)))throw Error('EVOLUTION_DATA lacks its rule map');
+  if(name==='WILD_HANDOFF_DATA'){
+    const chapters=Object.entries(data.chapters||{}),timings=Object.entries(data.timings||{});
+    if(!/^[a-f0-9]{10}$/.test(data.build)||!chapters.length||!timings.length||
+      chapters.some(([id,groups])=>!/^\d+$/.test(id)||!Array.isArray(groups)||!groups.length||groups.some(g=>
+        !Number.isSafeInteger(g.count)||g.count<1||!Array.isArray(g.site)||g.site.length!==4||
+        !Array.isArray(g.species)||g.species.some(mon=>!Number.isSafeInteger(mon)||mon<1)))||
+      timings.some(([id,pacing])=>!Object.hasOwn(data.chapters,id)||!Number.isFinite(pacing)||pacing<=0))throw Error('WILD_HANDOFF_DATA contains invalid wild slot or timing data');
+  }
   if(name==='LEGEND_ELITE'){
     if(!/^[a-f0-9]{10}$/.test(data.bundle)||!Number.isInteger(data.legendLimit)||data.legendLimit<0||!Object.keys(data.zones||{}).length)throw Error('LEGEND_ELITE lacks its build, party limit or matchups');
     for(const zone of Object.values(data.zones)){

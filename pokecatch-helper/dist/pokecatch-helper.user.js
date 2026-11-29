@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.8.8
+// @version      8.8.9
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.8.8', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.8.9', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -460,7 +460,7 @@
         legendId: 145, legendIds: [], legendTier: 0, legendMinutes: 0, roamId:243,roamMinutes:0,roamAllowMasterBall:false,itemId: 'rare-candy', itemQuantity: 10,
         trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1,
         breedId:1,breedGoal:1,breedShiny:false,pensionExpand:false,autoEggs:true,autoUnderCollect:true,autoUnderDispatch:true,
-        shinyId:25,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
+        shinyId:25,shinyFastRoute:false,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
         dexRegions:[],dexSpecies:[],dexWeather:[],shinyRegions:[],shinySpecies:[],shinyWeather:[],
         underRuns:1,underAutoStart:true,underFrom:1,underGoal:'depth',underOpenGeodes:true,towerFloor:100,towerRuns:1,candyFloor:50,candyRuns:1,
         eliteRegion:'current',eliteTier:1,worldActions:3,worldCapture:true,
@@ -3238,6 +3238,92 @@
         const times={natural:wildTargetSeconds(route,natural),berry:wildTargetSeconds(route,berry),berryOnly:wildTargetSeconds(route,berryOnly)};
         return {region:chapter.reg,complete:odds.complete,natural,berry,berryOnly,remainingMs,verified,legacyCounter:s.wildN==null,
             seconds:wildPerLap?route.lap*route.step/wildPerLap:null,wildPerLap,times,wildFightSeconds:route?2*route.step:null};
+    }
+    const WILD_HANDOFF_DATA = {"build":"93f960a5ee","chapters":{"0":[{"site":["Route 1","prairie",["kanto-route-1-area"],[2,3]],"count":3,"species":[19]},{"site":["Route 2","prairie",["kanto-route-2-south-towards-viridian-city"],[4,7]],"count":2,"species":[19,50]},{"site":["Forêt de Jade","forest",["viridian-forest-area"],[11,15]],"count":4,"species":[25]}],"1":[{"site":["Route 3","mountain",["kanto-route-3-area"],[16,18]],"count":2,"species":[27,39,74]},{"site":["Mont Sélénite","cave",["mt-moon-1f","mt-moon-b1f","mt-moon-b2f"],[18,20]],"count":4,"species":[35,41,46,74]},{"site":["Route 4","prairie",["kanto-route-4-area"],[20,21]],"count":3,"species":[19,20,23,27]},{"site":["Pont Pépite","lake",["kanto-route-24-area","kanto-route-25-area"],[21,23]],"count":4,"species":[54,63,64,118,129,130]}],"2":[{"site":["Route 5","prairie",["kanto-route-5-area"],[24,25]],"count":3,"species":[56,63,64]},{"site":["Route 6","prairie",["kanto-route-6-area"],[25,26]],"count":3,"species":[56,129,130]},{"site":["Route 11","prairie",["kanto-route-11-area"],[27,28]],"count":4,"species":[23,24,27,28,118,129,130]},{"site":["Grotte Taupiqueur","cave",["digletts-cave-area"],[28,29]],"count":4,"species":[50,51]}],"3":[{"site":["Route 9","mountain",["kanto-route-9-area"],[30,31]],"count":2,"species":[19,20,23,24,27,28,74,75]},{"site":["Route 10","mountain",["kanto-route-10-area"],[31,33]],"count":2,"species":[23,24,27,28,74,75,100,101,118,119,129,130]},{"site":["Grotte","cave",["rock-tunnel-b1f","rock-tunnel-b2f"],[33,34]],"count":4,"species":[41,42,66,67,74,75,95]},{"site":["Route 8","prairie",["kanto-route-8-area"],[34,36]],"count":3,"species":[23,24,27,28,56,57]},{"site":["Route 7","prairie",["kanto-route-7-area"],[36,37]],"count":2,"species":[23,24,27,28,56,57]}],"4":[{"site":["Tour Pokémon","cave",["pokemon-tower-3f","pokemon-tower-4f","pokemon-tower-5f","pokemon-tower-6f","pokemon-tower-7f"],[38,40]],"count":4,"species":[]},{"site":["Route 12-13","lake",["kanto-route-12-area","kanto-route-13-area"],[40,42]],"count":3,"species":[72,73,98,99,118,119,129,130,132]},{"site":["Route 14-15","prairie",["kanto-route-14-area","kanto-route-15-area"],[42,43]],"count":3,"species":[132]},{"site":["Parc Safari","forest",["kanto-safari-zone-middle","kanto-safari-zone-area-1-east","kanto-safari-zone-area-2-north","kanto-safari-zone-area-3-west"],[43,45]],"count":5,"species":[29,30,32,33,46,47,102,111,112,113,115,118,119,123,127,129,130,147,148]}],"5":[{"site":["Piste Cyclable","pier",["kanto-route-16-area","kanto-route-17-area","kanto-route-18-area"],[46,48]],"count":4,"species":[19,20,72,73,98,99,118,119,129,130]},{"site":["Routes 7-8","prairie",["kanto-route-7-area","kanto-route-8-area"],[50,51]],"count":4,"species":[23,24,27,28,56,57]}],"6":[{"site":["Routes 19-20","pier",["kanto-sea-route-19-area","kanto-sea-route-20-area"],[54,56]],"count":2,"species":[72,73,118,119,129,130]},{"site":["Centrale","cave",["kanto-power-plant-area"],[56,58]],"count":2,"species":[25,26,81,82,100,101,125]},{"site":["Îles Écume","cave",["seafoam-islands-1f","seafoam-islands-b1f","seafoam-islands-b2f","seafoam-islands-b3f","seafoam-islands-b4f"],[58,59]],"count":3,"species":[41,42,54,55,79,80,86,87,98,99,131]},{"site":["Manoir Pokémon","cave",["pokemon-mansion-1f","pokemon-mansion-2f","pokemon-mansion-3f","pokemon-mansion-b1f"],[59,61]],"count":3,"species":[4,5,6,37,58,77,78,88,89,109,110,126]}],"7":[{"site":["Route 21","pier",["kanto-sea-route-21-area"],[62,64]],"count":3,"species":[19,20,72,73,90,114,116,117,118,119,129,130]},{"site":["Route 1","prairie",["kanto-route-1-area"],[64,66]],"count":3,"species":[19,20]},{"site":["Forêt de Jade","forest",["viridian-forest-area"],[66,67]],"count":3,"species":[25]},{"site":["Route 22","prairie",["kanto-route-22-area"],[67,69]],"count":3,"species":[19,20,29,30,32,33,129,130]}],"8":[{"site":["Route 23","mountain",["kanto-route-23-area"],[70,72]],"count":3,"species":[23,24,27,28,74,75,118,119,129,130,132]},{"site":["Route Victoire","cave",["kanto-victory-road-2-1f","kanto-victory-road-2-2f","kanto-victory-road-2-3f"],[72,74]],"count":3,"species":[41,42,48,49,66,67,74,75,95,104,105]}],"14":[{"site":["Route 29","prairie",["gsc:johto-route-29-area"],[2,3]],"count":3,"species":[19,102,204]},{"site":["Routes 30-31","prairie",["gsc:johto-route-30-area","gsc:johto-route-31-area"],[4,7]],"count":5,"species":[129,204,206]},{"site":["Tour Chétiflor","cave",["gsc:sprout-tower-2f","gsc:sprout-tower-3f"],[11,15]],"count":3,"species":[19,92]}],"15":[{"site":["Route 32","prairie",["gsc:johto-route-32-area"],[16,17]],"count":3,"species":[19,23,72,129,179,180,211]},{"site":["Ruines d'Alpha","cave",[],[17,19]],"count":4,"species":[177,201,235,20101,20102,20103,20104,20105,20106,20107,20108,20109]},{"site":["Caves Jumelles","cave",["gsc:union-cave-1f","gsc:union-cave-b1f"],[19,20]],"count":4,"species":[27,41,74,95,118,131,194,195]},{"site":["Route 33","prairie",["gsc:johto-route-33-area"],[20,22]],"count":2,"species":[19,20,23,24,190]},{"site":["Puits Ramoloss","cave",["gsc:slowpoke-well-1f","gsc:slowpoke-well-b1f"],[22,23]],"count":3,"species":[41,42,79,80,118,129,130]}],"16":[{"site":["Bois aux Chênes","forest",["gsc:ilex-forest-area"],[24,26]],"count":4,"species":[46,47,54,129,130,204]},{"site":["Route 34","prairie",["gsc:johto-route-34-area"],[26,27]],"count":3,"species":[19,20,63,64,72,98,102,132,204]},{"site":["Route 35","prairie",["gsc:johto-route-35-area"],[27,29]],"count":4,"species":[29,30,32,33,54,63,64,132]}],"17":[{"site":["Parc Naturel","forest",["gsc:national-park-area"],[30,32]],"count":4,"species":[46,47,123,127,193]},{"site":["Route 36","prairie",["gsc:johto-route-36-area"],[32,34]],"count":2,"species":[29,30,32,33,204,205,234]},{"site":["Route 37","prairie",["gsc:johto-route-37-area"],[34,35]],"count":3,"species":[204,205,234]},{"site":["Tour Cendrée","cave",["gsc:burned-tower-1f","gsc:burned-tower-b1f"],[35,37]],"count":4,"species":[19,20,41,42,109,110,126,218]}],"18":[{"site":["Route 38","prairie",["gsc:johto-route-38-area"],[38,40]],"count":4,"species":[19,20,81,82,102,241]},{"site":["Route 39","prairie",["gsc:johto-route-39-area"],[40,43]],"count":4,"species":[19,20,81,82,241]},{"site":["Routes 40-41","pier",["gsc:johto-sea-route-40-area","gsc:johto-sea-route-41-area"],[43,45]],"count":4,"species":[72,73,90,98,99,129,130,170,171,226]}],"19":[{"site":["Îles Tourbillon","cave",["gsc:whirl-islands-1f","gsc:whirl-islands-b1f","gsc:whirl-islands-b2f","gsc:whirl-islands-b3f"],[46,48]],"count":4,"species":[41,42,72,73,86,87,98,99,116,117]},{"site":["Route 39","prairie",["gsc:johto-route-39-area"],[48,51]],"count":4,"species":[19,20,81,82,241]},{"site":["Phare d'Oliville","town",[],[51,53]],"count":3,"species":[72,73,81,82,98,99,164,179,180,181]}],"20":[{"site":["Route 42","mountain",["gsc:johto-route-42-area"],[54,55]],"count":3,"species":[56,57,74,75,118,119,179,180,181,190]},{"site":["Mont Creuset","cave",["gsc:mt-mortar-1f","gsc:mt-mortar-b1f","gsc:mt-mortar-lower-cave","gsc:mt-mortar-upper-cave"],[55,56]],"count":4,"species":[19,20,41,42,66,67,74,75,118,119,183,184]},{"site":["Route 43","prairie",["gsc:johto-route-43-area"],[56,57]],"count":3,"species":[129,130,179,180,181]},{"site":["Lac Colère","lake",["gsc:lake-of-rage-area"],[56,57]],"count":3,"species":[102,129,130,204,205]}],"21":[{"site":["Route 43","prairie",["gsc:johto-route-43-area"],[58,59]],"count":4,"species":[129,130,179,180,181]},{"site":["Repaire Rocket","cave",["gsc:team-rocket-hq-area"],[59,60]],"count":3,"species":[74,75,100,101,109,110]},{"site":["Repaire Rocket B2","cave",["gsc:team-rocket-hq-area"],[60,61]],"count":3,"species":[74,75,100,101,109,110]}],"22":[{"site":["Doublonville","town",[],[62,63]],"count":3,"species":[19,20,81,82,88,89,100,101,109,110]},{"site":["Sous-sol","cave",[],[63,64]],"count":3,"species":[19,20,52,53,88,89,100,101,228,229]},{"site":["Tour Radio","town",[],[64,65]],"count":3,"species":[19,20,88,89,109,110,198,228,229]}],"23":[{"site":["Route 44","mountain",["gsc:johto-route-44-area"],[66,67]],"count":3,"species":[108,114,223,224]},{"site":["Route de Glace","cave",["gsc:ice-path-1f","gsc:ice-path-b1f","gsc:ice-path-b2f","gsc:ice-path-b3f"],[67,68]],"count":3,"species":[41,42,124,220,221,225]},{"site":["Routes 45-46","mountain",["gsc:johto-route-45-area","gsc:johto-route-46-area"],[68,69]],"count":3,"species":[74,75,207,216,217,227,231,232]},{"site":["Antre du Dragon","lake",["gsc:dragons-den-area"],[68,69]],"count":3,"species":[129,130,148,149]}],"24":[{"site":["Route 26","mountain",["gsc:kanto-route-26-area"],[70,71]],"count":3,"species":[27,28,72,73,74,75]},{"site":["Route 27","mountain",["gsc:kanto-route-27-area"],[71,73]],"count":3,"species":[23,24,72,73,74,75,90]},{"site":["Route Victoire","cave",["gsc:kanto-victory-road-1-1f","gsc:kanto-victory-road-1-2f","gsc:kanto-victory-road-1-3f"],[73,74]],"count":4,"species":[42,74,75,95,111,112,217,232]}],"30":[{"site":["Route 22","prairie",["gsc:kanto-route-22-area"],[90,92]],"count":3,"species":[19,20,29,30,32,33,77,78,129,130]},{"site":["Route 28","mountain",["gsc:kanto-route-28-area"],[92,95]],"count":4,"species":[114,217,231,232]},{"site":["Mont Argenté","cave",["gsc:mt-silver-outside","gsc:mt-silver-1f","gsc:mt-silver-2f"],[95,97]],"count":5,"species":[42,55,75,95,195,215,246,247,248]},{"site":["Sommet","mountain",["gsc:mt-silver-top"],[97,99]],"count":3,"species":[75,95,195,215,246,247,248]}],"31":[{"site":["Route 101","prairie",["rse:hoenn-route-101-area"],[2,3]],"count":3,"species":[261,263]},{"site":["Routes 102-103","prairie",["rse:hoenn-route-102-area","rse:hoenn-route-103-area"],[4,7]],"count":5,"species":[129,183,261,263,270,280]},{"site":["Route 104","beach",["rse:hoenn-route-104-area"],[9,12]],"count":3,"species":[129,183,261,263]},{"site":["Bois Clémenti","forest",["rse:petalburg-woods-area"],[12,15]],"count":4,"species":[261,263,285,287]}],"32":[{"site":["Route 116","prairie",["rse:hoenn-route-116-area"],[16,17]],"count":3,"species":[39,63,64,261,263,290,293]},{"site":["Tunnel Mérazon","cave",["rse:rusturf-tunnel-area"],[17,19]],"count":3,"species":[74,293]},{"site":["Routes 105-106","pier",["rse:hoenn-route-105-area","rse:hoenn-route-106-area"],[19,20]],"count":3,"species":[72,129,130,320]},{"site":["Grotte Granite","cave",["rse:granite-cave-1f","rse:granite-cave-1fsmall-room","rse:granite-cave-b1f","rse:granite-cave-b2f"],[20,21]],"count":4,"species":[41,63,64,74,296,299,302,303,304]}],"33":[{"site":["Routes 107-108","pier",["rse:hoenn-route-107-area","rse:hoenn-route-108-area"],[22,23]],"count":3,"species":[72,129,130,320]},{"site":["Épave","cave",["rse:abandoned-ship-area"],[23,24]],"count":3,"species":[72,129,130]},{"site":["Route 109","beach",["rse:hoenn-route-109-area"],[24,25]],"count":3,"species":[72,129,130,320,341]},{"site":["Route 110","prairie",["rse:hoenn-route-110-area"],[25,26]],"count":4,"species":[72,129,130,261,262,263,264,309,310,311,312,316,317]}],"34":[{"site":["Route 117","prairie",["rse:hoenn-route-117-area"],[27,28]],"count":3,"species":[]},{"site":["Route 112","mountain",["rse:hoenn-route-112-area"],[28,29]],"count":3,"species":[66,67,74,75,183,184,322]},{"site":["Chemin Ardent","cave",["rse:fiery-path-area"],[29,30]],"count":4,"species":[37,66,67,88,109,255,256,322,324]},{"site":["Route 113","mountain",["rse:hoenn-route-113-area"],[29,30]],"count":3,"species":[27,28,74,75,227,327]},{"site":["Sentier Sinuroc","mountain",["rse:jagged-pass-area"],[30,31]],"count":3,"species":[66,67,74,75,322,325]}],"35":[{"site":["Route 114","mountain",["rse:hoenn-route-114-area"],[32,33]],"count":3,"species":[]},{"site":["Chutes Météore","cave",["rse:meteor-falls-area","rse:meteor-falls-b1f"],[33,35]],"count":4,"species":[41,42,118,119,129,130,339,340,371,372]}],"36":[{"site":["Désert de la Route 111","mountain",["rse:hoenn-route-111-area"],[37,38]],"count":4,"species":[27,28,74,75,328,329,343,344]},{"site":["Tour Mirage","mountain",["rse:mirage-tower-area"],[38,39]],"count":3,"species":[27,28,328,329]},{"site":["New Lavandia","cave",["rse:new-mauville-entrance","rse:new-mauville-area"],[39,40]],"count":3,"species":[81,82,100,101]},{"site":["Tunnel Mérazon","cave",["rse:rusturf-tunnel-area"],[39,40]],"count":3,"species":[74,75,293,294,295]},{"site":["Route 104","beach",["rse:hoenn-route-104-area"],[40,41]],"count":3,"species":[129,130,183,184,261,262,263,264]}],"37":[{"site":["Route 118","lake",["rse:hoenn-route-118-area"],[42,43]],"count":3,"species":[]},{"site":["Route 123","prairie",["rse:hoenn-route-123-area"],[43,44]],"count":3,"species":[]},{"site":["Route 119","forest",["rse:hoenn-route-119-area"],[44,45]],"count":4,"species":[]},{"site":["Route 120","forest",["rse:hoenn-route-120-area"],[45,46]],"count":4,"species":[]}],"38":[{"site":["Route 121","prairie",["rse:hoenn-route-121-area"],[47,48]],"count":3,"species":[72,73,129,130,261,262,263,264,320,321]},{"site":["Parc Safari","prairie",["rse:hoenn-safari-zone-se","rse:hoenn-safari-zone-sw","rse:hoenn-safari-zone-neacro-bike-area","rse:hoenn-safari-zone-nwmach-bike-area"],[48,49]],"count":4,"species":[25,54,55,74,75,111,112,177,178,202,203]},{"site":["Route 122","pier",["rse:hoenn-route-122-area"],[48,49]],"count":3,"species":[72,73,129,130,318,319,320,321]},{"site":["Mont Mémoria","cave",["rse:mt-pyre-1f","rse:mt-pyre-2f","rse:mt-pyre-3f","rse:mt-pyre-4f","rse:mt-pyre-5f","rse:mt-pyre-6f"],[49,50]],"count":4,"species":[37,307,308,353,354,355,356]},{"site":["Sommet du Mont Mémoria","mountain",["rse:mt-pyre-outside","rse:mt-pyre-summit"],[50,51]],"count":3,"species":[37,74,75,307,308,358]},{"site":["Planque Aqua","cave",["rse:team-aqua-hideout-area"],[50,51]],"count":2,"species":[81,82,100,101]}],"40":[{"site":["Planque Magma","cave",["rse:magma-hideout-area"],[57,58]],"count":3,"species":[74,75,322,323,324]},{"site":["Route 128","pier",["rse:hoenn-route-128-area"],[58,59]],"count":4,"species":[72,73,116,117,129,130,320,321,370]},{"site":["Fonds marins","cave",["rse:hoenn-route-124-underwater","rse:hoenn-route-126-underwater"],[59,60]],"count":3,"species":[170,171,366,369]},{"site":["Caverne Fondmer","cave",["rse:seafloor-cavern-area"],[60,61]],"count":3,"species":[41,42,72,73,129,130,320,321]}],"41":[{"site":["Route 126","pier",["rse:hoenn-route-126-area"],[62,63]],"count":3,"species":[72,73,129,130,318,319,320,321]},{"site":["Grotte Origine","cave",["rse:cave-of-origin-entrance","rse:cave-of-origin-1f","rse:cave-of-origin-b1f","rse:cave-of-origin-b2f","rse:cave-of-origin-b3f","rse:cave-of-origin-b4f"],[63,64]],"count":3,"species":[41,42,302,303]},{"site":["Route 127","pier",["rse:hoenn-route-127-area"],[64,65]],"count":3,"species":[72,73,129,130,318,319,320,321]},{"site":["Routes 129-131","pier",["rse:hoenn-route-129-area","rse:hoenn-route-130-area","rse:hoenn-route-131-area"],[64,65]],"count":4,"species":[72,73,129,130,318,319,320,321]},{"site":["Routes 132-134","pier",["rse:hoenn-route-132-area","rse:hoenn-route-133-area","rse:hoenn-route-134-area"],[65,66]],"count":4,"species":[72,73,116,117,129,130,318,319,320,321]}],"42":[{"site":["Éternara","beach",["rse:ever-grande-city-area"],[67,69]],"count":4,"species":[72,73,116,117,129,130,320,321,370]},{"site":["Route Victoire","cave",["rse:hoenn-victory-road-1f","rse:hoenn-victory-road-b1f","rse:hoenn-victory-road-b2f"],[69,71]],"count":6,"species":[41,42,74,75,118,119,257,293,294,295,296,297,302,303,304,305,306,307,308,339,340]}],"48":[{"site":["Route 201","prairie",["dppt:sinnoh-route-201-area"],[2,3]],"count":3,"species":[399]},{"site":["Lac Vérité","lake",["dppt:lake-verity-before-galactic-intervention"],[4,6]],"count":3,"species":[54,118,129,399]},{"site":["Route 202","prairie",["dppt:sinnoh-route-202-area"],[3,5]],"count":4,"species":[399,403]},{"site":["Route 203","prairie",["dppt:sinnoh-route-203-area"],[9,11]],"count":3,"species":[54,63,118,129,399,403]},{"site":["Entrée de Charbourg","cave",["dppt:oreburgh-gate-1f"],[11,13]],"count":3,"species":[41,54,74]},{"site":["Mine de Charbourg","cave",["dppt:oreburgh-mine-1f","dppt:oreburgh-mine-b1f"],[13,15]],"count":3,"species":[41,74,95]}],"49":[{"site":["Route 204","prairie",["dppt:sinnoh-route-204-south-towards-jubilife-city","dppt:sinnoh-route-204-north-towards-floaroma-town"],[16,17]],"count":3,"species":[54,118,129,315,399,400,403,404]},{"site":["Pré de Floraville","prairie",["dppt:floaroma-meadow-area"],[17,18]],"count":3,"species":[]},{"site":["Route 205 (sud)","prairie",["dppt:sinnoh-route-205-south-towards-floaroma-town"],[17,18]],"count":3,"species":[]},{"site":["Les Éoliennes","prairie",["dppt:valley-windworks-area"],[18,19]],"count":3,"species":[]},{"site":["Forêt Vestigion","forest",["dppt:eterna-forest-area"],[19,20]],"count":4,"species":[]},{"site":["Vieux Château","cave",["dppt:old-chateau-entrance","dppt:old-chateau-dining-room","dppt:old-chateau-2f"],[19,20]],"count":3,"species":[92,93]},{"site":["Route 205 (est)","lake",["dppt:sinnoh-route-205-east-towards-eterna-city"],[20,21]],"count":3,"species":[54,129,130,268,269,315,339,399,400,417,418,422]}],"50":[{"site":["Route 206","mountain",["dppt:sinnoh-route-206-area"],[22,23]],"count":3,"species":[]},{"site":["Grotte Revêche","cave",["dppt:wayward-cave-1f","dppt:wayward-cave-b1f"],[23,24]],"count":3,"species":[41,42,74,95,436,443,444]},{"site":["Route 207","mountain",["dppt:sinnoh-route-207-area"],[23,24]],"count":3,"species":[66,74,77]},{"site":["Mont Couronné","cave",["dppt:mt-coronet-1f-route-207","dppt:mt-coronet-b1f"],[24,25]],"count":4,"species":[]},{"site":["Route 208","prairie",["dppt:sinnoh-route-208-area"],[25,26]],"count":3,"species":[]},{"site":["Square Paisible","town",[],[25,26]],"count":2,"species":[]}],"51":[{"site":["Route 209","prairie",["dppt:sinnoh-route-209-area"],[27,28]],"count":3,"species":[]},{"site":["Tour Perdue","cave",["dppt:lost-tower-1f","dppt:lost-tower-2f","dppt:lost-tower-3f","dppt:lost-tower-4f","dppt:lost-tower-5f"],[28,29]],"count":3,"species":[41,42,92,93,198,200,355]},{"site":["Ruines de Bonville","cave",["dppt:solaceon-ruins-1f","dppt:solaceon-ruins-2f","dppt:solaceon-ruins-b1f-a","dppt:solaceon-ruins-b2f-a","dppt:solaceon-ruins-b3f-a","dppt:solaceon-ruins-b4f-a","dppt:solaceon-ruins-b5f"],[29,30]],"count":3,"species":[41,42,63,64,201,436,20101,20102,20103,20104,20105,20106,20107,20108,20109]},{"site":["Route 210 (sud)","prairie",["dppt:sinnoh-route-210-south-towards-solaceon-town"],[29,30]],"count":3,"species":[]},{"site":["Route 215","prairie",["dppt:sinnoh-route-215-area"],[30,31]],"count":3,"species":[]}],"52":[{"site":["Route 214","prairie",["dppt:sinnoh-route-214-area"],[32,33]],"count":3,"species":[]},{"site":["Tunnel du Ruinemaniac","cave",["dppt:ruin-maniac-cave-0-9-different-unown-caught"],[33,34]],"count":3,"species":[41,42,74,75,449,450]},{"site":["Rive du Lac Courage","lake",["dppt:valor-lakefront-area"],[33,34]],"count":3,"species":[74,75,203,228,229,400,402]},{"site":["Route 213","beach",["dppt:sinnoh-route-213-area"],[34,35]],"count":3,"species":[72,73,223,224,418,419,42201,42301]},{"site":["Grand Marais","lake",["dppt:great-marsh-area-1","dppt:great-marsh-area-2","dppt:great-marsh-area-3","dppt:great-marsh-area-4","dppt:great-marsh-area-5","dppt:great-marsh-area-6"],[34,35]],"count":4,"species":[54,55,79,114,183,184,194,195,400,453,454,455,465,42301]},{"site":["Route 212 (sud)","lake",["dppt:sinnoh-route-212-east-towards-pastoria-city"],[35,36]],"count":3,"species":[72,73,194,195,223,224,315,339,340,400,402,418,419,453,42201,42301]},{"site":["Jardin Trophée","prairie",["dppt:trophy-garden-area"],[35,36]],"count":3,"species":[25,35,39,52,53,77,113,183,184,311,312,315,352,402,417,427]},{"site":["Route 212 (nord)","prairie",["dppt:sinnoh-route-212-north-towards-hearthome-city"],[36,37]],"count":3,"species":[]}],"53":[{"site":["Route 210 (nord)","mountain",["dppt:sinnoh-route-210-west-towards-celestic-town"],[37,38]],"count":3,"species":[54,55,66,67,123,129,130,307,308,333,334,339,340,400]},{"site":["Route 211","mountain",["dppt:sinnoh-route-211-east-towards-celestic-town","dppt:sinnoh-route-211-west-towards-eterna-city"],[38,39]],"count":3,"species":[]},{"site":["Mont Couronné (Route 211)","cave",["dppt:mt-coronet-1f-route-211"],[39,40]],"count":3,"species":[41,42,66,67,74,75,299,307,308,436,437]},{"site":["Route 218","pier",["dppt:sinnoh-route-218-area"],[40,41]],"count":3,"species":[]}],"54":[{"site":["Rivage de l'Île de Fer","beach",["dppt:iron-island-area"],[42,43]],"count":3,"species":[72,73,129,130,211,278,279,456,457]},{"site":["Île de Fer","cave",["dppt:iron-island-1f","dppt:iron-island-b1f-left","dppt:iron-island-b2f-left","dppt:iron-island-b3f"],[43,44]],"count":4,"species":[41,42,74,75,95,208]},{"site":["Lac Courage asséché","lake",["dppt:lake-valor-area"],[44,45]],"count":2,"species":[54,55,118,119,129,130,358,400]},{"site":["Lac Vérité","lake",["dppt:lake-verity-after-galactic-intervention"],[45,46]],"count":3,"species":[54,55,118,119,129,130,399,400]}],"55":[{"site":["Mont Couronné (Route 216)","cave",["dppt:mt-coronet-1f-route-216"],[47,48]],"count":3,"species":[35,41,42,66,67,74,75,299,307,308,436,437]},{"site":["Route 216","mountain",["dppt:sinnoh-route-216-area"],[48,49]],"count":3,"species":[67,75,215,307,308,459,460]},{"site":["Route 217","mountain",["dppt:sinnoh-route-217-area"],[49,50]],"count":4,"species":[67,215,220,221,308,459,460,473]},{"site":["Rive du Lac Savoir","mountain",["dppt:acuity-lakefront-area"],[49,50]],"count":3,"species":[66,67,215,220,221,307,308,459,460,473]},{"site":["Lac Savoir","mountain",["dppt:lake-acuity-area"],[50,51]],"count":3,"species":[54,55,118,119,129,130,215,358,400,459,460]}],"57":[{"site":["Mont Couronné","cave",["dppt:mt-coronet-2f","dppt:mt-coronet-3f","dppt:mt-coronet-4f","dppt:mt-coronet-5f","dppt:mt-coronet-6f"],[57,58]],"count":4,"species":[35,41,42,67,75,299,308,358,436,437]},{"site":["Mont Couronné enneigé","mountain",["dppt:mt-coronet-exterior-snowfall","dppt:mt-coronet-exterior-blizzard"],[58,60]],"count":3,"species":[67,299,308,358,437,459,460]},{"site":["Source Adieu","lake",["dppt:sendoff-spring-area"],[60,61]],"count":4,"species":[54,55,74,75,118,119,129,130,355,356,358,396,397,398,399,400]}],"58":[{"site":["Route 219","beach",["dppt:sinnoh-route-219-area"],[62,63]],"count":3,"species":[72,73,129,130,278,279,366,456,457]},{"site":["Chenal 220","pier",["dppt:sinnoh-sea-route-220-area"],[63,64]],"count":3,"species":[72,73,129,130,170,171,278,279,456,457]},{"site":["Route 221","beach",["dppt:sinnoh-route-221-area"],[64,65]],"count":3,"species":[72,73,129,130,185,203,278,279,315,366,418,419,422,423,434,435,456,457]},{"site":["Route 222","beach",["dppt:sinnoh-route-222-area"],[65,66]],"count":3,"species":[72,73,81,82,122,125,223,224,419,42201,42301]}],"59":[{"site":["Chenal 223","pier",["dppt:sinnoh-sea-route-223-area"],[67,69]],"count":4,"species":[73,129,130,223,224,226,456,457]},{"site":["Route Victoire","cave",["dppt:sinnoh-victory-road-1f","dppt:sinnoh-victory-road-2f","dppt:sinnoh-victory-road-b1f","dppt:sinnoh-victory-road-inside"],[69,71]],"count":6,"species":[42,64,67,75,82,95,111,112,184,208,308,419]}],"65":[{"site":["Route 225","mountain",["dppt:sinnoh-route-225-area"],[90,92]],"count":3,"species":[20,55,61,67,75,129,130,315,339,340]},{"site":["Chenal 226","pier",["dppt:sinnoh-sea-route-226-area"],[92,94]],"count":3,"species":[20,67,73,75,86,87,116,117,363,364,365,369]},{"site":["Route 227","mountain",["dppt:sinnoh-route-227-area"],[94,95]],"count":3,"species":[61,75,110,111,112,227,322,323]},{"site":["Route 228","mountain",["dppt:sinnoh-route-228-area"],[95,97]],"count":4,"species":[50,51,111,112,332,449,450]},{"site":["Mont Abrupt","cave",["dppt:stark-mountain-entrance","dppt:stark-mountain-area","dppt:stark-mountain-inside"],[97,99]],"count":4,"species":[42,67,75,95,110,112,126,218,219,227,322,323]}]},"timings":{"0":3.797,"1":5.906,"2":6.469,"3":5.516,"4":5.906,"5":9.047,"6":8.703,"7":6.984,"8":11.031,"14":3.875,"15":3.891,"16":7.094,"17":6.469,"18":6.328,"19":6.906,"20":5.484,"21":8.203,"22":7.656,"23":6.625,"24":7.234,"30":11.391,"31":3.766,"32":4.391,"33":6.484,"34":5.734,"35":6.953,"36":4.734,"37":6.938,"38":4.813,"40":6.25,"41":5.875,"42":6.734,"48":3.688,"49":4.859,"50":5.063,"51":6.281,"52":5.344,"53":7.906,"54":7.688,"55":6.656,"57":6.359,"58":6.375,"59":6.5,"65":14.359}};    const WILD_HANDOFF_TRAVEL_SECONDS=12;
+    const WILD_HANDOFF_STAGE_ROLLS=4;
+
+    function wildHandoffBuild(){
+        const hashes=gameBundleHashes();
+        return hashes.size===1&&hashes.has(WILD_HANDOFF_DATA.build)?WILD_HANDOFF_DATA.build:null;
+    }
+
+    function wildHandoffGroups(row){
+        return !row.league&&row.members?.length===1&&row.members[0]===row.id&&WILD_HANDOFF_DATA.chapters[row.id]||null;
+    }
+
+    function wildHandoffEnvironment(s,row,now){
+        const weather=chapterWeather(s,row.id,now);
+        return JSON.stringify([weather.key,weather.source,phaseAt(s,now,row.id),weatherSeason(now)]);
+    }
+
+    function wildHandoffRoamer(s,row,now){
+        return Object.entries(s.roam?.at||{}).some(([id,pos])=>pos?.ch===row.id&&pos.until>now&&!s.roam?.caught?.includes(+id));
+    }
+
+    function wildHandoffCells(s,row){
+        const groups=wildHandoffGroups(row),a=s.adv;
+        if(!groups||a.chapter!==row.id||!Array.isArray(a.nodes)||!Number.isInteger(a.node))return null;
+        const expected=groups.flatMap(group=>Array(group.count).fill(group));
+        const wild=a.nodes.flatMap((node,index)=>node?.type==='wild'?[{node,index}]:[]);
+        if(wild.length!==expected.length)return null;
+        for(const [i,{node}] of wild.entries()){
+            if(node.roamer||node.phenom||node.event||node.way||node.veil?.length||node.veilIds?.length||
+                JSON.stringify([node.name,node.bg,node.areas||[],node.lv])!==JSON.stringify(expected[i].site))return null;
+        }
+        return wild.map((entry,i)=>({...entry,species:expected[i].species}));
+    }
+
+    function wildHandoffCell(s,row,hit,targets){
+        if(!Number.isSafeInteger(s.wildN)||s.wildN>hit)return null;
+        const a=s.adv,cells=wildHandoffCells(s,row);
+        const next=cells?.filter(cell=>cell.index>=a.node+(a.battle?1:0))[hit-s.wildN];
+        return next?.species.some(id=>targets.includes(id))?next:null;
+    }
+
+    function wildHandoffWindow(cells,targets){
+        let first=0;
+        for(const [i,cell] of cells.entries()){
+            if(!cell.species.some(id=>targets.includes(id))){
+                if(first&&i-first>=1)return {first,last:i};
+                first=0;
+            }else if(!first)first=i+1;
+        }
+        return first&&cells.length-first>=1?{first,last:cells.length}:null;
+    }
+
+    function planWildHandoff(s,settings,target,targets,now,bundle,cache,secondsPerRoll,berries,cooldowns={}){
+        if(!settings.shinyFastRoute||settings.mode!=='shiny'||bundle!==WILD_HANDOFF_DATA.build||!targets.length||
+            !Number.isSafeInteger(s.wildN)||activeYieldBuff(s,'shiny',now)||wildHandoffRoamer(s,target,now))return null;
+        const cells=wildHandoffCells(s,target),window=cells&&wildHandoffWindow(cells,targets);
+        if(!window)return null;
+        const forecast=wildShinyForecast(s,bundle,now,cache),distance=forecast.natural;
+        if(!distance||distance<=window.last+WILD_HANDOFF_STAGE_ROLLS||
+            berries&&s.items?.['starf-berry']>0&&forecast.berryOnly!==null&&forecast.berryOnly<distance)return null;
+        const timing=wildRouteTiming(s,target),toHit=wildTargetSeconds(timing,distance);
+        const targetActions=WILD_HANDOFF_DATA.timings[target.id];
+        if(!targetActions||!timing||!Number.isFinite(toHit)||!timing.positions.length)return null;
+
+        // Scale route actions to the observed target pace when a sample is available.
+        // Without a sample, use the native visible-step floor and require a net gain.
+        const routeScale=targetActions*timing.positions.length/timing.lap;
+        const floor=.325/(s.adv.speed===4?2.5:1);
+        const pace=Number.isFinite(secondsPerRoll)?clamp(secondsPerRoll/targetActions,floor,timing.step,floor):floor;
+        const rollsAtFastMap=distance-window.last;
+        const directSeconds=toHit/timing.step*routeScale*pace;
+        const targetSeconds=timing.positions[window.last-1]*routeScale*pace;
+        const faster=candidates(s,settings,true).flatMap(row=>{
+            const measured=WILD_HANDOFF_DATA.timings[row.id],groups=wildHandoffGroups(row);
+            if(!measured||!groups||row.id===target.id||row.reg!==target.reg||cooldowns[row.key]>now||wildHandoffRoamer(s,row,now))return [];
+            const rolls=groups.reduce((n,group)=>n+group.count,0);
+            // A fully unlocked synthetic roster may clear fights sooner than this save.
+            const actions=Math.max(measured,row.units/rolls);
+            const staging=WILD_HANDOFF_STAGE_ROLLS*actions*Math.max(0,timing.step-pace);
+            const seconds=rollsAtFastMap*actions*pace*1.02+targetSeconds+WILD_HANDOFF_TRAVEL_SECONDS+staging;
+            return seconds<directSeconds?[{row,seconds}]:[];
+        }).sort((a,b)=>a.seconds-b.seconds)[0];
+        if(!faster)return null;
+        return {target,fast:faster.row,targets,hit:s.wildN+distance-1,window,
+            environment:wildHandoffEnvironment(s,target,now),saving:directSeconds-faster.seconds,targetPace:targetActions*pace};
     }
     const eggFamilyRoots=new Map(),eggFamilyRegions=new Map(),giftEggHomes=new Map();
     for(const mon of DATA.mons){
@@ -8676,6 +8762,12 @@
         return style.display !== 'none' && style.visibility !== 'hidden' && Number(style.opacity) > .05 && el.getClientRects().length > 0;
     }
     function enabled(el) { return visible(el) && !el.disabled && el.getAttribute('aria-disabled') !== 'true'; }
+    function responsiveRestartEnabled(el) {
+        if(!el?.isConnected||el.disabled||el.getAttribute('aria-disabled')==='true'||el.closest('[hidden],[inert],[aria-disabled="true"]'))return false;
+        const card=el.closest('#side-chapter');
+        // The game keeps this native control mounted when mobile CSS hides the card.
+        return card&&!card.disabled&&el.matches('.side-restart[data-side-restart][role="button"]')&&getComputedStyle(card).display==='none';
+    }
     const GAME_ACTION_GAP=700;
     function highestShopCandy(s,cards,expected=shopCandyTier(s)){
         // An unlocked card still sets the tier if its price or button is unavailable.
@@ -8733,9 +8825,9 @@
                 this.recent.delete(savedKey);characters-=savedKey.length;
             }
         }
-        click(el, label, pointer = false, resuming = false) {
+        click(el, label, pointer = false, resuming = false, responsiveRestart = false) {
             const handoff=this.e.manual;
-            if (!enabled(el) || !this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
+            if (!(enabled(el)||responsiveRestart&&responsiveRestartEnabled(el)) || !this.e.running&&!this.e.nurseryAssist?.idleAccess&&!this.importTeam || handoff&&(!resuming||Date.now()<handoff.until||this.e.inputHeld||this.e.gameInputFocused?.()) || pageHidden() || Date.now() - this.lastClick < GAME_ACTION_GAP) return false;
             this.lastClick = Date.now();
             if (pointer) el.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, pointerId: 1, pointerType: 'mouse', button: 0 }));
             el.click(); this.e.action = label; return true;
@@ -9120,33 +9212,42 @@
             if (!control) throw new Error('找不到已有循环的控制按钮');
             this.click(control, '关闭其他章节循环'); return false;
         }
-        map(row, s, options = {}) {
-            if(this.e.holdWildShiny?.(s,Date.now()))return false;
+        restartChapter(row,s,options,now) {
+            const a=s.adv;
+            if(row.league||a.chapter!==row.id||a.pending||a.paused||a.event||a.zone||a.tower||a.league||
+                !this.nav('adventure'))return false;
+            const button=$(`#side-chapter .side-restart[data-side-restart="${row.id}"]`);
+            if(!button)return false;
+            const live=this.e.read(),adv=live?.adv;
+            if(!adv||accountId(live)!==this.e.account||adv.chapter!==row.id||adv.pending||adv.paused||
+                adv.event||adv.zone||adv.tower||adv.league||this.e.shinySettlement||this.e.holdWildShiny?.(live,now))return false;
+            const settings=this.e.settings;
+            let label;
+            if(options.farmTail){
+                if(!this.e.routeReached(live,row)||!farmTailExhausted(live,row,settings,now)||
+                    this.e.farmTailProtected(live,row,now))return false;
+                label='本轮目标机会已用尽，重开'+row.name;
+            }else if(options.pickup){
+                if(!this.e.routeReached(live,row)||!pickupRouteExhausted(live,row,options.pickupIds,now))return false;
+                label='本轮目标拾取机会已用尽，重开'+row.name;
+            }else if(options.rotom){
+                if(!this.e.routeReached(live,row)||!rotomRouteExhausted(live,row,settings,now))return false;
+                label='本轮没有剩余目标洛托姆，重开'+row.name;
+            }else{
+                if(!options.roamId||!Number(adv.node)||adv.battle&&!this.e.ordinaryBattleKey(live))return false;
+                if(live!==s&&!this.e.pendingRoamingPlanMatches(live,row,options,now))return false;
+                label='重新进入'+row.name+'，生成当前游荡遭遇';
+            }
+            return this.click(button,label,false,false,true);
+        }
+        map(row, s, options = {}, now = Date.now()) {
+            if(this.e.holdWildShiny?.(s,now))return false;
             // Clear a previous native condition wait before inspecting the current controls.
             // Missing or hidden controls must use the normal UI timeout rather than wait forever.
             if(this.pendingMap?.row===row)delete this.pendingMap.waiting;
-            const exhausted=options.restart&&(options.pickup||options.rotom||options.farmTail),a=s.adv;
-            if(exhausted&&(a.chapter!==row.id||a.battle&&!options.farmTail||a.pending||a.paused||a.event||a.zone||a.tower||a.league))return false;
+            if(options.restart)return this.restartChapter(row,s,options,now);
             if (!this.nav('map')) return false;
-            if(exhausted){
-                // The native control identifies its chapter directly. A visible
-                // detail panel can already be usable while its list is redrawing.
-                const restart=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
-                if(enabled(restart)){
-                    if(options.farmTail){
-                        // Opening the map takes more than one tick. Recheck the
-                        // current lap, including captures, before clicking Restart.
-                        const live=this.e.read();
-                        if(!live?.adv||accountId(live)!==this.e.account||this.e.shinySettlement||
-                            !this.e.routeReached(live,row)||!farmTailExhausted(live,row,this.e.settings,Date.now())||
-                            this.e.farmTailProtected(live,row,Date.now()))return false;
-                        return this.click(restart,'本轮目标机会已用尽，重开'+row.name);
-                    }
-                    const action=(options.pickup?'本轮目标拾取机会已用尽，重开':'本轮没有剩余目标洛托姆，重开')+row.name;
-                    return this.click(restart,action);
-                }
-            }
-            if (!options.zone && !options.leaveZone && !options.restart && !this.clearLoops(s, row.key)) return false;
+            if (!options.zone && !options.leaveZone && !options.keepSourceLoop && !this.clearLoops(s, row.key)) return false;
             const reg = $(`#map-root .rg.open[data-rg="${row.reg}"]`);
             if (!reg) throw new Error(`地图地区未解锁：${row.reg}`);
             if (!reg.classList.contains('active')) {
@@ -9204,18 +9305,14 @@
                 const go=$(`#map-root .mp-go[data-go="${row.league?'L':row.id}"]`);
                 return this.click(go,options.leaveLabel||(s.adv.league?'退出精英联盟，返回'+row.name:'返回原章节，先处理通关日常'));
             }
-            if(options.restart){
-                if(exhausted||a.chapter!==row.id||!Number(a.node))return false;
-                const restart=$(`#map-root .mp-restart[data-restart="${row.id}"]`);
-                return enabled(restart)&&this.click(restart,'重新进入'+row.name+'，生成当前游荡遭遇');
-            }
             // Give the helper exclusive native looping; remember the previous set for restoration.
             const unwanted = $$('#map-root [data-loop][aria-checked="true"]').find(el => String(el.dataset.loop) !== row.key);
-            if (unwanted) { this.click(unwanted, '关闭其他章节循环'); return false; }
+            if (unwanted&&!options.keepSourceLoop) { this.click(unwanted, '关闭其他章节循环'); return false; }
             const loop = $$('#map-root [data-loop]').find(el => String(el.dataset.loop) === row.key);
             if (!loop) return false;
             if (loop.getAttribute('aria-checked') !== 'true') { this.click(loop, '启用目标地图循环'); return false; }
             const go = $(`#map-root .mp-go[data-go="${row.league ? 'L' : row.id}"]`);
+            if(options.allowGo&&!options.allowGo())return false;
             return this.click(go, `前往${row.name}`);
         }
         eliteLegendKey(s,context){
@@ -9519,6 +9616,106 @@
         }
     }
 
+    function startWildHandoff(engine,s,row,targets,now){
+        if(!engine.settings.shinyFastRoute||!wildHandoffGroups(row)||!Number.isSafeInteger(s.wildN)||
+            s.adv.chapter!==row.id||!engine.routeReached(s,row))return false;
+        const bundle=wildHandoffBuild();
+        if(!bundle)return false;
+        const key=JSON.stringify([row.id,s.adv.speed,wildHandoffEnvironment(s,row,now),s.team]);
+        let sample=engine.wildHandoffSample;
+        if(!sample||sample.key!==key||s.wildN<sample.counter||now-sample.at>180000||now-sample.last>6000){
+            sample=engine.wildHandoffSample={key,counter:s.wildN,at:now,last:now,checkAt:now,forecast:{}};
+        }
+        sample.last=now;
+        if(s.adv.battle||s.adv.pending||now<sample.checkAt)return false;
+        sample.checkAt=now+4000;
+        const rolls=s.wildN-sample.counter;
+        const pace=rolls>=12?(now-sample.at)/1000/rolls:undefined;
+        const plan=planWildHandoff(s,engine.settings,row,targets,now,bundle,sample.forecast,pace,
+            engine.nurseryAssist.prefs.routeBerries,engine.cooldowns);
+        if(!plan||engine.wildHandoffAttempt?.row===row.id&&engine.wildHandoffAttempt.hit===plan.hit)return false;
+        engine.wildHandoffAttempt={row:row.id,hit:plan.hit};
+        engine.wildHandoff={...plan,bundle,stage:'outbound',stageAt:now,lastAdvance:now,counter:s.wildN};
+        engine.telemetry.sample=null;
+        engine.log(`快图攒次数 · ${plan.fast.name} → ${row.name} · 预计净省 ${Math.ceil(plan.saving)} 秒`);
+        return stepWildHandoff(engine,s,now);
+    }
+
+    function finishWildHandoff(engine,s,plan,now,reason){
+        engine.wildHandoff=null;
+        engine.wildHandoffSample=null;
+        engine.driver.navigation=null;
+        if(engine.routeReached(s,plan.target))engine.confirmMapArrival(s,{row:plan.target},now);
+        else engine.target=engine.visit=null;
+        if(reason)engine.log('快图回切 · '+reason);
+        return false;
+    }
+
+    function stepWildHandoff(engine,s,now){
+        const plan=engine.wildHandoff,a=s.adv,d=engine.driver;
+        const {target,fast,hit,window}=plan;
+        if(!engine.settings.shinyFastRoute||engine.settings.mode!=='shiny'||wildHandoffBuild()!==plan.bundle||
+            a.event||a.zone||a.tower||a.league||a.chapter!==target.id&&a.chapter!==fast.id||
+            !huntRouteMatches(s,engine.settings,target,now)||!plan.targets.some(id=>missingShinies(s,engine.settings).includes(id))){
+            return finishWildHandoff(engine,s,plan,now,'任务或地图条件已变化，恢复原刷闪');
+        }
+        const atTarget=a.chapter===target.id,remaining=hit-s.wildN+1;
+        const forecast=wildShinyForecast(s,plan.bundle,now,plan.forecast??={});
+        const invalid=forecast.natural!==remaining||s.wildN<plan.counter||
+            plan.environment!==wildHandoffEnvironment(s,target,now)||activeYieldBuff(s,'shiny',now)||
+            wildHandoffRoamer(s,target,now)||wildHandoffRoamer(s,fast,now);
+        if(invalid||!atTarget&&remaining<window.first||now-plan.lastAdvance>60000)plan.fallback=true;
+        if(s.wildN>plan.counter){plan.counter=s.wildN;plan.lastAdvance=now;}
+
+        if(plan.stage==='outbound'&&!atTarget){
+            plan.stage='count';plan.stageAt=now;plan.clickedAt=null;
+            plan.fastStart=s.wildN;
+            if(!wildHandoffCells(s,fast))plan.fallback=true;
+        }
+        if(plan.stage==='outbound'&&(plan.fallback||remaining<=window.last+18)){
+            return finishWildHandoff(engine,s,plan,now,'出发前余量或条件变化，留在目标图');
+        }
+        if(plan.stage==='count'){
+            const rolls=s.wildN-plan.fastStart;
+            if(rolls>=12&&(now-plan.stageAt)/1000/rolls>=plan.targetPace)plan.fallback=true;
+            if(!plan.fallback&&remaining>window.last+WILD_HANDOFF_STAGE_ROLLS){
+                engine.status=`快图攒次数 · ${fast.name} · 距闪点还有 ${remaining} 次遭遇`;
+                d.nav('adventure');return true;
+            }
+            plan.stage='return';plan.stageAt=now;
+        }
+        if(atTarget&&(plan.stage==='return'||plan.stage==='target')){
+            plan.stage='target';plan.clickedAt=null;
+            // The saved node list can differ from the preflight route. Only hold the
+            // target for the flash if its live cell still admits a selected species.
+            const cell=plan.fallback?null:wildHandoffCell(s,target,hit,plan.targets);
+            if(!cell)plan.fallback=true;
+            if(!d.clearLoops(s,target.key)||!d.nav('adventure')){
+                if(now-plan.stageAt>30000)return finishWildHandoff(engine,s,plan,now,'回图确认超时，恢复原刷闪');
+                engine.status=`已回 ${target.name} · 正在确认路线`;return true;
+            }
+            if(!cell)return finishWildHandoff(engine,s,plan,now,remaining<=0?'闪点已结算，重新选图':'实际落点或计数有变化，恢复原刷闪');
+            engine.status=`已回 ${target.name} · ${cell.node.name}有目标 · 距闪点还有 ${remaining} 次遭遇`;
+            return true;
+        }
+
+        if(now-plan.stageAt>60000||plan.clickedAt!=null&&now-plan.clickedAt>15000){
+            return finishWildHandoff(engine,s,plan,now,'切图未获游戏确认，恢复原刷闪');
+        }
+        const returning=plan.stage==='return',row=returning?target:fast;
+        engine.status=returning?`准备回 ${target.name} · 距闪点还有 ${Math.max(0,remaining)} 次遭遇`:`前往快图 · ${fast.name}`;
+        if(plan.clickedAt!=null||a.pending)return true;
+        const allowGo=()=>{
+            const live=engine.read();
+            if(!live?.adv||accountId(live)!==engine.account||live.adv.battle||live.adv.pending||live.adv.chapter!==a.chapter||
+                !Number.isSafeInteger(live.wildN))return false;
+            const left=hit-live.wildN+1;
+            if(returning&&left<window.first)plan.fallback=true;
+            return returning?(plan.fallback||left<=window.last):left>window.last+18;
+        };
+        if(d.map(row,s,{keepSourceLoop:returning,allowGo}))plan.clickedAt=now;
+        return true;
+    }
     function regionalStarter(reg) {
         const region=DATA.regions.find(region=>region.key===reg);
         return CHAPTERS.get(region?.start)?.gifts.find(gift=>gift.key===(reg==='kanto'?'starter':'starter-'+reg));
@@ -11701,6 +11898,7 @@
     }
     function pickupNavigationKnown(settings,row,build=typeof window==='undefined'?null:window.BUILD){
         if(localRulesKnown(build))return true;
+        if(settings.mode==='shiny'&&settings.shinyFastRoute&&wildHandoffBuild()&&wildHandoffGroups(row))return true;
         // These chapter/source pairs and the native restart control were also
         // checked against the public f3a9382a50 bundle of build 824f567ed3.
         if(build!=='824f567ed3')return false;
@@ -12293,6 +12491,7 @@
             this.trainingXpRebased=false;
 
             this.target=this.visit=this.telemetry.sample=null;
+            this.wildHandoff=this.wildHandoffSample=this.wildHandoffAttempt=null;
             this.teamCheck=this.driver.teamTask=this.driver.navigation=this.driver.pendingMap=null;
             this.driver.ownedDialog=this.driver.raid=null;
             this.driver.giftReceipt=null;
@@ -12778,6 +12977,7 @@
             this.cancelRouteRankings();
             this.manual = null; this.interruptedPicker=null; this.inputHeld = false;this.clearHeldInput?.(); this.restoring = false;
             this.legendProbe=null;this.farmWait=null;
+            this.wildHandoff=this.wildHandoffSample=null;
             this.checkpoint=null;this.automation.owner=null;this.automation.buddyTask=null;this.automation.buffUI=null;this.nextWake=null;this.modalWaitSince=null;
             this.telemetry.sample = null; this.driver.pendingMap = null; this.driver.ownedDialog = null;
             this.driver.teamTask=null;this.driver.navigation=null;
@@ -13002,6 +13202,7 @@
             if(this.connectionCheckAt>now)return Math.min(6000,Math.max(100,this.connectionCheckAt-now));
             if(this.saveUnavailableAt!=null)return 3000;
             if(this.manual){const left=Number(this.manual.until)-now;return left>0?Math.min(1200,Math.max(50,left)):1200;}
+            if(this.wildHandoff&&this.wildHandoff.stage!=='count')return 350;
             if(Number.isFinite(this.driver.pendingMap?.started)||Number.isFinite(this.driver.teamTask?.started)){
                 const at=this.driver.pendingMap?.arrival?.at??this.driver.teamTask?.pending?.at;
                 if(at!=null)return now-at<1800?350:1200;
@@ -13338,6 +13539,7 @@
                 this.status='等待游戏显示初始伙伴选择';this.driver.nav('adventure');return;
             }
             if(this.holdWildShiny(s,now))return;
+            if(this.wildHandoff&&stepWildHandoff(this,s,now))return;
             if(this.returnToOpenLegend(s,now))return;
             if(this.yieldLegendToDaily(s,now))return;
             const inActivity=s.adv.event||s.adv.zone||s.adv.tower||s.adv.league;
@@ -13559,11 +13761,7 @@
                     const opt=pending.options;
                     const wait=roamingMasterBallWait(s,this.settings,opt.roamId);
                     if(wait){pending.started=now;this.lastProgress=now;this.status=wait;return;}
-                    const gates=opt.roamGoals?legendRequirements(s,opt.roamGoals.filter(id=>!captured(s,id))):null;
-                    const ids=opt.roamGoals?(gates?.roam||[]):opt.roamIds||[opt.roamId];
-                    const best=bestRoamingPlan(s,this.settings,ids,now,opt.roamId,gates?[...gates.roamOwned]:[]);
-                    if(!best||best.target.id!==opt.roamId||best.row.id!==pending.row.id||best.active||
-                        best.marked&&best.row.id===s.adv.chapter||!!opt.restart!==best.restart){
+                    if(!this.pendingRoamingPlanMatches(s,pending.row,opt,now)){
                         this.driver.pendingMap=null;this.status='游荡位置或遭遇已变化，重新确认路线';return;
                     }
                     if(s.adv.pending||s.adv.battle&&!this.ordinaryBattleKey(s)){
@@ -13579,7 +13777,7 @@
                     if(this.driver.nav('adventure'))this.confirmMapArrival(s,pending,now);
                     return;
                 }
-                if (this.driver.map(pending.row, s, pending.options)) {
+                if (this.driver.map(pending.row, s, pending.options, now)) {
                     if(pending.options?.zone){
                         pending.arrival={at:now,caught:captured(s,pending.row.id),tier:Number(s.elite?.[pending.row.id]?.t)||0};
                         this.status=`等待游戏确认传说战 · ${pending.row.name}`;
@@ -13660,6 +13858,7 @@
                 if(rows.length)this.weatherWindow=null;
                 const alternate=this.huntAlternate(s,current,rows,now);
                 if(current&&current.members.includes(s.adv.chapter)&&this.visit&&!alternate){
+                    if(startWildHandoff(this,s,current,remaining,now))return;
                     if(this.restartFarmTail(s,current,now))return;
                     if(this.settings.autoTeam&&this.fitTeam(s,now))return;
                     this.status=`刷闪 · ${current.name} · 还缺 ${remaining.length} 种异色`;this.driver.nav('adventure');return;
@@ -14156,6 +14355,13 @@
             }
             return true;
         }
+        pendingRoamingPlanMatches(s,row,options,now){
+            const gates=options.roamGoals?legendRequirements(s,options.roamGoals.filter(id=>!captured(s,id))):null;
+            const ids=options.roamGoals?(gates?.roam||[]):options.roamIds||[options.roamId];
+            const best=bestRoamingPlan(s,this.settings,ids,now,options.roamId,gates?[...gates.roamOwned]:[]);
+            return !!best&&best.target.id===options.roamId&&best.row.id===row.id&&!best.active&&
+                !(best.marked&&best.row.id===s.adv.chapter)&&!!options.restart===best.restart;
+        }
         roaming(s,now,cfg=roamingSettings(this.settings),prerequisite=false,groupOptions={}){
             const plan=roamingPlan(s,cfg,now),d=this.driver;
             this.telemetry.sample=null;
@@ -14427,16 +14633,20 @@
         }
         restartForPickups(s,row,ids,now){
             if(!pickupRouteExhausted(s,row,ids,now))return false;
-            return this.restartExhaustedRoute(s,row,'pickup','本轮已无'+ids.map(id=>ITEMS.get(id).name).join('、')+'拾取点',now);
+            return this.restartExhaustedRoute(s,row,'pickup','本轮已无'+ids.map(id=>ITEMS.get(id).name).join('、')+'拾取点',now,ids);
         }
         restartForRotom(s,row,now){
             return rotomRouteExhausted(s,row,this.settings,now)&&this.restartExhaustedRoute(s,row,'rotom','本轮没有剩余目标洛托姆',now);
         }
-        restartExhaustedRoute(s,row,kind,reason,now){
+        restartExhaustedRoute(s,row,kind,reason,now,pickupIds){
             const visit=this.visit,a=s.adv;
             if(!visit||!this.running||this.manual||this.preparation||this.driver.teamTask||this.driver.pendingMap||
-                kind!=='farmTail'&&!pickupNavigationKnown(this.settings,row)||
                 !this.routeReached(s,row))return false;
+            if(kind!=='farmTail'&&!pickupNavigationKnown(this.settings,row)){
+                const bundles=gameBundleHashes();
+                // Allow only the verified native restart on this bundle. Route planning uses its own rules gate.
+                if(bundles.size!==1||!bundles.has('93f960a5ee'))return false;
+            }
             const runs=a.runs||0;
             // Reselecting a chapter can leave both runs and node unchanged at
             // zero. Suppress repeat clicks on the same generated layout.
@@ -14456,7 +14666,9 @@
             }
             this.status=reason+' · 准备重开'+row.name;
             try{
-                if(this.driver.map(row,s,{restart:true,[kind]:true})){
+                const options={restart:true,[kind]:true};
+                if(pickupIds)options.pickupIds=pickupIds;
+                if(this.driver.map(row,s,options,now)){
                     attempt.finished=true;attempt.clickedAtNode=a.node;this.itemRound.round=null;this.telemetry.sample=null;
                     this.log((kind==='pickup'?'本轮目标拾取机会已用尽':reason)+'，已点击重开'+row.name);
                 }
@@ -15490,6 +15702,7 @@
         Object.assign(module.exports,{NURSERY_RULES,NURSERY_LINEAGE,nurseryHash,nurserySeed,nurseryFixedRoll,nurseryEggRate,nurseryEggKey,eggOutcome,nurseryParentPool,nurseryOffspringId,nurseryForecast,nurserySnapshot,NURSERY_LEDGER_LIMITS,NurseryLedger,NURSERY_STORE_PREFIX,nurseryRuntimeOptions,NurseryMonitor,nextNurseryFeed,nurseryFeedWindow});
         Object.assign(module.exports,{ItemRoundTracker,expeditionPreview,geodePreview,RaidRerollLedger,routeMemberComparison,moveAdvice,familyMembers});
         Object.assign(module.exports,{wildShinyForecast,nextRouteBerry,taskBerryChoices});
+        Object.assign(module.exports,{wildHandoffCell,planWildHandoff,startWildHandoff,stepWildHandoff});
         return;
     }
     const GAME_UI_ICONS = {"0":"data:image/png;base64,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","1":"data:image/png;base64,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","2":"data:image/png;base64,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","3":"data:image/png;base64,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","egg":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAw0lEQVRYw+2VvQ2DMBSEGcWrZA3WYAzalBkhZVpKyqxBmRUcTvDQYT0ljc9RpHfSSciF73s/yF0XCoVC/6qUUmY3D8+vx+ZdzSAQNMxjnpbpBIBvOYSFm48urAYQzqQQuNyCjg7sNigZwGnujrkzEohvANIx4ML5PnwM5bPlea0LYQDWYp6/t5ASgHEFuNx6F6IMB2x1AISzvaoRbJbsQQmBUA62Lsn+Ag7najlcBsDL6FlavfcKlgDNX8WfPsehUKim3sl5viRG5JaPAAAAAElFTkSuQmCC","berry":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA70lEQVRYw+2VMQ7CMAxFc5ScqSNH6BUYuQZjr5GRkZErMDKyGn6IIzckbSUnIFAsfbVpG/8X10qM6dGjxz+EtZZYXzG+3iiqOYRc7XFyNAwHcidqD8Gmw3R/KRjjyvcQoKoDSOPdhaJgJiEkTDUINh9HNzNnwZBBWB5kf64DwQA5cw8QfsdMT3P/XAuByVh5CiDHsScKUgPIZOlveDPE6sW3aghZAY1UAGvJVwE1fbBYAVHuJXPM1/cBd/VWBWNAVgFAEp8QIKWVB9NU1faCXPItqrsjhpLmlL7DuMmZEA+lAgwbf/RYTmV69OjxS/EATOCLVhc/23EAAAAASUVORK5CYII=","ball":"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAyUlEQVRYw+2WuxHDIBAFVQptqAXCC90KIS04VHitECpUShmkz4mRTxbybw489vBmNt7VdxiGvr6+X5wxBiWaiXEei1QNeSSWxNOoH7HKlystIzbyvOV5gFrEVwN2z/2NR6AS8eqLdyT/j4DJfi6frEKAJdpEWKKVI3GWWyKdAAlzAAAwB1iiolSi8iU4529XLXYvkzjn9f4DcU4AAOf87g6UxHFOYA66f0MZkYlzKqIqlxHM4VCaxVXkMiKHlGh+Lmh+IOnr66uxC/l3fuTHPGsLAAAAAElFTkSuQmCC"};    const PANEL_STYLE = `
@@ -15534,6 +15747,13 @@
     .purchase-toggle input:checked { background:#79dcba; border-color:#79dcba }
     .purchase-toggle input:checked::after { transform:translateX(16px); background:#133b31 }
     .purchase-toggle input:disabled { opacity:.55; cursor:default }
+    .wild-handoff-card {
+        margin:9px 0; padding:8px 10px; border:1px solid #4b8c81; border-radius:10px;
+        background:color-mix(in srgb, currentColor 7%, transparent);
+    }
+    .wild-handoff-card .purchase-toggle strong { color:inherit }
+    .wild-handoff-card .hint { margin-top:2px }
+    #shiny-fast-state { flex:none; font-size:11px }
     #budget-details input[aria-invalid="true"] { outline:2px solid #edac61; outline-offset:1px }
     .purchase-budget {
         display:flex; flex-wrap:wrap; align-items:center; gap:5px 10px; margin-top:7px;
@@ -17915,6 +18135,10 @@
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
                 <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div><label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
+                <div data-fields="shiny" class="hidden wild-handoff-card">
+                    <label class="purchase-toggle" for="shiny-fast-route"><strong>快图攒次数 · 回目标图刷闪</strong><span id="shiny-fast-state">已关闭</span><input id="shiny-fast-route" data-setting="shinyFastRoute" type="checkbox" role="switch" aria-describedby="shiny-fast-hint"></label>
+                    <div class="hint" id="shiny-fast-hint">在已核对的普通路线，核对自然闪落点并确认预计省时后才绕路。</div>
+                </div>
                 <fieldset id="hunt-filters" style="min-width:0;margin:8px 0;padding:9px;border:1px solid #40516a;border-radius:8px">
                     <legend>搜寻条件</legend>
                     <details><summary id="hunt-species-summary"></summary>
@@ -18564,6 +18788,7 @@
                 if(key!=='autoPurchase'&&key!=='underGoal')input.disabled = formLocked();
             }
             const card=selectedCard();
+            query('#shiny-fast-state').textContent=formSettings().shinyFastRoute?'已开启':'已关闭';
             const dailyBase=queueForm||engine.daily?.base||formSettings();
             query('#daily-shiny-raid').checked=dailyBase.raids;
             query('#daily-shiny-raid').disabled=formLocked();

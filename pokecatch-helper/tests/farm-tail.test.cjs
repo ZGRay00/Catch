@@ -72,12 +72,15 @@ test('the native restart button rechecks the latest lap and a pending capture be
         getAttribute:()=>null,getClientRects:()=>[{}]};
     const originalDoc=global.document,originalStyle=global.getComputedStyle;let clicks=0;
     try{
-        global.document={querySelector:q=>q.includes('.mp-restart')?button:null};
-        global.getComputedStyle=()=>({opacity:1});driver.nav=()=>true;driver.click=()=>{clicks++;return true;};
+        global.document={querySelector:q=>q===`#side-chapter .side-restart[data-side-restart="${row.id}"]`?button:null};
+        global.getComputedStyle=()=>({opacity:1});driver.nav=screen=>{assert.equal(screen,'adventure');return true;};
+        driver.click=control=>{assert.equal(control,button);clicks++;return true;};
         let fresh=structuredClone(s);e.read=()=>fresh;
         const run=()=>driver.map(row,s,{restart:true,farmTail:true});
         fresh.adv.nodes.push({type:'wild'});assert.equal(run(),false);fresh.adv.nodes.pop();
         e.shinySettlement={};assert.equal(run(),false);e.shinySettlement=null;
+        fresh.adv.chapter++;assert.equal(run(),false);fresh.adv.chapter--;
+        fresh.trainer.id='different-account';assert.equal(run(),false);fresh.trainer.id=s.trainer.id;
         assert.equal(run(),true);assert.equal(clicks,1);
     }finally{global.document=originalDoc;global.getComputedStyle=originalStyle;}
 });

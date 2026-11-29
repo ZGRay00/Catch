@@ -9,7 +9,12 @@ function fixture(itemId='light-stone',chapter=69,restartKind='pickup'){
             nodes:[{type:'item',loot:{[itemId]:.01}},{type:'wild',loot:{[itemId]:.01}},{type:'gym'}]}};
     const e=new H.Engine({getItem:()=>null,setItem(){},removeItem(){}},{mode:'item',itemId,autoTeam:false});
     e.running=true;e.target=row;e.visit={started:now,deaths:0};e.startItems=0;e.driver.nav=()=>true;e.farmTailProtected=()=>false;
-    let count=0;e.driver.map=(r,state,options)=>{assert.equal(r.key,row.key);assert.equal(state,s);assert.deepEqual(options,{restart:true,[restartKind]:true});count++;return true;};
+    let count=0;e.driver.map=(r,state,options)=>{
+        assert.equal(r.key,row.key);assert.equal(state,s);
+        const {pickupIds,...flags}=options;assert.deepEqual(flags,{restart:true,[restartKind]:true});
+        if(restartKind==='pickup')assert.ok(pickupIds.includes(itemId));
+        count++;return true;
+    };
     return {s,e,row,count:()=>count};
 }
 test('farm restarts after the last genuine pickup, including an empty roll, and never counts a shortened loop',()=>{
@@ -54,4 +59,12 @@ test('known live navigation permits the verified item route without certifying a
     assert.equal(e.routeRequestValid(s,{row},now),true);
     global.window.BUILD='unreviewed';assert.equal(e.routeRequestValid(s,{row},now),false);
     assert.equal(e.restartForPickups(s,row,['light-stone'],now),false);
+    const doc=global.document;t.after(()=>{if(doc)global.document=doc;else delete global.document;});
+    const script=hash=>({getAttribute:()=>'/bundle/app.'+hash+'.js'});
+    let bundles=[script('93f960a5ee'),script('1234567890')];
+    global.document={querySelectorAll:()=>bundles};
+    assert.equal(e.restartForPickups(s,row,['light-stone'],now),false);
+    bundles.pop();
+    assert.equal(e.restartForPickups(s,row,['light-stone'],now),true);
+    assert.equal(e.routeRequestValid(s,{row},now),false);
 });

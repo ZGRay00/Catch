@@ -103,6 +103,15 @@
       "file": "src/models/wild-forecast.js"
     },
     {
+      "kind": "json",
+      "file": "data/wild-handoff.json",
+      "constant": "WILD_HANDOFF_DATA"
+    },
+    {
+      "kind": "source",
+      "file": "src/models/wild-handoff.js"
+    },
+    {
       "kind": "source",
       "file": "src/models/egg-family.js"
     },
@@ -185,6 +194,10 @@
     {
       "kind": "source",
       "file": "src/runtime/dom-driver.js"
+    },
+    {
+      "kind": "source",
+      "file": "src/runtime/wild-handoff.js"
     },
     {
       "kind": "source",

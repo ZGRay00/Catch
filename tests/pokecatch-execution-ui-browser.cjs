@@ -789,38 +789,48 @@ async function main(){
         assert.match(insights.casino,/花费 60 ₽/);assert.match(insights.casino,/每购买百球已入账 750 ₽/);
         assert.match(insights.party,/完整轮次/);assert.equal(insights.finished,true);assert.equal(insights.mapTeams,4);assert.equal(insights.task,false);
         checks.push('read-only box ranking finishes on mobile while casino and party history display their own data');
+        await evaluate(`window.mountRestartFixture=(chapter)=>{
+            const screen=document.createElement('section');screen.id='screen-adventure';screen.className='active';
+            screen.innerHTML='<button id="side-chapter"><span class="side-restart" role="button" data-side-restart="'+chapter+'">⟳</span></button><span id="map-root"><button class="mp-restart" data-restart="'+chapter+'">旧重开</button></span>';
+            document.body.append(screen);
+            const card=screen.querySelector('#side-chapter'),control=card.firstElementChild,history={restarts:0,mapOpens:0,legacy:0};
+            card.onclick=event=>{
+                const button=event.target.closest('[data-side-restart]');
+                if(button){event.stopPropagation();history.restarts++;}
+                else history.mapOpens++;
+            };
+            screen.querySelector('.mp-restart').onclick=()=>history.legacy++;
+            return {screen,card,control,history};
+        };true`);
         const reentry=await evaluate(`(()=>{
             const e=__pcExecutionTest.engine,s=structuredClone(fixtureState);
             const row={id:69,members:[69],key:'69',reg:'unova',name:'古代城'};
-            const gameMap=document.createElement('section');gameMap.id='screen-map';gameMap.className='active';
-            gameMap.innerHTML='<div id="map-root"><button class="rg open active" data-rg="unova">合众</button><button class="mp-row sel" data-ch="69">古代城</button><button class="mp-restart" data-restart="69">重新开始</button></div>';
-            document.body.append(gameMap);
-            const initial=e.settings;let clicks=0;gameMap.querySelector('.mp-restart').onclick=()=>clicks++;
+            const {screen,control,history}=mountRestartFixture(69);
+            const initial=e.settings,read=e.read,account=e.account;
             try{
+                let live=s;e.read=()=>live;e.account=s.trainer.id;
                 e.running=true;e.settings={...initial,mode:'item',itemId:'light-stone'};e.visit={};e.target=row;e.driver.lastClick=0;
                 Object.assign(s.adv,{chapter:69,unlocked:83,loops:[69],badges:['Maître Unys'],node:0,
                     nodes:[{type:'item',loot:{'light-stone':.01}},{type:'gym'}]});
                 const step=()=>e.restartForPickups(s,row,['light-stone'],Date.now());
-                step();const before=clicks;s.adv.node++;
-                gameMap.querySelector('.mp-row').classList.remove('sel');
-                const control=gameMap.querySelector('.mp-restart');
-                control.dataset.restart='68';
-                e.driver.map(row,s,{restart:true,pickup:true});
-                const wrong=clicks;control.dataset.restart='69';e.driver.lastClick=0;
-                s.adv.battle={kind:'trainer'};
-                e.driver.map(row,s,{restart:true,pickup:true});
-                const busy=clicks;delete s.adv.battle;
-                step();step();return [before,wrong,busy,clicks,e.action];
-            }finally{e.running=false;e.settings=initial;e.visit=e.target=null;gameMap.remove();}
+                step();const before=history.restarts;s.adv.node++;
+                control.dataset.sideRestart='68';step();
+                const wrong=history.restarts;control.dataset.sideRestart='69';
+                control.remove();step();
+                const missing=history.restarts;screen.querySelector('#side-chapter').append(control);
+                live=structuredClone(s);live.adv.battle={kind:'trainer'};step();const busy=history.restarts;
+                delete live.adv.battle;live.adv.nodes[s.adv.node]={type:'item',loot:{'light-stone':.01}};
+                step();const retained=history.restarts;
+                live=s;step();step();return [before,wrong,missing,busy,retained,history,e.action];
+            }finally{e.running=false;e.settings=initial;e.read=read;e.account=account;e.visit=e.target=null;screen.remove();}
         })()`);
-        assert.deepEqual(reentry,[0,0,0,1,'本轮目标拾取机会已用尽，重开古代城']);
-        checks.push('pickup farming clicks the native same-chapter restart once after passing the target node');
+        assert.deepEqual(reentry,[0,0,0,0,0,{restarts:1,mapOpens:0,legacy:0},'本轮目标拾取机会已用尽，重开古代城']);
+        checks.push('pickup farming clicks the adventure restart only for the current chapter after passing the last live target');
         const tails=await evaluate(`(()=>{
             const e=__pcExecutionTest.engine,s=structuredClone(fixtureState);
-            const screen=document.createElement('section');screen.id='screen-map';screen.className='active';
-            screen.innerHTML='<div id="map-root"><button class="mp-restart" data-restart="0">重开</button></div>';document.body.append(screen);
+            const {screen,card,control,history}=mountRestartFixture(0);
             const initial=e.settings,read=e.read,protect=e.farmTailProtected,account=e.account,row={id:0,key:'0',members:[0],reg:'kanto',name:'测试地图'};
-            let clicks=0,live=s;screen.querySelector('button').onclick=()=>clicks++;
+            let live=s;card.style.display='none';
             try{
                 e.running=true;e.account=s.trainer.id;e.read=()=>live;e.target=row;e.farmTailProtected=()=>false;
                 Object.assign(s.adv,{chapter:0,loops:[0],node:1,battle:{kind:'gym'},nodes:[{type:'wild'},{type:'gym'}]});
@@ -829,19 +839,18 @@ async function main(){
                     e.settings={...initial,mode,itemId:'berry-oran'};e.visit={};e.driver.lastClick=0;
                     const future=mode==='shiny'?{type:'wild'}:{type:'item',town:true,find:{item:'berry-oran'}};
                     live=structuredClone(s);live.adv.nodes.push(future);
-                    e.restartFarmTail(s,row,Date.now());steps.push(clicks);
-                    live=s;e.restartFarmTail(s,row,Date.now());e.restartFarmTail(s,row,Date.now());steps.push(clicks);
+                    e.restartFarmTail(s,row,Date.now());steps.push(history.restarts);
+                    live=s;control.setAttribute('aria-disabled','true');e.restartFarmTail(s,row,Date.now());steps.push(history.restarts);
+                    control.removeAttribute('aria-disabled');e.restartFarmTail(s,row,Date.now());e.restartFarmTail(s,row,Date.now());steps.push(history.restarts);
                 }
-                return steps;
+                return [control.getClientRects().length,steps,history];
             }finally{e.running=false;e.settings=initial;e.read=read;e.farmTailProtected=protect;e.account=account;e.visit=e.target=null;screen.remove();}
         })()`);
-        assert.deepEqual(tails,[0,1,1,2]);
-        checks.push('shiny and berry hunts can leave a gym after checking the latest generated route for a remaining target');
+        assert.deepEqual(tails,[0,[0,0,1,1,1,2],{restarts:2,mapOpens:0,legacy:0}]);
+        checks.push('shiny and berry hunts recheck the latest route and use the enabled native control on the collapsed mobile card');
         const rotom=await evaluate(`(()=>{
-            const r=${root},e=__pcExecutionTest.engine,initial=e.settings,s=structuredClone(fixtureState);
-            const panel=document.createElement('section');panel.id='screen-map';panel.className='active';
-            panel.innerHTML='<div id="map-root"><button class="rg open active" data-rg="sinnoh">神奥</button><button class="mp-row sel" data-ch="52">湿地徽章</button><button class="mp-restart" data-restart="52">重新开始</button></div>';
-            document.body.append(panel);
+            const r=${root},e=__pcExecutionTest.engine,initial=e.settings,s=structuredClone(fixtureState),read=e.read,account=e.account;
+            const {screen,history}=mountRestartFixture(52);
             try{
                 r.querySelector('[data-mode="shiny"]').click();
                 const search=r.querySelector('#hunt-search');search.value='479';search.dispatchEvent(new Event('input'));
@@ -849,12 +858,12 @@ async function main(){
                 const row={id:52,members:[52],key:'52',reg:'sinnoh',name:'湿地徽章',targets:[{kind:'rotomStatic',id:47905}]};
                 s.dex={479:{caught:1}};Object.assign(s.adv,{chapter:52,node:0,loops:[52],nodes:[{type:'trainer'},{type:'static',id:47902,once:'rotom-wash'}]});
                 e.settings={...initial,mode:'dex',dexSpecies:[47902,47905]};e.running=true;e.visit={};e.target=row;
-                e.driver.lastClick=0;let clicks=0;panel.querySelector('.mp-restart').onclick=()=>clicks++;
+                e.driver.lastClick=0;e.read=()=>s;e.account=s.trainer.id;
                 const at=new Date(2026,10,25,12).getTime(),step=()=>e.restartForRotom(s,row,at);
-                step();const retained=clicks;s.adv.nodes.pop();step();step();return [options,retained,clicks,e.action];
-            }finally{e.running=false;e.settings=initial;e.visit=e.target=null;panel.remove();}
+                step();const retained=history.restarts;s.adv.nodes.pop();step();step();return [options,retained,history,e.action];
+            }finally{e.running=false;e.settings=initial;e.read=read;e.account=account;e.visit=e.target=null;screen.remove();}
         })()`);
-        assert.deepEqual(rotom,[[479,47901,47902,47903,47904,47905],0,1,'本轮没有剩余目标洛托姆，重开湿地徽章']);
+        assert.deepEqual(rotom,[[479,47901,47902,47903,47904,47905],0,{restarts:1,mapOpens:0,legacy:0},'本轮没有剩余目标洛托姆，重开湿地徽章']);
         checks.push('all Rotom forms are selectable for shiny hunts and an empty first node can trigger one native restart');
         console.log('PASS: '+checks.length+' execution/concurrency UI checks: '+checks.join('; '));console.log('Artifacts: '+dir);
     }finally{if(send&&socket?.readyState===WebSocket.OPEN){await send('Browser.close').catch(()=>{});socket.close();}child.kill();}

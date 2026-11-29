@@ -72,6 +72,7 @@
     }
     function pickupNavigationKnown(settings,row,build=typeof window==='undefined'?null:window.BUILD){
         if(localRulesKnown(build))return true;
+        if(settings.mode==='shiny'&&settings.shinyFastRoute&&wildHandoffBuild()&&wildHandoffGroups(row))return true;
         // These chapter/source pairs and the native restart control were also
         // checked against the public f3a9382a50 bundle of build 824f567ed3.
         if(build!=='824f567ed3')return false;
@@ -664,6 +665,7 @@
             this.trainingXpRebased=false;
 
             this.target=this.visit=this.telemetry.sample=null;
+            this.wildHandoff=this.wildHandoffSample=this.wildHandoffAttempt=null;
             this.teamCheck=this.driver.teamTask=this.driver.navigation=this.driver.pendingMap=null;
             this.driver.ownedDialog=this.driver.raid=null;
             this.driver.giftReceipt=null;
@@ -1149,6 +1151,7 @@
             this.cancelRouteRankings();
             this.manual = null; this.interruptedPicker=null; this.inputHeld = false;this.clearHeldInput?.(); this.restoring = false;
             this.legendProbe=null;this.farmWait=null;
+            this.wildHandoff=this.wildHandoffSample=null;
             this.checkpoint=null;this.automation.owner=null;this.automation.buddyTask=null;this.automation.buffUI=null;this.nextWake=null;this.modalWaitSince=null;
             this.telemetry.sample = null; this.driver.pendingMap = null; this.driver.ownedDialog = null;
             this.driver.teamTask=null;this.driver.navigation=null;
@@ -1373,6 +1376,7 @@
             if(this.connectionCheckAt>now)return Math.min(6000,Math.max(100,this.connectionCheckAt-now));
             if(this.saveUnavailableAt!=null)return 3000;
             if(this.manual){const left=Number(this.manual.until)-now;return left>0?Math.min(1200,Math.max(50,left)):1200;}
+            if(this.wildHandoff&&this.wildHandoff.stage!=='count')return 350;
             if(Number.isFinite(this.driver.pendingMap?.started)||Number.isFinite(this.driver.teamTask?.started)){
                 const at=this.driver.pendingMap?.arrival?.at??this.driver.teamTask?.pending?.at;
                 if(at!=null)return now-at<1800?350:1200;
@@ -1709,6 +1713,7 @@
                 this.status='等待游戏显示初始伙伴选择';this.driver.nav('adventure');return;
             }
             if(this.holdWildShiny(s,now))return;
+            if(this.wildHandoff&&stepWildHandoff(this,s,now))return;
             if(this.returnToOpenLegend(s,now))return;
             if(this.yieldLegendToDaily(s,now))return;
             const inActivity=s.adv.event||s.adv.zone||s.adv.tower||s.adv.league;
@@ -1930,11 +1935,7 @@
                     const opt=pending.options;
                     const wait=roamingMasterBallWait(s,this.settings,opt.roamId);
                     if(wait){pending.started=now;this.lastProgress=now;this.status=wait;return;}
-                    const gates=opt.roamGoals?legendRequirements(s,opt.roamGoals.filter(id=>!captured(s,id))):null;
-                    const ids=opt.roamGoals?(gates?.roam||[]):opt.roamIds||[opt.roamId];
-                    const best=bestRoamingPlan(s,this.settings,ids,now,opt.roamId,gates?[...gates.roamOwned]:[]);
-                    if(!best||best.target.id!==opt.roamId||best.row.id!==pending.row.id||best.active||
-                        best.marked&&best.row.id===s.adv.chapter||!!opt.restart!==best.restart){
+                    if(!this.pendingRoamingPlanMatches(s,pending.row,opt,now)){
                         this.driver.pendingMap=null;this.status='游荡位置或遭遇已变化，重新确认路线';return;
                     }
                     if(s.adv.pending||s.adv.battle&&!this.ordinaryBattleKey(s)){
@@ -1950,7 +1951,7 @@
                     if(this.driver.nav('adventure'))this.confirmMapArrival(s,pending,now);
                     return;
                 }
-                if (this.driver.map(pending.row, s, pending.options)) {
+                if (this.driver.map(pending.row, s, pending.options, now)) {
                     if(pending.options?.zone){
                         pending.arrival={at:now,caught:captured(s,pending.row.id),tier:Number(s.elite?.[pending.row.id]?.t)||0};
                         this.status=`等待游戏确认传说战 · ${pending.row.name}`;
@@ -2031,6 +2032,7 @@
                 if(rows.length)this.weatherWindow=null;
                 const alternate=this.huntAlternate(s,current,rows,now);
                 if(current&&current.members.includes(s.adv.chapter)&&this.visit&&!alternate){
+                    if(startWildHandoff(this,s,current,remaining,now))return;
                     if(this.restartFarmTail(s,current,now))return;
                     if(this.settings.autoTeam&&this.fitTeam(s,now))return;
                     this.status=`刷闪 · ${current.name} · 还缺 ${remaining.length} 种异色`;this.driver.nav('adventure');return;
@@ -2527,6 +2529,13 @@
             }
             return true;
         }
+        pendingRoamingPlanMatches(s,row,options,now){
+            const gates=options.roamGoals?legendRequirements(s,options.roamGoals.filter(id=>!captured(s,id))):null;
+            const ids=options.roamGoals?(gates?.roam||[]):options.roamIds||[options.roamId];
+            const best=bestRoamingPlan(s,this.settings,ids,now,options.roamId,gates?[...gates.roamOwned]:[]);
+            return !!best&&best.target.id===options.roamId&&best.row.id===row.id&&!best.active&&
+                !(best.marked&&best.row.id===s.adv.chapter)&&!!options.restart===best.restart;
+        }
         roaming(s,now,cfg=roamingSettings(this.settings),prerequisite=false,groupOptions={}){
             const plan=roamingPlan(s,cfg,now),d=this.driver;
             this.telemetry.sample=null;
@@ -2798,16 +2807,20 @@
         }
         restartForPickups(s,row,ids,now){
             if(!pickupRouteExhausted(s,row,ids,now))return false;
-            return this.restartExhaustedRoute(s,row,'pickup','本轮已无'+ids.map(id=>ITEMS.get(id).name).join('、')+'拾取点',now);
+            return this.restartExhaustedRoute(s,row,'pickup','本轮已无'+ids.map(id=>ITEMS.get(id).name).join('、')+'拾取点',now,ids);
         }
         restartForRotom(s,row,now){
             return rotomRouteExhausted(s,row,this.settings,now)&&this.restartExhaustedRoute(s,row,'rotom','本轮没有剩余目标洛托姆',now);
         }
-        restartExhaustedRoute(s,row,kind,reason,now){
+        restartExhaustedRoute(s,row,kind,reason,now,pickupIds){
             const visit=this.visit,a=s.adv;
             if(!visit||!this.running||this.manual||this.preparation||this.driver.teamTask||this.driver.pendingMap||
-                kind!=='farmTail'&&!pickupNavigationKnown(this.settings,row)||
                 !this.routeReached(s,row))return false;
+            if(kind!=='farmTail'&&!pickupNavigationKnown(this.settings,row)){
+                const bundles=gameBundleHashes();
+                // Allow only the verified native restart on this bundle. Route planning uses its own rules gate.
+                if(bundles.size!==1||!bundles.has('93f960a5ee'))return false;
+            }
             const runs=a.runs||0;
             // Reselecting a chapter can leave both runs and node unchanged at
             // zero. Suppress repeat clicks on the same generated layout.
@@ -2827,7 +2840,9 @@
             }
             this.status=reason+' · 准备重开'+row.name;
             try{
-                if(this.driver.map(row,s,{restart:true,[kind]:true})){
+                const options={restart:true,[kind]:true};
+                if(pickupIds)options.pickupIds=pickupIds;
+                if(this.driver.map(row,s,options,now)){
                     attempt.finished=true;attempt.clickedAtNode=a.node;this.itemRound.round=null;this.telemetry.sample=null;
                     this.log((kind==='pickup'?'本轮目标拾取机会已用尽':reason)+'，已点击重开'+row.name);
                 }

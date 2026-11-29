@@ -1,0 +1,4218 @@
+{
+  "build": "93f960a5ee",
+  "chapters": {
+    "0": [
+      {
+        "site": [
+          "Route 1",
+          "prairie",
+          [
+            "kanto-route-1-area"
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19
+        ]
+      },
+      {
+        "site": [
+          "Route 2",
+          "prairie",
+          [
+            "kanto-route-2-south-towards-viridian-city"
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        "count": 2,
+        "species": [
+          19,
+          50
+        ]
+      },
+      {
+        "site": [
+          "Forêt de Jade",
+          "forest",
+          [
+            "viridian-forest-area"
+          ],
+          [
+            11,
+            15
+          ]
+        ],
+        "count": 4,
+        "species": [
+          25
+        ]
+      }
+    ],
+    "1": [
+      {
+        "site": [
+          "Route 3",
+          "mountain",
+          [
+            "kanto-route-3-area"
+          ],
+          [
+            16,
+            18
+          ]
+        ],
+        "count": 2,
+        "species": [
+          27,
+          39,
+          74
+        ]
+      },
+      {
+        "site": [
+          "Mont Sélénite",
+          "cave",
+          [
+            "mt-moon-1f",
+            "mt-moon-b1f",
+            "mt-moon-b2f"
+          ],
+          [
+            18,
+            20
+          ]
+        ],
+        "count": 4,
+        "species": [
+          35,
+          41,
+          46,
+          74
+        ]
+      },
+      {
+        "site": [
+          "Route 4",
+          "prairie",
+          [
+            "kanto-route-4-area"
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          23,
+          27
+        ]
+      },
+      {
+        "site": [
+          "Pont Pépite",
+          "lake",
+          [
+            "kanto-route-24-area",
+            "kanto-route-25-area"
+          ],
+          [
+            21,
+            23
+          ]
+        ],
+        "count": 4,
+        "species": [
+          54,
+          63,
+          64,
+          118,
+          129,
+          130
+        ]
+      }
+    ],
+    "2": [
+      {
+        "site": [
+          "Route 5",
+          "prairie",
+          [
+            "kanto-route-5-area"
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "count": 3,
+        "species": [
+          56,
+          63,
+          64
+        ]
+      },
+      {
+        "site": [
+          "Route 6",
+          "prairie",
+          [
+            "kanto-route-6-area"
+          ],
+          [
+            25,
+            26
+          ]
+        ],
+        "count": 3,
+        "species": [
+          56,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Route 11",
+          "prairie",
+          [
+            "kanto-route-11-area"
+          ],
+          [
+            27,
+            28
+          ]
+        ],
+        "count": 4,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          118,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Grotte Taupiqueur",
+          "cave",
+          [
+            "digletts-cave-area"
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "count": 4,
+        "species": [
+          50,
+          51
+        ]
+      }
+    ],
+    "3": [
+      {
+        "site": [
+          "Route 9",
+          "mountain",
+          [
+            "kanto-route-9-area"
+          ],
+          [
+            30,
+            31
+          ]
+        ],
+        "count": 2,
+        "species": [
+          19,
+          20,
+          23,
+          24,
+          27,
+          28,
+          74,
+          75
+        ]
+      },
+      {
+        "site": [
+          "Route 10",
+          "mountain",
+          [
+            "kanto-route-10-area"
+          ],
+          [
+            31,
+            33
+          ]
+        ],
+        "count": 2,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          74,
+          75,
+          100,
+          101,
+          118,
+          119,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Grotte",
+          "cave",
+          [
+            "rock-tunnel-b1f",
+            "rock-tunnel-b2f"
+          ],
+          [
+            33,
+            34
+          ]
+        ],
+        "count": 4,
+        "species": [
+          41,
+          42,
+          66,
+          67,
+          74,
+          75,
+          95
+        ]
+      },
+      {
+        "site": [
+          "Route 8",
+          "prairie",
+          [
+            "kanto-route-8-area"
+          ],
+          [
+            34,
+            36
+          ]
+        ],
+        "count": 3,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          56,
+          57
+        ]
+      },
+      {
+        "site": [
+          "Route 7",
+          "prairie",
+          [
+            "kanto-route-7-area"
+          ],
+          [
+            36,
+            37
+          ]
+        ],
+        "count": 2,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          56,
+          57
+        ]
+      }
+    ],
+    "4": [
+      {
+        "site": [
+          "Tour Pokémon",
+          "cave",
+          [
+            "pokemon-tower-3f",
+            "pokemon-tower-4f",
+            "pokemon-tower-5f",
+            "pokemon-tower-6f",
+            "pokemon-tower-7f"
+          ],
+          [
+            38,
+            40
+          ]
+        ],
+        "count": 4,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 12-13",
+          "lake",
+          [
+            "kanto-route-12-area",
+            "kanto-route-13-area"
+          ],
+          [
+            40,
+            42
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          98,
+          99,
+          118,
+          119,
+          129,
+          130,
+          132
+        ]
+      },
+      {
+        "site": [
+          "Route 14-15",
+          "prairie",
+          [
+            "kanto-route-14-area",
+            "kanto-route-15-area"
+          ],
+          [
+            42,
+            43
+          ]
+        ],
+        "count": 3,
+        "species": [
+          132
+        ]
+      },
+      {
+        "site": [
+          "Parc Safari",
+          "forest",
+          [
+            "kanto-safari-zone-middle",
+            "kanto-safari-zone-area-1-east",
+            "kanto-safari-zone-area-2-north",
+            "kanto-safari-zone-area-3-west"
+          ],
+          [
+            43,
+            45
+          ]
+        ],
+        "count": 5,
+        "species": [
+          29,
+          30,
+          32,
+          33,
+          46,
+          47,
+          102,
+          111,
+          112,
+          113,
+          115,
+          118,
+          119,
+          123,
+          127,
+          129,
+          130,
+          147,
+          148
+        ]
+      }
+    ],
+    "5": [
+      {
+        "site": [
+          "Piste Cyclable",
+          "pier",
+          [
+            "kanto-route-16-area",
+            "kanto-route-17-area",
+            "kanto-route-18-area"
+          ],
+          [
+            46,
+            48
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          72,
+          73,
+          98,
+          99,
+          118,
+          119,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Routes 7-8",
+          "prairie",
+          [
+            "kanto-route-7-area",
+            "kanto-route-8-area"
+          ],
+          [
+            50,
+            51
+          ]
+        ],
+        "count": 4,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          56,
+          57
+        ]
+      }
+    ],
+    "6": [
+      {
+        "site": [
+          "Routes 19-20",
+          "pier",
+          [
+            "kanto-sea-route-19-area",
+            "kanto-sea-route-20-area"
+          ],
+          [
+            54,
+            56
+          ]
+        ],
+        "count": 2,
+        "species": [
+          72,
+          73,
+          118,
+          119,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Centrale",
+          "cave",
+          [
+            "kanto-power-plant-area"
+          ],
+          [
+            56,
+            58
+          ]
+        ],
+        "count": 2,
+        "species": [
+          25,
+          26,
+          81,
+          82,
+          100,
+          101,
+          125
+        ]
+      },
+      {
+        "site": [
+          "Îles Écume",
+          "cave",
+          [
+            "seafoam-islands-1f",
+            "seafoam-islands-b1f",
+            "seafoam-islands-b2f",
+            "seafoam-islands-b3f",
+            "seafoam-islands-b4f"
+          ],
+          [
+            58,
+            59
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          54,
+          55,
+          79,
+          80,
+          86,
+          87,
+          98,
+          99,
+          131
+        ]
+      },
+      {
+        "site": [
+          "Manoir Pokémon",
+          "cave",
+          [
+            "pokemon-mansion-1f",
+            "pokemon-mansion-2f",
+            "pokemon-mansion-3f",
+            "pokemon-mansion-b1f"
+          ],
+          [
+            59,
+            61
+          ]
+        ],
+        "count": 3,
+        "species": [
+          4,
+          5,
+          6,
+          37,
+          58,
+          77,
+          78,
+          88,
+          89,
+          109,
+          110,
+          126
+        ]
+      }
+    ],
+    "7": [
+      {
+        "site": [
+          "Route 21",
+          "pier",
+          [
+            "kanto-sea-route-21-area"
+          ],
+          [
+            62,
+            64
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          72,
+          73,
+          90,
+          114,
+          116,
+          117,
+          118,
+          119,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Route 1",
+          "prairie",
+          [
+            "kanto-route-1-area"
+          ],
+          [
+            64,
+            66
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20
+        ]
+      },
+      {
+        "site": [
+          "Forêt de Jade",
+          "forest",
+          [
+            "viridian-forest-area"
+          ],
+          [
+            66,
+            67
+          ]
+        ],
+        "count": 3,
+        "species": [
+          25
+        ]
+      },
+      {
+        "site": [
+          "Route 22",
+          "prairie",
+          [
+            "kanto-route-22-area"
+          ],
+          [
+            67,
+            69
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          29,
+          30,
+          32,
+          33,
+          129,
+          130
+        ]
+      }
+    ],
+    "8": [
+      {
+        "site": [
+          "Route 23",
+          "mountain",
+          [
+            "kanto-route-23-area"
+          ],
+          [
+            70,
+            72
+          ]
+        ],
+        "count": 3,
+        "species": [
+          23,
+          24,
+          27,
+          28,
+          74,
+          75,
+          118,
+          119,
+          129,
+          130,
+          132
+        ]
+      },
+      {
+        "site": [
+          "Route Victoire",
+          "cave",
+          [
+            "kanto-victory-road-2-1f",
+            "kanto-victory-road-2-2f",
+            "kanto-victory-road-2-3f"
+          ],
+          [
+            72,
+            74
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          48,
+          49,
+          66,
+          67,
+          74,
+          75,
+          95,
+          104,
+          105
+        ]
+      }
+    ],
+    "14": [
+      {
+        "site": [
+          "Route 29",
+          "prairie",
+          [
+            "gsc:johto-route-29-area"
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          102,
+          204
+        ]
+      },
+      {
+        "site": [
+          "Routes 30-31",
+          "prairie",
+          [
+            "gsc:johto-route-30-area",
+            "gsc:johto-route-31-area"
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        "count": 5,
+        "species": [
+          129,
+          204,
+          206
+        ]
+      },
+      {
+        "site": [
+          "Tour Chétiflor",
+          "cave",
+          [
+            "gsc:sprout-tower-2f",
+            "gsc:sprout-tower-3f"
+          ],
+          [
+            11,
+            15
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          92
+        ]
+      }
+    ],
+    "15": [
+      {
+        "site": [
+          "Route 32",
+          "prairie",
+          [
+            "gsc:johto-route-32-area"
+          ],
+          [
+            16,
+            17
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          23,
+          72,
+          129,
+          179,
+          180,
+          211
+        ]
+      },
+      {
+        "site": [
+          "Ruines d'Alpha",
+          "cave",
+          [],
+          [
+            17,
+            19
+          ]
+        ],
+        "count": 4,
+        "species": [
+          177,
+          201,
+          235,
+          20101,
+          20102,
+          20103,
+          20104,
+          20105,
+          20106,
+          20107,
+          20108,
+          20109
+        ]
+      },
+      {
+        "site": [
+          "Caves Jumelles",
+          "cave",
+          [
+            "gsc:union-cave-1f",
+            "gsc:union-cave-b1f"
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "count": 4,
+        "species": [
+          27,
+          41,
+          74,
+          95,
+          118,
+          131,
+          194,
+          195
+        ]
+      },
+      {
+        "site": [
+          "Route 33",
+          "prairie",
+          [
+            "gsc:johto-route-33-area"
+          ],
+          [
+            20,
+            22
+          ]
+        ],
+        "count": 2,
+        "species": [
+          19,
+          20,
+          23,
+          24,
+          190
+        ]
+      },
+      {
+        "site": [
+          "Puits Ramoloss",
+          "cave",
+          [
+            "gsc:slowpoke-well-1f",
+            "gsc:slowpoke-well-b1f"
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          79,
+          80,
+          118,
+          129,
+          130
+        ]
+      }
+    ],
+    "16": [
+      {
+        "site": [
+          "Bois aux Chênes",
+          "forest",
+          [
+            "gsc:ilex-forest-area"
+          ],
+          [
+            24,
+            26
+          ]
+        ],
+        "count": 4,
+        "species": [
+          46,
+          47,
+          54,
+          129,
+          130,
+          204
+        ]
+      },
+      {
+        "site": [
+          "Route 34",
+          "prairie",
+          [
+            "gsc:johto-route-34-area"
+          ],
+          [
+            26,
+            27
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          63,
+          64,
+          72,
+          98,
+          102,
+          132,
+          204
+        ]
+      },
+      {
+        "site": [
+          "Route 35",
+          "prairie",
+          [
+            "gsc:johto-route-35-area"
+          ],
+          [
+            27,
+            29
+          ]
+        ],
+        "count": 4,
+        "species": [
+          29,
+          30,
+          32,
+          33,
+          54,
+          63,
+          64,
+          132
+        ]
+      }
+    ],
+    "17": [
+      {
+        "site": [
+          "Parc Naturel",
+          "forest",
+          [
+            "gsc:national-park-area"
+          ],
+          [
+            30,
+            32
+          ]
+        ],
+        "count": 4,
+        "species": [
+          46,
+          47,
+          123,
+          127,
+          193
+        ]
+      },
+      {
+        "site": [
+          "Route 36",
+          "prairie",
+          [
+            "gsc:johto-route-36-area"
+          ],
+          [
+            32,
+            34
+          ]
+        ],
+        "count": 2,
+        "species": [
+          29,
+          30,
+          32,
+          33,
+          204,
+          205,
+          234
+        ]
+      },
+      {
+        "site": [
+          "Route 37",
+          "prairie",
+          [
+            "gsc:johto-route-37-area"
+          ],
+          [
+            34,
+            35
+          ]
+        ],
+        "count": 3,
+        "species": [
+          204,
+          205,
+          234
+        ]
+      },
+      {
+        "site": [
+          "Tour Cendrée",
+          "cave",
+          [
+            "gsc:burned-tower-1f",
+            "gsc:burned-tower-b1f"
+          ],
+          [
+            35,
+            37
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          41,
+          42,
+          109,
+          110,
+          126,
+          218
+        ]
+      }
+    ],
+    "18": [
+      {
+        "site": [
+          "Route 38",
+          "prairie",
+          [
+            "gsc:johto-route-38-area"
+          ],
+          [
+            38,
+            40
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          81,
+          82,
+          102,
+          241
+        ]
+      },
+      {
+        "site": [
+          "Route 39",
+          "prairie",
+          [
+            "gsc:johto-route-39-area"
+          ],
+          [
+            40,
+            43
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          81,
+          82,
+          241
+        ]
+      },
+      {
+        "site": [
+          "Routes 40-41",
+          "pier",
+          [
+            "gsc:johto-sea-route-40-area",
+            "gsc:johto-sea-route-41-area"
+          ],
+          [
+            43,
+            45
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          73,
+          90,
+          98,
+          99,
+          129,
+          130,
+          170,
+          171,
+          226
+        ]
+      }
+    ],
+    "19": [
+      {
+        "site": [
+          "Îles Tourbillon",
+          "cave",
+          [
+            "gsc:whirl-islands-1f",
+            "gsc:whirl-islands-b1f",
+            "gsc:whirl-islands-b2f",
+            "gsc:whirl-islands-b3f"
+          ],
+          [
+            46,
+            48
+          ]
+        ],
+        "count": 4,
+        "species": [
+          41,
+          42,
+          72,
+          73,
+          86,
+          87,
+          98,
+          99,
+          116,
+          117
+        ]
+      },
+      {
+        "site": [
+          "Route 39",
+          "prairie",
+          [
+            "gsc:johto-route-39-area"
+          ],
+          [
+            48,
+            51
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          81,
+          82,
+          241
+        ]
+      },
+      {
+        "site": [
+          "Phare d'Oliville",
+          "town",
+          [],
+          [
+            51,
+            53
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          81,
+          82,
+          98,
+          99,
+          164,
+          179,
+          180,
+          181
+        ]
+      }
+    ],
+    "20": [
+      {
+        "site": [
+          "Route 42",
+          "mountain",
+          [
+            "gsc:johto-route-42-area"
+          ],
+          [
+            54,
+            55
+          ]
+        ],
+        "count": 3,
+        "species": [
+          56,
+          57,
+          74,
+          75,
+          118,
+          119,
+          179,
+          180,
+          181,
+          190
+        ]
+      },
+      {
+        "site": [
+          "Mont Creuset",
+          "cave",
+          [
+            "gsc:mt-mortar-1f",
+            "gsc:mt-mortar-b1f",
+            "gsc:mt-mortar-lower-cave",
+            "gsc:mt-mortar-upper-cave"
+          ],
+          [
+            55,
+            56
+          ]
+        ],
+        "count": 4,
+        "species": [
+          19,
+          20,
+          41,
+          42,
+          66,
+          67,
+          74,
+          75,
+          118,
+          119,
+          183,
+          184
+        ]
+      },
+      {
+        "site": [
+          "Route 43",
+          "prairie",
+          [
+            "gsc:johto-route-43-area"
+          ],
+          [
+            56,
+            57
+          ]
+        ],
+        "count": 3,
+        "species": [
+          129,
+          130,
+          179,
+          180,
+          181
+        ]
+      },
+      {
+        "site": [
+          "Lac Colère",
+          "lake",
+          [
+            "gsc:lake-of-rage-area"
+          ],
+          [
+            56,
+            57
+          ]
+        ],
+        "count": 3,
+        "species": [
+          102,
+          129,
+          130,
+          204,
+          205
+        ]
+      }
+    ],
+    "21": [
+      {
+        "site": [
+          "Route 43",
+          "prairie",
+          [
+            "gsc:johto-route-43-area"
+          ],
+          [
+            58,
+            59
+          ]
+        ],
+        "count": 4,
+        "species": [
+          129,
+          130,
+          179,
+          180,
+          181
+        ]
+      },
+      {
+        "site": [
+          "Repaire Rocket",
+          "cave",
+          [
+            "gsc:team-rocket-hq-area"
+          ],
+          [
+            59,
+            60
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          100,
+          101,
+          109,
+          110
+        ]
+      },
+      {
+        "site": [
+          "Repaire Rocket B2",
+          "cave",
+          [
+            "gsc:team-rocket-hq-area"
+          ],
+          [
+            60,
+            61
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          100,
+          101,
+          109,
+          110
+        ]
+      }
+    ],
+    "22": [
+      {
+        "site": [
+          "Doublonville",
+          "town",
+          [],
+          [
+            62,
+            63
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          81,
+          82,
+          88,
+          89,
+          100,
+          101,
+          109,
+          110
+        ]
+      },
+      {
+        "site": [
+          "Sous-sol",
+          "cave",
+          [],
+          [
+            63,
+            64
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          52,
+          53,
+          88,
+          89,
+          100,
+          101,
+          228,
+          229
+        ]
+      },
+      {
+        "site": [
+          "Tour Radio",
+          "town",
+          [],
+          [
+            64,
+            65
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          88,
+          89,
+          109,
+          110,
+          198,
+          228,
+          229
+        ]
+      }
+    ],
+    "23": [
+      {
+        "site": [
+          "Route 44",
+          "mountain",
+          [
+            "gsc:johto-route-44-area"
+          ],
+          [
+            66,
+            67
+          ]
+        ],
+        "count": 3,
+        "species": [
+          108,
+          114,
+          223,
+          224
+        ]
+      },
+      {
+        "site": [
+          "Route de Glace",
+          "cave",
+          [
+            "gsc:ice-path-1f",
+            "gsc:ice-path-b1f",
+            "gsc:ice-path-b2f",
+            "gsc:ice-path-b3f"
+          ],
+          [
+            67,
+            68
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          124,
+          220,
+          221,
+          225
+        ]
+      },
+      {
+        "site": [
+          "Routes 45-46",
+          "mountain",
+          [
+            "gsc:johto-route-45-area",
+            "gsc:johto-route-46-area"
+          ],
+          [
+            68,
+            69
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          207,
+          216,
+          217,
+          227,
+          231,
+          232
+        ]
+      },
+      {
+        "site": [
+          "Antre du Dragon",
+          "lake",
+          [
+            "gsc:dragons-den-area"
+          ],
+          [
+            68,
+            69
+          ]
+        ],
+        "count": 3,
+        "species": [
+          129,
+          130,
+          148,
+          149
+        ]
+      }
+    ],
+    "24": [
+      {
+        "site": [
+          "Route 26",
+          "mountain",
+          [
+            "gsc:kanto-route-26-area"
+          ],
+          [
+            70,
+            71
+          ]
+        ],
+        "count": 3,
+        "species": [
+          27,
+          28,
+          72,
+          73,
+          74,
+          75
+        ]
+      },
+      {
+        "site": [
+          "Route 27",
+          "mountain",
+          [
+            "gsc:kanto-route-27-area"
+          ],
+          [
+            71,
+            73
+          ]
+        ],
+        "count": 3,
+        "species": [
+          23,
+          24,
+          72,
+          73,
+          74,
+          75,
+          90
+        ]
+      },
+      {
+        "site": [
+          "Route Victoire",
+          "cave",
+          [
+            "gsc:kanto-victory-road-1-1f",
+            "gsc:kanto-victory-road-1-2f",
+            "gsc:kanto-victory-road-1-3f"
+          ],
+          [
+            73,
+            74
+          ]
+        ],
+        "count": 4,
+        "species": [
+          42,
+          74,
+          75,
+          95,
+          111,
+          112,
+          217,
+          232
+        ]
+      }
+    ],
+    "30": [
+      {
+        "site": [
+          "Route 22",
+          "prairie",
+          [
+            "gsc:kanto-route-22-area"
+          ],
+          [
+            90,
+            92
+          ]
+        ],
+        "count": 3,
+        "species": [
+          19,
+          20,
+          29,
+          30,
+          32,
+          33,
+          77,
+          78,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Route 28",
+          "mountain",
+          [
+            "gsc:kanto-route-28-area"
+          ],
+          [
+            92,
+            95
+          ]
+        ],
+        "count": 4,
+        "species": [
+          114,
+          217,
+          231,
+          232
+        ]
+      },
+      {
+        "site": [
+          "Mont Argenté",
+          "cave",
+          [
+            "gsc:mt-silver-outside",
+            "gsc:mt-silver-1f",
+            "gsc:mt-silver-2f"
+          ],
+          [
+            95,
+            97
+          ]
+        ],
+        "count": 5,
+        "species": [
+          42,
+          55,
+          75,
+          95,
+          195,
+          215,
+          246,
+          247,
+          248
+        ]
+      },
+      {
+        "site": [
+          "Sommet",
+          "mountain",
+          [
+            "gsc:mt-silver-top"
+          ],
+          [
+            97,
+            99
+          ]
+        ],
+        "count": 3,
+        "species": [
+          75,
+          95,
+          195,
+          215,
+          246,
+          247,
+          248
+        ]
+      }
+    ],
+    "31": [
+      {
+        "site": [
+          "Route 101",
+          "prairie",
+          [
+            "rse:hoenn-route-101-area"
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "count": 3,
+        "species": [
+          261,
+          263
+        ]
+      },
+      {
+        "site": [
+          "Routes 102-103",
+          "prairie",
+          [
+            "rse:hoenn-route-102-area",
+            "rse:hoenn-route-103-area"
+          ],
+          [
+            4,
+            7
+          ]
+        ],
+        "count": 5,
+        "species": [
+          129,
+          183,
+          261,
+          263,
+          270,
+          280
+        ]
+      },
+      {
+        "site": [
+          "Route 104",
+          "beach",
+          [
+            "rse:hoenn-route-104-area"
+          ],
+          [
+            9,
+            12
+          ]
+        ],
+        "count": 3,
+        "species": [
+          129,
+          183,
+          261,
+          263
+        ]
+      },
+      {
+        "site": [
+          "Bois Clémenti",
+          "forest",
+          [
+            "rse:petalburg-woods-area"
+          ],
+          [
+            12,
+            15
+          ]
+        ],
+        "count": 4,
+        "species": [
+          261,
+          263,
+          285,
+          287
+        ]
+      }
+    ],
+    "32": [
+      {
+        "site": [
+          "Route 116",
+          "prairie",
+          [
+            "rse:hoenn-route-116-area"
+          ],
+          [
+            16,
+            17
+          ]
+        ],
+        "count": 3,
+        "species": [
+          39,
+          63,
+          64,
+          261,
+          263,
+          290,
+          293
+        ]
+      },
+      {
+        "site": [
+          "Tunnel Mérazon",
+          "cave",
+          [
+            "rse:rusturf-tunnel-area"
+          ],
+          [
+            17,
+            19
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          293
+        ]
+      },
+      {
+        "site": [
+          "Routes 105-106",
+          "pier",
+          [
+            "rse:hoenn-route-105-area",
+            "rse:hoenn-route-106-area"
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          129,
+          130,
+          320
+        ]
+      },
+      {
+        "site": [
+          "Grotte Granite",
+          "cave",
+          [
+            "rse:granite-cave-1f",
+            "rse:granite-cave-1fsmall-room",
+            "rse:granite-cave-b1f",
+            "rse:granite-cave-b2f"
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "count": 4,
+        "species": [
+          41,
+          63,
+          64,
+          74,
+          296,
+          299,
+          302,
+          303,
+          304
+        ]
+      }
+    ],
+    "33": [
+      {
+        "site": [
+          "Routes 107-108",
+          "pier",
+          [
+            "rse:hoenn-route-107-area",
+            "rse:hoenn-route-108-area"
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          129,
+          130,
+          320
+        ]
+      },
+      {
+        "site": [
+          "Épave",
+          "cave",
+          [
+            "rse:abandoned-ship-area"
+          ],
+          [
+            23,
+            24
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          129,
+          130
+        ]
+      },
+      {
+        "site": [
+          "Route 109",
+          "beach",
+          [
+            "rse:hoenn-route-109-area"
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          129,
+          130,
+          320,
+          341
+        ]
+      },
+      {
+        "site": [
+          "Route 110",
+          "prairie",
+          [
+            "rse:hoenn-route-110-area"
+          ],
+          [
+            25,
+            26
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          129,
+          130,
+          261,
+          262,
+          263,
+          264,
+          309,
+          310,
+          311,
+          312,
+          316,
+          317
+        ]
+      }
+    ],
+    "34": [
+      {
+        "site": [
+          "Route 117",
+          "prairie",
+          [
+            "rse:hoenn-route-117-area"
+          ],
+          [
+            27,
+            28
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 112",
+          "mountain",
+          [
+            "rse:hoenn-route-112-area"
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "count": 3,
+        "species": [
+          66,
+          67,
+          74,
+          75,
+          183,
+          184,
+          322
+        ]
+      },
+      {
+        "site": [
+          "Chemin Ardent",
+          "cave",
+          [
+            "rse:fiery-path-area"
+          ],
+          [
+            29,
+            30
+          ]
+        ],
+        "count": 4,
+        "species": [
+          37,
+          66,
+          67,
+          88,
+          109,
+          255,
+          256,
+          322,
+          324
+        ]
+      },
+      {
+        "site": [
+          "Route 113",
+          "mountain",
+          [
+            "rse:hoenn-route-113-area"
+          ],
+          [
+            29,
+            30
+          ]
+        ],
+        "count": 3,
+        "species": [
+          27,
+          28,
+          74,
+          75,
+          227,
+          327
+        ]
+      },
+      {
+        "site": [
+          "Sentier Sinuroc",
+          "mountain",
+          [
+            "rse:jagged-pass-area"
+          ],
+          [
+            30,
+            31
+          ]
+        ],
+        "count": 3,
+        "species": [
+          66,
+          67,
+          74,
+          75,
+          322,
+          325
+        ]
+      }
+    ],
+    "35": [
+      {
+        "site": [
+          "Route 114",
+          "mountain",
+          [
+            "rse:hoenn-route-114-area"
+          ],
+          [
+            32,
+            33
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Chutes Météore",
+          "cave",
+          [
+            "rse:meteor-falls-area",
+            "rse:meteor-falls-b1f"
+          ],
+          [
+            33,
+            35
+          ]
+        ],
+        "count": 4,
+        "species": [
+          41,
+          42,
+          118,
+          119,
+          129,
+          130,
+          339,
+          340,
+          371,
+          372
+        ]
+      }
+    ],
+    "36": [
+      {
+        "site": [
+          "Désert de la Route 111",
+          "mountain",
+          [
+            "rse:hoenn-route-111-area"
+          ],
+          [
+            37,
+            38
+          ]
+        ],
+        "count": 4,
+        "species": [
+          27,
+          28,
+          74,
+          75,
+          328,
+          329,
+          343,
+          344
+        ]
+      },
+      {
+        "site": [
+          "Tour Mirage",
+          "mountain",
+          [
+            "rse:mirage-tower-area"
+          ],
+          [
+            38,
+            39
+          ]
+        ],
+        "count": 3,
+        "species": [
+          27,
+          28,
+          328,
+          329
+        ]
+      },
+      {
+        "site": [
+          "New Lavandia",
+          "cave",
+          [
+            "rse:new-mauville-entrance",
+            "rse:new-mauville-area"
+          ],
+          [
+            39,
+            40
+          ]
+        ],
+        "count": 3,
+        "species": [
+          81,
+          82,
+          100,
+          101
+        ]
+      },
+      {
+        "site": [
+          "Tunnel Mérazon",
+          "cave",
+          [
+            "rse:rusturf-tunnel-area"
+          ],
+          [
+            39,
+            40
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          293,
+          294,
+          295
+        ]
+      },
+      {
+        "site": [
+          "Route 104",
+          "beach",
+          [
+            "rse:hoenn-route-104-area"
+          ],
+          [
+            40,
+            41
+          ]
+        ],
+        "count": 3,
+        "species": [
+          129,
+          130,
+          183,
+          184,
+          261,
+          262,
+          263,
+          264
+        ]
+      }
+    ],
+    "37": [
+      {
+        "site": [
+          "Route 118",
+          "lake",
+          [
+            "rse:hoenn-route-118-area"
+          ],
+          [
+            42,
+            43
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 123",
+          "prairie",
+          [
+            "rse:hoenn-route-123-area"
+          ],
+          [
+            43,
+            44
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 119",
+          "forest",
+          [
+            "rse:hoenn-route-119-area"
+          ],
+          [
+            44,
+            45
+          ]
+        ],
+        "count": 4,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 120",
+          "forest",
+          [
+            "rse:hoenn-route-120-area"
+          ],
+          [
+            45,
+            46
+          ]
+        ],
+        "count": 4,
+        "species": []
+      }
+    ],
+    "38": [
+      {
+        "site": [
+          "Route 121",
+          "prairie",
+          [
+            "rse:hoenn-route-121-area"
+          ],
+          [
+            47,
+            48
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          261,
+          262,
+          263,
+          264,
+          320,
+          321
+        ]
+      },
+      {
+        "site": [
+          "Parc Safari",
+          "prairie",
+          [
+            "rse:hoenn-safari-zone-se",
+            "rse:hoenn-safari-zone-sw",
+            "rse:hoenn-safari-zone-neacro-bike-area",
+            "rse:hoenn-safari-zone-nwmach-bike-area"
+          ],
+          [
+            48,
+            49
+          ]
+        ],
+        "count": 4,
+        "species": [
+          25,
+          54,
+          55,
+          74,
+          75,
+          111,
+          112,
+          177,
+          178,
+          202,
+          203
+        ]
+      },
+      {
+        "site": [
+          "Route 122",
+          "pier",
+          [
+            "rse:hoenn-route-122-area"
+          ],
+          [
+            48,
+            49
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "site": [
+          "Mont Mémoria",
+          "cave",
+          [
+            "rse:mt-pyre-1f",
+            "rse:mt-pyre-2f",
+            "rse:mt-pyre-3f",
+            "rse:mt-pyre-4f",
+            "rse:mt-pyre-5f",
+            "rse:mt-pyre-6f"
+          ],
+          [
+            49,
+            50
+          ]
+        ],
+        "count": 4,
+        "species": [
+          37,
+          307,
+          308,
+          353,
+          354,
+          355,
+          356
+        ]
+      },
+      {
+        "site": [
+          "Sommet du Mont Mémoria",
+          "mountain",
+          [
+            "rse:mt-pyre-outside",
+            "rse:mt-pyre-summit"
+          ],
+          [
+            50,
+            51
+          ]
+        ],
+        "count": 3,
+        "species": [
+          37,
+          74,
+          75,
+          307,
+          308,
+          358
+        ]
+      },
+      {
+        "site": [
+          "Planque Aqua",
+          "cave",
+          [
+            "rse:team-aqua-hideout-area"
+          ],
+          [
+            50,
+            51
+          ]
+        ],
+        "count": 2,
+        "species": [
+          81,
+          82,
+          100,
+          101
+        ]
+      }
+    ],
+    "40": [
+      {
+        "site": [
+          "Planque Magma",
+          "cave",
+          [
+            "rse:magma-hideout-area"
+          ],
+          [
+            57,
+            58
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          322,
+          323,
+          324
+        ]
+      },
+      {
+        "site": [
+          "Route 128",
+          "pier",
+          [
+            "rse:hoenn-route-128-area"
+          ],
+          [
+            58,
+            59
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          73,
+          116,
+          117,
+          129,
+          130,
+          320,
+          321,
+          370
+        ]
+      },
+      {
+        "site": [
+          "Fonds marins",
+          "cave",
+          [
+            "rse:hoenn-route-124-underwater",
+            "rse:hoenn-route-126-underwater"
+          ],
+          [
+            59,
+            60
+          ]
+        ],
+        "count": 3,
+        "species": [
+          170,
+          171,
+          366,
+          369
+        ]
+      },
+      {
+        "site": [
+          "Caverne Fondmer",
+          "cave",
+          [
+            "rse:seafloor-cavern-area"
+          ],
+          [
+            60,
+            61
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          72,
+          73,
+          129,
+          130,
+          320,
+          321
+        ]
+      }
+    ],
+    "41": [
+      {
+        "site": [
+          "Route 126",
+          "pier",
+          [
+            "rse:hoenn-route-126-area"
+          ],
+          [
+            62,
+            63
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "site": [
+          "Grotte Origine",
+          "cave",
+          [
+            "rse:cave-of-origin-entrance",
+            "rse:cave-of-origin-1f",
+            "rse:cave-of-origin-b1f",
+            "rse:cave-of-origin-b2f",
+            "rse:cave-of-origin-b3f",
+            "rse:cave-of-origin-b4f"
+          ],
+          [
+            63,
+            64
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          302,
+          303
+        ]
+      },
+      {
+        "site": [
+          "Route 127",
+          "pier",
+          [
+            "rse:hoenn-route-127-area"
+          ],
+          [
+            64,
+            65
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "site": [
+          "Routes 129-131",
+          "pier",
+          [
+            "rse:hoenn-route-129-area",
+            "rse:hoenn-route-130-area",
+            "rse:hoenn-route-131-area"
+          ],
+          [
+            64,
+            65
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          318,
+          319,
+          320,
+          321
+        ]
+      },
+      {
+        "site": [
+          "Routes 132-134",
+          "pier",
+          [
+            "rse:hoenn-route-132-area",
+            "rse:hoenn-route-133-area",
+            "rse:hoenn-route-134-area"
+          ],
+          [
+            65,
+            66
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          73,
+          116,
+          117,
+          129,
+          130,
+          318,
+          319,
+          320,
+          321
+        ]
+      }
+    ],
+    "42": [
+      {
+        "site": [
+          "Éternara",
+          "beach",
+          [
+            "rse:ever-grande-city-area"
+          ],
+          [
+            67,
+            69
+          ]
+        ],
+        "count": 4,
+        "species": [
+          72,
+          73,
+          116,
+          117,
+          129,
+          130,
+          320,
+          321,
+          370
+        ]
+      },
+      {
+        "site": [
+          "Route Victoire",
+          "cave",
+          [
+            "rse:hoenn-victory-road-1f",
+            "rse:hoenn-victory-road-b1f",
+            "rse:hoenn-victory-road-b2f"
+          ],
+          [
+            69,
+            71
+          ]
+        ],
+        "count": 6,
+        "species": [
+          41,
+          42,
+          74,
+          75,
+          118,
+          119,
+          257,
+          293,
+          294,
+          295,
+          296,
+          297,
+          302,
+          303,
+          304,
+          305,
+          306,
+          307,
+          308,
+          339,
+          340
+        ]
+      }
+    ],
+    "48": [
+      {
+        "site": [
+          "Route 201",
+          "prairie",
+          [
+            "dppt:sinnoh-route-201-area"
+          ],
+          [
+            2,
+            3
+          ]
+        ],
+        "count": 3,
+        "species": [
+          399
+        ]
+      },
+      {
+        "site": [
+          "Lac Vérité",
+          "lake",
+          [
+            "dppt:lake-verity-before-galactic-intervention"
+          ],
+          [
+            4,
+            6
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          118,
+          129,
+          399
+        ]
+      },
+      {
+        "site": [
+          "Route 202",
+          "prairie",
+          [
+            "dppt:sinnoh-route-202-area"
+          ],
+          [
+            3,
+            5
+          ]
+        ],
+        "count": 4,
+        "species": [
+          399,
+          403
+        ]
+      },
+      {
+        "site": [
+          "Route 203",
+          "prairie",
+          [
+            "dppt:sinnoh-route-203-area"
+          ],
+          [
+            9,
+            11
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          63,
+          118,
+          129,
+          399,
+          403
+        ]
+      },
+      {
+        "site": [
+          "Entrée de Charbourg",
+          "cave",
+          [
+            "dppt:oreburgh-gate-1f"
+          ],
+          [
+            11,
+            13
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          54,
+          74
+        ]
+      },
+      {
+        "site": [
+          "Mine de Charbourg",
+          "cave",
+          [
+            "dppt:oreburgh-mine-1f",
+            "dppt:oreburgh-mine-b1f"
+          ],
+          [
+            13,
+            15
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          74,
+          95
+        ]
+      }
+    ],
+    "49": [
+      {
+        "site": [
+          "Route 204",
+          "prairie",
+          [
+            "dppt:sinnoh-route-204-south-towards-jubilife-city",
+            "dppt:sinnoh-route-204-north-towards-floaroma-town"
+          ],
+          [
+            16,
+            17
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          118,
+          129,
+          315,
+          399,
+          400,
+          403,
+          404
+        ]
+      },
+      {
+        "site": [
+          "Pré de Floraville",
+          "prairie",
+          [
+            "dppt:floaroma-meadow-area"
+          ],
+          [
+            17,
+            18
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 205 (sud)",
+          "prairie",
+          [
+            "dppt:sinnoh-route-205-south-towards-floaroma-town"
+          ],
+          [
+            17,
+            18
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Les Éoliennes",
+          "prairie",
+          [
+            "dppt:valley-windworks-area"
+          ],
+          [
+            18,
+            19
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Forêt Vestigion",
+          "forest",
+          [
+            "dppt:eterna-forest-area"
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "count": 4,
+        "species": []
+      },
+      {
+        "site": [
+          "Vieux Château",
+          "cave",
+          [
+            "dppt:old-chateau-entrance",
+            "dppt:old-chateau-dining-room",
+            "dppt:old-chateau-2f"
+          ],
+          [
+            19,
+            20
+          ]
+        ],
+        "count": 3,
+        "species": [
+          92,
+          93
+        ]
+      },
+      {
+        "site": [
+          "Route 205 (est)",
+          "lake",
+          [
+            "dppt:sinnoh-route-205-east-towards-eterna-city"
+          ],
+          [
+            20,
+            21
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          129,
+          130,
+          268,
+          269,
+          315,
+          339,
+          399,
+          400,
+          417,
+          418,
+          422
+        ]
+      }
+    ],
+    "50": [
+      {
+        "site": [
+          "Route 206",
+          "mountain",
+          [
+            "dppt:sinnoh-route-206-area"
+          ],
+          [
+            22,
+            23
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Grotte Revêche",
+          "cave",
+          [
+            "dppt:wayward-cave-1f",
+            "dppt:wayward-cave-b1f"
+          ],
+          [
+            23,
+            24
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          74,
+          95,
+          436,
+          443,
+          444
+        ]
+      },
+      {
+        "site": [
+          "Route 207",
+          "mountain",
+          [
+            "dppt:sinnoh-route-207-area"
+          ],
+          [
+            23,
+            24
+          ]
+        ],
+        "count": 3,
+        "species": [
+          66,
+          74,
+          77
+        ]
+      },
+      {
+        "site": [
+          "Mont Couronné",
+          "cave",
+          [
+            "dppt:mt-coronet-1f-route-207",
+            "dppt:mt-coronet-b1f"
+          ],
+          [
+            24,
+            25
+          ]
+        ],
+        "count": 4,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 208",
+          "prairie",
+          [
+            "dppt:sinnoh-route-208-area"
+          ],
+          [
+            25,
+            26
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Square Paisible",
+          "town",
+          [],
+          [
+            25,
+            26
+          ]
+        ],
+        "count": 2,
+        "species": []
+      }
+    ],
+    "51": [
+      {
+        "site": [
+          "Route 209",
+          "prairie",
+          [
+            "dppt:sinnoh-route-209-area"
+          ],
+          [
+            27,
+            28
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Tour Perdue",
+          "cave",
+          [
+            "dppt:lost-tower-1f",
+            "dppt:lost-tower-2f",
+            "dppt:lost-tower-3f",
+            "dppt:lost-tower-4f",
+            "dppt:lost-tower-5f"
+          ],
+          [
+            28,
+            29
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          92,
+          93,
+          198,
+          200,
+          355
+        ]
+      },
+      {
+        "site": [
+          "Ruines de Bonville",
+          "cave",
+          [
+            "dppt:solaceon-ruins-1f",
+            "dppt:solaceon-ruins-2f",
+            "dppt:solaceon-ruins-b1f-a",
+            "dppt:solaceon-ruins-b2f-a",
+            "dppt:solaceon-ruins-b3f-a",
+            "dppt:solaceon-ruins-b4f-a",
+            "dppt:solaceon-ruins-b5f"
+          ],
+          [
+            29,
+            30
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          63,
+          64,
+          201,
+          436,
+          20101,
+          20102,
+          20103,
+          20104,
+          20105,
+          20106,
+          20107,
+          20108,
+          20109
+        ]
+      },
+      {
+        "site": [
+          "Route 210 (sud)",
+          "prairie",
+          [
+            "dppt:sinnoh-route-210-south-towards-solaceon-town"
+          ],
+          [
+            29,
+            30
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Route 215",
+          "prairie",
+          [
+            "dppt:sinnoh-route-215-area"
+          ],
+          [
+            30,
+            31
+          ]
+        ],
+        "count": 3,
+        "species": []
+      }
+    ],
+    "52": [
+      {
+        "site": [
+          "Route 214",
+          "prairie",
+          [
+            "dppt:sinnoh-route-214-area"
+          ],
+          [
+            32,
+            33
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Tunnel du Ruinemaniac",
+          "cave",
+          [
+            "dppt:ruin-maniac-cave-0-9-different-unown-caught"
+          ],
+          [
+            33,
+            34
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          74,
+          75,
+          449,
+          450
+        ]
+      },
+      {
+        "site": [
+          "Rive du Lac Courage",
+          "lake",
+          [
+            "dppt:valor-lakefront-area"
+          ],
+          [
+            33,
+            34
+          ]
+        ],
+        "count": 3,
+        "species": [
+          74,
+          75,
+          203,
+          228,
+          229,
+          400,
+          402
+        ]
+      },
+      {
+        "site": [
+          "Route 213",
+          "beach",
+          [
+            "dppt:sinnoh-route-213-area"
+          ],
+          [
+            34,
+            35
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          223,
+          224,
+          418,
+          419,
+          42201,
+          42301
+        ]
+      },
+      {
+        "site": [
+          "Grand Marais",
+          "lake",
+          [
+            "dppt:great-marsh-area-1",
+            "dppt:great-marsh-area-2",
+            "dppt:great-marsh-area-3",
+            "dppt:great-marsh-area-4",
+            "dppt:great-marsh-area-5",
+            "dppt:great-marsh-area-6"
+          ],
+          [
+            34,
+            35
+          ]
+        ],
+        "count": 4,
+        "species": [
+          54,
+          55,
+          79,
+          114,
+          183,
+          184,
+          194,
+          195,
+          400,
+          453,
+          454,
+          455,
+          465,
+          42301
+        ]
+      },
+      {
+        "site": [
+          "Route 212 (sud)",
+          "lake",
+          [
+            "dppt:sinnoh-route-212-east-towards-pastoria-city"
+          ],
+          [
+            35,
+            36
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          194,
+          195,
+          223,
+          224,
+          315,
+          339,
+          340,
+          400,
+          402,
+          418,
+          419,
+          453,
+          42201,
+          42301
+        ]
+      },
+      {
+        "site": [
+          "Jardin Trophée",
+          "prairie",
+          [
+            "dppt:trophy-garden-area"
+          ],
+          [
+            35,
+            36
+          ]
+        ],
+        "count": 3,
+        "species": [
+          25,
+          35,
+          39,
+          52,
+          53,
+          77,
+          113,
+          183,
+          184,
+          311,
+          312,
+          315,
+          352,
+          402,
+          417,
+          427
+        ]
+      },
+      {
+        "site": [
+          "Route 212 (nord)",
+          "prairie",
+          [
+            "dppt:sinnoh-route-212-north-towards-hearthome-city"
+          ],
+          [
+            36,
+            37
+          ]
+        ],
+        "count": 3,
+        "species": []
+      }
+    ],
+    "53": [
+      {
+        "site": [
+          "Route 210 (nord)",
+          "mountain",
+          [
+            "dppt:sinnoh-route-210-west-towards-celestic-town"
+          ],
+          [
+            37,
+            38
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          55,
+          66,
+          67,
+          123,
+          129,
+          130,
+          307,
+          308,
+          333,
+          334,
+          339,
+          340,
+          400
+        ]
+      },
+      {
+        "site": [
+          "Route 211",
+          "mountain",
+          [
+            "dppt:sinnoh-route-211-east-towards-celestic-town",
+            "dppt:sinnoh-route-211-west-towards-eterna-city"
+          ],
+          [
+            38,
+            39
+          ]
+        ],
+        "count": 3,
+        "species": []
+      },
+      {
+        "site": [
+          "Mont Couronné (Route 211)",
+          "cave",
+          [
+            "dppt:mt-coronet-1f-route-211"
+          ],
+          [
+            39,
+            40
+          ]
+        ],
+        "count": 3,
+        "species": [
+          41,
+          42,
+          66,
+          67,
+          74,
+          75,
+          299,
+          307,
+          308,
+          436,
+          437
+        ]
+      },
+      {
+        "site": [
+          "Route 218",
+          "pier",
+          [
+            "dppt:sinnoh-route-218-area"
+          ],
+          [
+            40,
+            41
+          ]
+        ],
+        "count": 3,
+        "species": []
+      }
+    ],
+    "54": [
+      {
+        "site": [
+          "Rivage de l'Île de Fer",
+          "beach",
+          [
+            "dppt:iron-island-area"
+          ],
+          [
+            42,
+            43
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          211,
+          278,
+          279,
+          456,
+          457
+        ]
+      },
+      {
+        "site": [
+          "Île de Fer",
+          "cave",
+          [
+            "dppt:iron-island-1f",
+            "dppt:iron-island-b1f-left",
+            "dppt:iron-island-b2f-left",
+            "dppt:iron-island-b3f"
+          ],
+          [
+            43,
+            44
+          ]
+        ],
+        "count": 4,
+        "species": [
+          41,
+          42,
+          74,
+          75,
+          95,
+          208
+        ]
+      },
+      {
+        "site": [
+          "Lac Courage asséché",
+          "lake",
+          [
+            "dppt:lake-valor-area"
+          ],
+          [
+            44,
+            45
+          ]
+        ],
+        "count": 2,
+        "species": [
+          54,
+          55,
+          118,
+          119,
+          129,
+          130,
+          358,
+          400
+        ]
+      },
+      {
+        "site": [
+          "Lac Vérité",
+          "lake",
+          [
+            "dppt:lake-verity-after-galactic-intervention"
+          ],
+          [
+            45,
+            46
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          55,
+          118,
+          119,
+          129,
+          130,
+          399,
+          400
+        ]
+      }
+    ],
+    "55": [
+      {
+        "site": [
+          "Mont Couronné (Route 216)",
+          "cave",
+          [
+            "dppt:mt-coronet-1f-route-216"
+          ],
+          [
+            47,
+            48
+          ]
+        ],
+        "count": 3,
+        "species": [
+          35,
+          41,
+          42,
+          66,
+          67,
+          74,
+          75,
+          299,
+          307,
+          308,
+          436,
+          437
+        ]
+      },
+      {
+        "site": [
+          "Route 216",
+          "mountain",
+          [
+            "dppt:sinnoh-route-216-area"
+          ],
+          [
+            48,
+            49
+          ]
+        ],
+        "count": 3,
+        "species": [
+          67,
+          75,
+          215,
+          307,
+          308,
+          459,
+          460
+        ]
+      },
+      {
+        "site": [
+          "Route 217",
+          "mountain",
+          [
+            "dppt:sinnoh-route-217-area"
+          ],
+          [
+            49,
+            50
+          ]
+        ],
+        "count": 4,
+        "species": [
+          67,
+          215,
+          220,
+          221,
+          308,
+          459,
+          460,
+          473
+        ]
+      },
+      {
+        "site": [
+          "Rive du Lac Savoir",
+          "mountain",
+          [
+            "dppt:acuity-lakefront-area"
+          ],
+          [
+            49,
+            50
+          ]
+        ],
+        "count": 3,
+        "species": [
+          66,
+          67,
+          215,
+          220,
+          221,
+          307,
+          308,
+          459,
+          460,
+          473
+        ]
+      },
+      {
+        "site": [
+          "Lac Savoir",
+          "mountain",
+          [
+            "dppt:lake-acuity-area"
+          ],
+          [
+            50,
+            51
+          ]
+        ],
+        "count": 3,
+        "species": [
+          54,
+          55,
+          118,
+          119,
+          129,
+          130,
+          215,
+          358,
+          400,
+          459,
+          460
+        ]
+      }
+    ],
+    "57": [
+      {
+        "site": [
+          "Mont Couronné",
+          "cave",
+          [
+            "dppt:mt-coronet-2f",
+            "dppt:mt-coronet-3f",
+            "dppt:mt-coronet-4f",
+            "dppt:mt-coronet-5f",
+            "dppt:mt-coronet-6f"
+          ],
+          [
+            57,
+            58
+          ]
+        ],
+        "count": 4,
+        "species": [
+          35,
+          41,
+          42,
+          67,
+          75,
+          299,
+          308,
+          358,
+          436,
+          437
+        ]
+      },
+      {
+        "site": [
+          "Mont Couronné enneigé",
+          "mountain",
+          [
+            "dppt:mt-coronet-exterior-snowfall",
+            "dppt:mt-coronet-exterior-blizzard"
+          ],
+          [
+            58,
+            60
+          ]
+        ],
+        "count": 3,
+        "species": [
+          67,
+          299,
+          308,
+          358,
+          437,
+          459,
+          460
+        ]
+      },
+      {
+        "site": [
+          "Source Adieu",
+          "lake",
+          [
+            "dppt:sendoff-spring-area"
+          ],
+          [
+            60,
+            61
+          ]
+        ],
+        "count": 4,
+        "species": [
+          54,
+          55,
+          74,
+          75,
+          118,
+          119,
+          129,
+          130,
+          355,
+          356,
+          358,
+          396,
+          397,
+          398,
+          399,
+          400
+        ]
+      }
+    ],
+    "58": [
+      {
+        "site": [
+          "Route 219",
+          "beach",
+          [
+            "dppt:sinnoh-route-219-area"
+          ],
+          [
+            62,
+            63
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          278,
+          279,
+          366,
+          456,
+          457
+        ]
+      },
+      {
+        "site": [
+          "Chenal 220",
+          "pier",
+          [
+            "dppt:sinnoh-sea-route-220-area"
+          ],
+          [
+            63,
+            64
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          170,
+          171,
+          278,
+          279,
+          456,
+          457
+        ]
+      },
+      {
+        "site": [
+          "Route 221",
+          "beach",
+          [
+            "dppt:sinnoh-route-221-area"
+          ],
+          [
+            64,
+            65
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          129,
+          130,
+          185,
+          203,
+          278,
+          279,
+          315,
+          366,
+          418,
+          419,
+          422,
+          423,
+          434,
+          435,
+          456,
+          457
+        ]
+      },
+      {
+        "site": [
+          "Route 222",
+          "beach",
+          [
+            "dppt:sinnoh-route-222-area"
+          ],
+          [
+            65,
+            66
+          ]
+        ],
+        "count": 3,
+        "species": [
+          72,
+          73,
+          81,
+          82,
+          122,
+          125,
+          223,
+          224,
+          419,
+          42201,
+          42301
+        ]
+      }
+    ],
+    "59": [
+      {
+        "site": [
+          "Chenal 223",
+          "pier",
+          [
+            "dppt:sinnoh-sea-route-223-area"
+          ],
+          [
+            67,
+            69
+          ]
+        ],
+        "count": 4,
+        "species": [
+          73,
+          129,
+          130,
+          223,
+          224,
+          226,
+          456,
+          457
+        ]
+      },
+      {
+        "site": [
+          "Route Victoire",
+          "cave",
+          [
+            "dppt:sinnoh-victory-road-1f",
+            "dppt:sinnoh-victory-road-2f",
+            "dppt:sinnoh-victory-road-b1f",
+            "dppt:sinnoh-victory-road-inside"
+          ],
+          [
+            69,
+            71
+          ]
+        ],
+        "count": 6,
+        "species": [
+          42,
+          64,
+          67,
+          75,
+          82,
+          95,
+          111,
+          112,
+          184,
+          208,
+          308,
+          419
+        ]
+      }
+    ],
+    "65": [
+      {
+        "site": [
+          "Route 225",
+          "mountain",
+          [
+            "dppt:sinnoh-route-225-area"
+          ],
+          [
+            90,
+            92
+          ]
+        ],
+        "count": 3,
+        "species": [
+          20,
+          55,
+          61,
+          67,
+          75,
+          129,
+          130,
+          315,
+          339,
+          340
+        ]
+      },
+      {
+        "site": [
+          "Chenal 226",
+          "pier",
+          [
+            "dppt:sinnoh-sea-route-226-area"
+          ],
+          [
+            92,
+            94
+          ]
+        ],
+        "count": 3,
+        "species": [
+          20,
+          67,
+          73,
+          75,
+          86,
+          87,
+          116,
+          117,
+          363,
+          364,
+          365,
+          369
+        ]
+      },
+      {
+        "site": [
+          "Route 227",
+          "mountain",
+          [
+            "dppt:sinnoh-route-227-area"
+          ],
+          [
+            94,
+            95
+          ]
+        ],
+        "count": 3,
+        "species": [
+          61,
+          75,
+          110,
+          111,
+          112,
+          227,
+          322,
+          323
+        ]
+      },
+      {
+        "site": [
+          "Route 228",
+          "mountain",
+          [
+            "dppt:sinnoh-route-228-area"
+          ],
+          [
+            95,
+            97
+          ]
+        ],
+        "count": 4,
+        "species": [
+          50,
+          51,
+          111,
+          112,
+          332,
+          449,
+          450
+        ]
+      },
+      {
+        "site": [
+          "Mont Abrupt",
+          "cave",
+          [
+            "dppt:stark-mountain-entrance",
+            "dppt:stark-mountain-area",
+            "dppt:stark-mountain-inside"
+          ],
+          [
+            97,
+            99
+          ]
+        ],
+        "count": 4,
+        "species": [
+          42,
+          67,
+          75,
+          95,
+          110,
+          112,
+          126,
+          218,
+          219,
+          227,
+          322,
+          323
+        ]
+      }
+    ]
+  },
+  "timings": {
+    "0": 3.797,
+    "1": 5.906,
+    "2": 6.469,
+    "3": 5.516,
+    "4": 5.906,
+    "5": 9.047,
+    "6": 8.703,
+    "7": 6.984,
+    "8": 11.031,
+    "14": 3.875,
+    "15": 3.891,
+    "16": 7.094,
+    "17": 6.469,
+    "18": 6.328,
+    "19": 6.906,
+    "20": 5.484,
+    "21": 8.203,
+    "22": 7.656,
+    "23": 6.625,
+    "24": 7.234,
+    "30": 11.391,
+    "31": 3.766,
+    "32": 4.391,
+    "33": 6.484,
+    "34": 5.734,
+    "35": 6.953,
+    "36": 4.734,
+    "37": 6.938,
+    "38": 4.813,
+    "40": 6.25,
+    "41": 5.875,
+    "42": 6.734,
+    "48": 3.688,
+    "49": 4.859,
+    "50": 5.063,
+    "51": 6.281,
+    "52": 5.344,
+    "53": 7.906,
+    "54": 7.688,
+    "55": 6.656,
+    "57": 6.359,
+    "58": 6.375,
+    "59": 6.5,
+    "65": 14.359
+  }
+}

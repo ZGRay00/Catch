@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.9.2
+// @version      8.9.3
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.9.2', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.3', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -16147,6 +16147,28 @@
     #under-field-insight li { padding:2px 0 }
     #under-field-insight .reached { color:#a8ddca }
     #under-field-insight .upcoming { color:#c3cfde }
+    #under-field-insight .geode-controls { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:7px 0 }
+    #under-field-insight .geode-controls label { display:block; min-width:0; margin:0; font-size:12px }
+    .geode-controls select { display:block; margin-top:3px }
+    .geode-controls .game-item-icon { width:16px; height:16px }
+    .geode-highlights { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,112px),1fr)); gap:8px }
+    .geode-highlights:empty,.geode-rolls:empty { display:none }
+    .geode-card { min-width:0; display:grid; align-content:start; gap:5px; padding:9px; border:1px solid #455b74; border-radius:8px; background:#192839 }
+    .geode-card-label,.geode-card-detail { font-size:11px; line-height:1.4; color:#b1c1d5 }
+    .geode-card-value { font-size:15px; line-height:1.35; color:#f0f6ff; overflow-wrap:anywhere }
+    .geode-card-next .geode-card-detail { color:#d0dcf0 }
+    .geode-card-upgrade { border-color:#90704f; background:#35291f }
+    .geode-card-upgrade .geode-card-value { font-size:20px; color:#ffd89d; font-variant-numeric:tabular-nums }
+    .geode-card-upgrade .geode-card-detail { color:#e2bd8e }
+    .geode-gem { display:inline-flex; min-width:0; align-items:baseline; gap:5px }
+    .geode-color { flex:none; width:8px; height:8px; border-radius:50%; border:1px solid #647387; background:#8997aa }
+    #under-field-insight .geode-rolls { padding-inline-start:0; margin:7px 0 0; list-style:none }
+    #under-field-insight .geode-roll { display:flex; align-items:baseline; flex-wrap:wrap; gap:3px 8px; padding:5px 6px; border-block-end:1px solid #34465b }
+    .geode-roll[data-upgrade=true] { background:#35291f }
+    .geode-position { flex:0 0 4em; color:#b1c1d5; font-size:11px; font-variant-numeric:tabular-nums }
+    .geode-roll-result { flex:1 1 100px; min-width:0; font-size:12px; overflow-wrap:anywhere }
+    .geode-roll-result small { display:block; margin-top:2px; font-size:10px; color:#9aaec5 }
+    .geode-upgrade-tag { max-width:100%; padding:2px 5px; border-radius:5px; color:#ffd89d; background:#443325; font-size:11px; overflow-wrap:anywhere }
     .log[data-level=warn] .log-source { color:#efc47c }
     .log[data-level=error] .log-source { color:#ef9999 }
     @media(pointer:coarse) {
@@ -16704,11 +16726,16 @@
         const range=chooser('向后查看',[12,24,48].map(n=>[n,n+' 次']));
         const summary=element('p','','hint'),floors=element('ol','');
         const nextThemes=element('div','','sub');
-        const geodes=element('details',''),geodeText=element('p','','hint'),nextGem=element('p',''),rolls=element('ol','');
-        nextGem.setAttribute('role','status');
+        const geodes=element('details','','geode-preview'),geodeText=element('p','','hint');
+        const highlights=element('div','','geode-highlights'),rolls=element('ol','','geode-rolls');
+        const geodeControls=element('div','','geode-controls');
+        highlights.setAttribute('role','status');
+        rolls.setAttribute('role','list');
+        rolls.setAttribute('aria-label','晶洞开启顺序');
         const crystalIcon=gameItemIcon('0');
         tier.wrap.prepend(crystalIcon);
-        geodes.append(element('summary','未来晶洞 · 公式预测'),tier.wrap,range.wrap,nextGem,geodeText,rolls);
+        geodeControls.append(tier.wrap,range.wrap);
+        geodes.append(element('summary','未来晶洞 · 公式预测'),geodeControls,highlights,geodeText,rolls);
         under.append(slotMenu.wrap,targetMenu.wrap,summary,floors,nextThemes,geodes);
         const roundTitle=element('strong','本轮掉落点'),roundNote=element('p','','hint'),roundRows=element('div','');
         item.append(roundTitle,roundNote,roundRows);
@@ -16719,6 +16746,64 @@
             const selected=menu.value;
             menu.replaceChildren(...rows.map(([v,t])=>panelOption(v,t)));
             if(rows.some(([v])=>String(v)===selected))menu.value=selected;
+        }
+        function showGeodes(s){
+            if(!geodes.open)return;
+            const icon=GAME_UI_ICONS[tier.select.value];
+            if(crystalIcon.getAttribute('src')!==icon)crystalIcon.src=icon;
+            const inputTier=+tier.select.value,visible=+range.select.value,build=geodeRuntimeBuild();
+            const scan=geodePreview(s,inputTier,48,build);
+            const preview=scan.error&&visible<48?geodePreview(s,inputTier,visible,build):scan;
+            const key=JSON.stringify([inputTier,visible,preview]);
+            if(key===geodeKey)return;
+            geodeKey=key;
+            if(preview.error){
+                highlights.replaceChildren();
+                geodeText.textContent=preview.error;
+                rolls.replaceChildren();
+                return;
+            }
+            const gem=(row,showRarity=true)=>{
+                const type=DATA.types[row.type],result=element('span','','geode-gem');
+                const dot=element('span','','geode-color');
+                if(type?.color)dot.style.backgroundColor=type.color;
+                dot.setAttribute('aria-hidden','true');
+                const label=(type?.fr||row.type)+'属性';
+                result.append(dot,element('span',showRarity?label+' · '+GEODE_TIERS[row.rarity]+'宝石':label));
+                return result;
+            };
+            const card=(label,value,detail,cls='')=>{
+                const box=element('div','','geode-card '+cls);
+                const heading=element('strong','','geode-card-value');
+                heading.append(value);
+                box.append(element('span',label,'geode-card-label'),heading);
+                if(detail)box.append(element('small',detail,'geode-card-detail'));
+                return box;
+            };
+            const outside=row=>preview.stock!==null&&row.offset>preview.stock;
+            const transition=row=>GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded];
+            const [first]=preview.rows,upgrade=preview.rows.find(row=>row.upgraded>inputTier);
+            const next=card('下一枚宝石',gem(first,false),
+                GEODE_TIERS[first.rarity]+'宝石'+(outside(first)?' · 当前库存之外':''),'geode-card-next');
+            const advance=upgrade?card('下一次升档','第 '+upgrade.offset+' 枚',
+                [transition(upgrade),outside(upgrade)&&'当前库存之外',upgrade.offset>visible&&'当前列表之外'].filter(Boolean).join(' · '),'geode-card-upgrade'):
+                card('下一次升档',inputTier===GEODE_TIERS.length-1?'已是最高档':'未来 '+preview.rows.length+' 枚未升档','');
+            highlights.replaceChildren(next,advance);
+            const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
+            const confidence=preview.verified?'已核对构建 '+preview.bundle:'当前构建规则待核对，以下为参考预测。';
+            geodeText.textContent='该档已开启 '+preview.opened+' 次 · '+inventory+' · '+confidence;
+            rolls.replaceChildren(...preview.rows.slice(0,visible).map(row=>{
+                const line=element('li','','geode-roll');
+                const result=element('div','','geode-roll-result');
+                result.append(gem(row));
+                if(outside(row))result.append(element('small','当前库存之外'));
+                line.append(element('span','第 '+row.offset+' 枚','geode-position'),result);
+                if(row.upgraded>inputTier){
+                    line.dataset.upgrade='true';
+                    line.append(element('strong','升至'+GEODE_TIERS[row.upgraded],'geode-upgrade-tag'));
+                }
+                return line;
+            }));
         }
         function showExpedition(s,now){
             const slots=Array.isArray(s?.under?.slots)?s.under.slots:[];
@@ -16750,21 +16835,7 @@
                     state==='reroll'?'主题冲突，等待游戏重抽':'等待游戏抽取'))));
                 nextThemes.replaceChildren(element('strong','下一趟地下探险 · 已排定主题'),list);
             }
-            if(!geodes.open)return;
-            if(crystalIcon.getAttribute('src')!==GAME_UI_ICONS[tier.select.value])crystalIcon.src=GAME_UI_ICONS[tier.select.value];
-            const inputTier=+tier.select.value,preview=geodePreview(s,inputTier,+range.select.value,geodeRuntimeBuild());
-            const describe=row=>{
-                const upgrade=row.upgraded>inputTier?' · 升档 '+GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded]:'';
-                return (DATA.types[row.type]?.fr||row.type)+'属性'+GEODE_TIERS[row.rarity]+'宝石'+upgrade;
-            };
-            const firstGem=preview.rows?.[0],title=firstGem?'下一枚'+(preview.verified?'预计 ':'参考 ')+describe(firstGem):'';
-            const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
-            const confidence=preview.verified?'已核对构建 '+preview.bundle:'当前构建规则待核对，以下为参考预测。';
-            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · '+confidence);
-            const predictions=(preview.rows||[]).map(row=>'第 '+row.offset+' 次 · '+describe(row)+
-                (preview.stock!==null&&row.offset>preview.stock?' · 当前库存之外':''));
-            const seq=JSON.stringify([title,message,predictions]);
-            if(seq!==geodeKey){geodeKey=seq;nextGem.textContent=title;geodeText.textContent=message;rolls.replaceChildren(...predictions.map(t=>element('li',t)));}
+            showGeodes(s);
         }
         function update(s,now,ui){
             last={s,ui};const ok=!!s?.adv&&engine.account===accountId(s);

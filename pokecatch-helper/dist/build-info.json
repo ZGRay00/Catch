@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.5",
-  "scriptSha256": "24ebbf6edf938c2a99dd587c58b24d95af7e710ee7740c52005ac7f162e3bf3f",
-  "metadataSha256": "1991bb321363ae6c143d069b96b3aa45bd455faf664ccad6090c40a4c58bb065",
+  "version": "8.9.6",
+  "scriptSha256": "fdd929f79bca07c70f1c73b328da3bb1a988178d77ae4889562416167f38b706",
+  "metadataSha256": "4a0f859a86631fb228750ec04f8d778c42d15fe9f4c1721b5d28042dfc778d8b",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "1e86445a9801b0e09b24e0a8df8e63786c7c862c55f64f03189202d49f06adb8"
+      "sha256": "bd7f096ee6c08159c269b15e7e2816eb284f2782699cc5e5743f6672f56eecf5"
     },
     {
       "file": "build.manifest.json",
@@ -14,7 +14,7 @@
     },
     {
       "file": "userscript.header.txt",
-      "sha256": "d86b87e31e29960020106c394e63420f77b7f188b080dab5f678340da93417bd"
+      "sha256": "0b5098081d3aef3a001a0538d02280aa51a48319aeda4094258e0e5eb522d21f"
     },
     {
       "file": "src/00-bootstrap.js",

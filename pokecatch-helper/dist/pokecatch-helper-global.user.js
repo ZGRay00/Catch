@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.8.9
+// @version      8.9.0
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.8.9', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.0', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -401,7 +401,7 @@
         }
         return sources;
     }
-    const CANDY_DATA=Object.freeze({build:'1a16948eef',checked:'2026-11-17',unlock:'Maître Hoenn',team:6,
+    const CANDY_DATA=Object.freeze({build:'1a16948eef',checked:'2026-11-17',referenceBundle:'e2eb68ec8c',unlock:'Maître Hoenn',team:6,
         curve:[[1,80],[56,100]],step:5,camp:5,starts:[1],rankFrom:60,rankEvery:5,rankMax:5,overAfter:0.04,
         rareAt:10,rareEvery:10,rareAmount:5,rareDay:25,poolCaps:[151,251,386,493,649],pools:{
         normal:[[18,20,22,40,53,83,85,108,113,115,128,132,137,143],[18,20,22,40,53,83,85,108,115,128,132,137,143,162,164,190,203,206,217,233,234,235,241,242],[18,20,22,40,53,83,85,108,115,128,132,137,143,162,164,190,203,206,217,233,234,235,241,242,264,277,289,295,301,327,335,351,352],[18,20,22,40,53,83,85,115,128,132,137,143,162,164,203,206,217,233,234,235,241,242,264,277,289,295,301,327,335,351,352,398,400,424,428,432,441,463,474],[18,20,22,40,53,83,85,115,128,132,137,143,162,164,203,206,217,233,234,235,241,242,264,277,289,295,301,327,335,351,352,398,400,424,428,432,441,463,474,505,508,521,531,573,586,626,628]],
@@ -3620,6 +3620,26 @@
             inZone:!!s.adv?.zone,levelLimit:Number.isInteger(lvl)&&lvl>=1&&lvl<=100?lvl:null,
             learnedPower:s.mons.filter(m=>m.learn&&aliases.has(m.uid)).map(m=>aliases.get(m.uid))};
     }
+    function simulatorCandyFactory(s,aliases,now){
+        const day=parisDay(now),state=s.candy,run=state?.run,last=state?.last;
+        const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+        const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+        const type=v=>Object.hasOwn(CANDY_DATA.pools,v)?v:null;
+        const team=v=>Array.isArray(v)&&v.length<=CANDY_DATA.team&&new Set(v).size===v.length?v.map(uid=>aliases.get(uid)??null):null;
+        const page=typeof document==='undefined'?null:document.querySelector?.('#screen-raid.active #candy-root');
+        const screenType=type(page?.querySelector?.('.cr-type [data-type]')?.dataset.type);
+        const source=screenType?'screen':run?.day===day&&type(run.type)?'run':last?.day===day&&type(last.type)?'last':null;
+        const theme=source==='screen'?screenType:source==='run'?run.type:source==='last'?last.type:null;
+        const from=count(Number(page?.querySelector?.('[data-cr-from].on')?.dataset.crFrom));
+        const reward=got=>got&&typeof got==='object'?Object.fromEntries(['exp-candy-xl','exp-candy-big','rare-candy']
+            .filter(key=>count(got[key])!==null).map(key=>[key,got[key]])):null;
+        return {day,theme,source,team:team(s.eventTeams?.candy),from:from>0?from:null,
+            maxDex:candyContext(s,theme??'normal').maxDex,played:state?.played===day,unlocked:!!state?.ignoreLock||!!s.adv?.badges?.includes(CANDY_DATA.unlock),
+            best:count(state?.best),rules:candyRulesStatus(),
+            run:date(run?.day)?{day:run.day,theme:type(run.type),from:count(run.from),floor:count(run.floor),got:reward(run.got),
+                team:team(Array.isArray(run.mons)?run.mons.map(mon=>mon?.src):null)}:null,
+            last:date(last?.day)?{day:last.day,theme:type(last.type),from:count(last.from),floor:count(last.floor),got:reward(last.got),team:team(last.team)}:null};
+    }
     async function simulatorBox(s,settings,now,build,resources=false,identity=simIdentity,observe){
         const raw=new WeakMap(),aliases=new Map();
         const box=boxSnapshot(s,settings,now,build,(alias,m,row)=>{raw.set(row,m);aliases.set(m.uid,alias);observe?.(alias,m);});
@@ -3689,8 +3709,8 @@
         const sources=typeof document==='undefined'?[]:[...document.querySelectorAll('script[src*="bundle/app."]')];
         const bundles=new Set(sources.map(el=>/(?:^|\/)bundle\/app\.([a-f0-9]{10})\.js(?:[?#]|$)/i.exec(el.getAttribute('src')||'')?.[1]?.toLowerCase()).filter(Boolean));
         Object.assign(box,{schema:2,exporter:'pokecatch-helper/2',exportId:simOpaque(),identityScope:space.scope,
-            capabilities:['stable-identity','field-provenance','conditions','raw-bans','explicit-combat-defaults','elite-rosters','bloc-boss'],gameBuild:box.gameBuild??'unknown',
-            conditionsSnapshot:{blocBoss:simulatorBloc(s,aliases,now),at:box.exportedAt,target:observedTarget,weather,weatherScope:zone?'zone':node?'adventure-node':'unknown',
+            capabilities:['stable-identity','field-provenance','conditions','raw-bans','explicit-combat-defaults','elite-rosters','bloc-boss','candy-factory'],gameBuild:box.gameBuild??'unknown',
+            conditionsSnapshot:{blocBoss:simulatorBloc(s,aliases,now),candyFactory:simulatorCandyFactory(s,aliases,now),at:box.exportedAt,target:observedTarget,weather,weatherScope:zone?'zone':node?'adventure-node':'unknown',
                 phase:phase==='morning'?'day':phase,observedPhase:phase,bundleBuild:bundles.size===1?[...bundles][0]:'unknown',
                 eliteTeams,eliteProgress,tasteSwitches,nativeAutoSwitch:s.autoSwitch===undefined?true:typeof s.autoSwitch==='boolean'?s.autoSwitch:'unknown',
                 autoTeam:box.rules.autoTeam,activeSwitch:box.rules.activeSwitch},identityPersistent:!!trainer});
@@ -3917,7 +3937,7 @@
 
     function candyContext(s,type,floor=50){
         if(!Object.hasOwn(CANDY_DATA.pools,type))return null;
-        const target=Math.floor(clamp(floor,1,999,50)),battleFloor=target%CANDY_DATA.step===0?target-1:target;
+        const target=Math.floor(clamp(floor,1,1000,50)),battleFloor=target%CANDY_DATA.step===0?target-1:target;
         const [[from,initial],[until,maximum]]=CANDY_DATA.curve;
         const level=Math.min(100,Math.floor(battleFloor<=until?initial+(maximum-initial)*(battleFloor-from)/(until-from):100));
         const rank=battleFloor<CANDY_DATA.rankFrom?0:Math.min(CANDY_DATA.rankMax,1+Math.floor((battleFloor-CANDY_DATA.rankFrom)/CANDY_DATA.rankEvery));
@@ -3935,22 +3955,35 @@
             label:`糖果工厂 · ${DATA.types[type]?.fr||type}主题`,key:`candy:${type}:${target}:${battleFloor}:${reg}:${maxDex}:${level}:${rank}:${statMult}`};
     }
     function candyGoalContext(s,settings,type){
-        const goal=settings.candyFloor>0?Math.ceil(settings.candyFloor/CANDY_DATA.step)*CANDY_DATA.step:50;
-        return candyContext(s,type,goal);
+        const target=settings.candyFloor>0?Math.ceil(settings.candyFloor/CANDY_DATA.step)*CANDY_DATA.step:0;
+        const context=candyContext(s,type,target||50);
+        if(!context)return null;
+        const previous=Number(s.candy?.best)||0;
+        const horizon=target||Math.min(1000,Math.max(100,Math.ceil((previous+10)/5)*5));
+        const floors=[1,25,50,56,61,71,81,horizon].filter((floor,index,list)=>floor<=horizon&&list.indexOf(floor)===index);
+        const foes=floors.flatMap(floor=>candyContext(s,type,floor).foes.map(foe=>({...foe,weight:foe.weight/floors.length})));
+        return {...context,foes,target,floors,key:context.key+':'+target+':'+floors.join(',')};
     }
     function candyPlan(s,settings,type){
         return candyTeamSearch(s,settings,candyGoalContext(s,settings,type),false).next().value;
     }
+    function candyRulesStatus(){
+        const bundles=gameBundleHashes();
+        return bundles.size===1&&bundles.has(CANDY_DATA.referenceBundle)?'reference-build':'unverified';
+    }
     function* candyTeamSearch(s,settings,context,sliced,now=Date.now()){
         if(!context)return null;
-        // The native run clones these fields only; PC injuries and temporary multipliers
-        // do not carry over, and low-level members are never raised to the level cap.
+        // The factory starts from healthy copies at their actual levels.
         const pool=(s.mons||[]).filter(mon=>teamEligible(s,mon,context.reg)).map(mon=>({uid:mon.uid,id:mon.id,reg:monRegion(mon),
-            level:Math.min(100,Math.max(1,Number(mon.level)||1)),shiny:!!mon.shiny,...mon.rank?{rank:mon.rank}:{},...mon.taste?{taste:mon.taste}:{}}));
-        const party=(s.eventTeams?.candy||[]).filter(uid=>pool.some(mon=>mon.uid===uid));
+            level:Math.min(100,Math.max(1,Number(mon.level)||1)),shiny:!!mon.shiny,...mon.rank?{rank:mon.rank}:{},...mon.taste?{taste:mon.taste}:{},
+            ...Array.isArray(mon.ban)?{ban:mon.ban.slice()}:{} }));
+        const eligible=new Set(pool.map(mon=>mon.uid));
+        const party=(s.eventTeams?.candy||[]).filter(uid=>eligible.has(uid));
         const state={...s,mons:pool,team:party,road:party};
-        const plan=yield* adventureTeamSearch(state,settings,[],{...context,pool,force:true,objective:'progress',now},sliced);
-        return{...plan,context,reason:'按今日主题的真实对手、已会招式与耐久选择工厂队伍'};
+        const plan=yield* adventureTeamSearch(state,{...settings,activeSwitch:false},[],{...context,pool,force:true,objective:'progress',now},sliced);
+        if(party.length===context.size&&plan.score<=plan.currentScore+1e-8)
+            return {...plan,uids:party,changed:false,score:plan.currentScore,gain:0,context,reason:'当前队在同一批楼层的评分已不低于候选队'};
+        return{...plan,context,reason:'按今日主题、多层对手、启用招式与耐久选择工厂队伍'};
     }
     function effectiveStats(mon) {
         const model = MONS.get(mon.id), level = clamp(mon.level, 1, 100, 1), scale = (mon.shiny ? 1.1 : 1) * (DATA.combat.rankStat ** (mon.rank || 0)) * (mon.statMult || 1);
@@ -10645,10 +10678,10 @@
             }
             this.candyClosed=null;
             const type=$('#candy-root .cr-type [data-type]')?.dataset.type;
-            if(!type||!DATA.types[type]){this.wait('等待糖果工厂今日主题加载；请确认活动已解锁并登录');return;}
+            if(!Object.hasOwn(CANDY_DATA.pools,type)){this.wait('等待糖果工厂今日主题加载；请确认活动已解锁并登录');return;}
             const context=candyGoalContext(s,cfg,type);
             if(cfg.optimizeRaid||underSpecialReview(e,'candy')){
-                const key=JSON.stringify([context.key,parisDay(now),rosterFingerprint(s),s.autoSwitch!==false,adventureTeamWeatherKey(s,[s.adv.chapter],now)]);
+                const key=JSON.stringify([context.key,candyRulesStatus(),parisDay(now),rosterFingerprint(s),s.autoSwitch!==false,adventureTeamWeatherKey(s,[s.adv.chapter],now)]);
                 const party=s.eventTeams?.candy||[],confirmed=d.recent.get(key);
                 if(!Array.isArray(confirmed)||confirmed.length!==party.length||confirmed.some((uid,i)=>party[i]!==uid)){
                     const edit=$('#candy-root [data-cr-team]');
@@ -18288,7 +18321,7 @@
                 <div class="hint">默认空闲 15 秒后继续。只读信息卡可自动关闭；正在输入、需要选择的弹窗或手动活动结束前保持等待。关闭自动恢复后，手动操作会直接停止助手。</div>
                 <div class="hint">停止助手会停止规划与点击；游戏自身的战斗和地图循环仍会继续。可在停止后恢复启动前的循环。</div>
             </details>
-            <div class="actions"><button type="button" id="simulator-export">导出模拟器 Box</button><span class="hint">在游戏的方块首领页导出，可带入当日首领、口味和方块队。</span><label><input type="checkbox" id="simulator-resources">附培养资源（当前钱包金币、进化道具、升阶宝石、口味糖果）</label><button type="button" id="simulator-reset-scope">重建匿名身份空间</button><button type="button" id="simulator-plan-open">导入挑战方案</button><button type="button" id="simulator-paste-open">粘贴模拟器阵容</button><div id="simulator-paste" hidden><label>模拟器复制的阵容<textarea id="simulator-team-text" rows="6"></textarea></label><label>精英首领<select id="simulator-team-zone"></select></label><button type="button" id="simulator-paste-review">匹配阵容</button></div><input hidden type="file" accept=".json" id="simulator-plan-file"><section id="simulator-review"></section><button id="export">导出诊断</button><button id="reset">清除采样</button><button id="restore">恢复原循环</button><button id="export-profile">导出配置</button><button id="import-profile">导入配置</button><input id="profile-file" type="file" accept="application/json,.json" hidden></div><div class="hint" id="box-export-result" role="status"></div><div class="hint update-source">更新来源：<a href="https://github.com/ZGRay00/Catch" target="_blank" rel="noopener noreferrer">ZGRay00/Catch</a> · 安装新版后刷新游戏</div><div class="hint warn" id="build"></div></section></div></section>`;
+            <div class="actions"><button type="button" id="simulator-export">导出模拟器 Box</button><span class="hint">在游戏的糖果工厂或方块首领页导出，可带入该活动的当天条件。</span><label><input type="checkbox" id="simulator-resources">附培养资源（当前钱包金币、进化道具、升阶宝石、口味糖果）</label><button type="button" id="simulator-reset-scope">重建匿名身份空间</button><button type="button" id="simulator-plan-open">导入挑战方案</button><button type="button" id="simulator-paste-open">粘贴模拟器阵容</button><div id="simulator-paste" hidden><label>模拟器复制的阵容<textarea id="simulator-team-text" rows="6"></textarea></label><label>精英首领<select id="simulator-team-zone"></select></label><button type="button" id="simulator-paste-review">匹配阵容</button></div><input hidden type="file" accept=".json" id="simulator-plan-file"><section id="simulator-review"></section><button id="export">导出诊断</button><button id="reset">清除采样</button><button id="restore">恢复原循环</button><button id="export-profile">导出配置</button><button id="import-profile">导入配置</button><input id="profile-file" type="file" accept="application/json,.json" hidden></div><div class="hint" id="box-export-result" role="status"></div><div class="hint update-source">更新来源：<a href="https://github.com/ZGRay00/Catch" target="_blank" rel="noopener noreferrer">ZGRay00/Catch</a> · 安装新版后刷新游戏</div><div class="hint warn" id="build"></div></section></div></section>`;
         document.body.appendChild(host);
         const query = sel => root.querySelector(sel); let tab = 'maps', drag = null, miniDraggedAt = 0,category='adventure',lastMode='',editingJob=null,settingsViewKey='',viewSignature=null,queueSignature=null,queueError='';
         const newQueueJob=Symbol('new queue job');
@@ -19213,7 +19246,7 @@
                 hint=`目标层敌方 Lv.${level} · 阶级 ${ranks.join('/')}${statMult>1?' · 属性 ×'+statMult.toFixed(2):''}。`;
                 if(nextEgg)hint+=`本周下一处蛋奖励在第 ${nextEgg} 层。`;
             }
-            else if(mode==='candy'){const run=s.candy?.run,flow=engine.automation.state,cleared=Math.max(0,run?run.floor-1:flow.candyResult?.floor||0);primary=settings.candyFloor?`${cleared}/${Math.ceil(settings.candyFloor/5)*5}`:String(cleared);primaryLabel='本场已过楼层';goalLabel=`完成场次 ${flow.candyDone||0}/${settings.candyRuns}`;goalValue=run?`今日${DATA.types[run.type]?.fr||run.type}主题 · 已获糖果保留`:'每日一次 · 巴黎时间刷新';percent=(flow.candyDone||0)/settings.candyRuns*100;hint='按今日主题、实际招式与耐久配置六人专属队伍；需要时先补练再入场，入场后保留克隆阵容。目标层向上取整至五层营地，0 表示尽力挑战；不购买跳层，失败仍按真实结算计一局。25枚神奇糖果日上限后仍可获得经验糖果。';}
+            else if(mode==='candy'){const run=s.candy?.run,flow=engine.automation.state,cleared=Math.max(0,run?run.floor-1:flow.candyResult?.floor||0);primary=settings.candyFloor?`${cleared}/${Math.ceil(settings.candyFloor/5)*5}`:String(cleared);primaryLabel='本场已过楼层';goalLabel=`完成场次 ${flow.candyDone||0}/${settings.candyRuns}`;goalValue=run?`今日${DATA.types[run.type]?.fr||run.type}主题 · 已获糖果保留`:'每日一次 · 巴黎时间刷新';percent=(flow.candyDone||0)/settings.candyRuns*100;hint='按今日主题、启用招式、多层战力与耐久配置六人专属队伍；需要时先补练再入场，入场后保留克隆阵容。目标层向上取整至五层营地，0 表示尽力挑战；不购买跳层，失败仍按真实结算计一局。25枚神奇糖果日上限后仍可获得经验糖果。'+(candyRulesStatus()==='reference-build'?'工厂规则与参考构建匹配。':'当前构建的工厂规则待核对，配队为参考。');}
             else if(mode==='elite'){const reg=settings.eliteRegion==='current'?currentRegion(s):settings.eliteRegion,best=s.eliteLeague?.[reg]?.t||0;primary=`${best}/${settings.eliteTier}`;primaryLabel='精英联盟阶级';goalLabel=DATA.regions.find(r=>r.key===reg)?.name;goalValue='逐阶挑战并领取宝石';percent=best/settings.eliteTier*100;hint=`${settings.optimizeRaid?'按本地区首领、阶级和最难对局选择队员':'使用本地区已保存的手动队伍'}。胜利后领取宝石，首次战败即退出并跳过本项。`;}
             else if(mode==='world'){primary=`${engine.automation.state.worldDone||0}/${settings.worldActions}`;primaryLabel='本次首领攻击';goalLabel='世界首领';goalValue=settings.worldCapture?'攻击 → 等待 → 捕获':'攻击目标完成即结束';percent=(engine.automation.state.worldDone||0)/settings.worldActions*100;hint='使用原生推荐的可攻击成员，每日次数和登录条件由服务器校验。捕获阶段可能需要等待；没有开放时不会反复提交攻击。';}
             else if(mode==='resource'){const flow=engine.automation.state,id=settings.resourceItem,n=settings.resourceAction==='buy'?purchasedQuantity(s,id,flow):usedQuantity(s,id,flow);primary=`${n}/${settings.resourceQuantity}`;primaryLabel=settings.resourceAction==='buy'?'采购份数':'使用份数';goalLabel=ITEMS.get(id)?.name||id;goalValue=`背包 ${s.items?.[id]||0}`;percent=n/settings.resourceQuantity*100;hint='每次只购买或使用一份，逐次核对价格、到账和预算。只购买支持当前金币商店的道具；树果用于全局增益，糖果或进化道具用于所选成员。';}

@@ -46,6 +46,26 @@
             inZone:!!s.adv?.zone,levelLimit:Number.isInteger(lvl)&&lvl>=1&&lvl<=100?lvl:null,
             learnedPower:s.mons.filter(m=>m.learn&&aliases.has(m.uid)).map(m=>aliases.get(m.uid))};
     }
+    function simulatorCandyFactory(s,aliases,now){
+        const day=parisDay(now),state=s.candy,run=state?.run,last=state?.last;
+        const count=v=>Number.isSafeInteger(v)&&v>=0?v:null;
+        const date=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)?v:null;
+        const type=v=>Object.hasOwn(CANDY_DATA.pools,v)?v:null;
+        const team=v=>Array.isArray(v)&&v.length<=CANDY_DATA.team&&new Set(v).size===v.length?v.map(uid=>aliases.get(uid)??null):null;
+        const page=typeof document==='undefined'?null:document.querySelector?.('#screen-raid.active #candy-root');
+        const screenType=type(page?.querySelector?.('.cr-type [data-type]')?.dataset.type);
+        const source=screenType?'screen':run?.day===day&&type(run.type)?'run':last?.day===day&&type(last.type)?'last':null;
+        const theme=source==='screen'?screenType:source==='run'?run.type:source==='last'?last.type:null;
+        const from=count(Number(page?.querySelector?.('[data-cr-from].on')?.dataset.crFrom));
+        const reward=got=>got&&typeof got==='object'?Object.fromEntries(['exp-candy-xl','exp-candy-big','rare-candy']
+            .filter(key=>count(got[key])!==null).map(key=>[key,got[key]])):null;
+        return {day,theme,source,team:team(s.eventTeams?.candy),from:from>0?from:null,
+            maxDex:candyContext(s,theme??'normal').maxDex,played:state?.played===day,unlocked:!!state?.ignoreLock||!!s.adv?.badges?.includes(CANDY_DATA.unlock),
+            best:count(state?.best),rules:candyRulesStatus(),
+            run:date(run?.day)?{day:run.day,theme:type(run.type),from:count(run.from),floor:count(run.floor),got:reward(run.got),
+                team:team(Array.isArray(run.mons)?run.mons.map(mon=>mon?.src):null)}:null,
+            last:date(last?.day)?{day:last.day,theme:type(last.type),from:count(last.from),floor:count(last.floor),got:reward(last.got),team:team(last.team)}:null};
+    }
     async function simulatorBox(s,settings,now,build,resources=false,identity=simIdentity,observe){
         const raw=new WeakMap(),aliases=new Map();
         const box=boxSnapshot(s,settings,now,build,(alias,m,row)=>{raw.set(row,m);aliases.set(m.uid,alias);observe?.(alias,m);});
@@ -115,8 +135,8 @@
         const sources=typeof document==='undefined'?[]:[...document.querySelectorAll('script[src*="bundle/app."]')];
         const bundles=new Set(sources.map(el=>/(?:^|\/)bundle\/app\.([a-f0-9]{10})\.js(?:[?#]|$)/i.exec(el.getAttribute('src')||'')?.[1]?.toLowerCase()).filter(Boolean));
         Object.assign(box,{schema:2,exporter:'pokecatch-helper/2',exportId:simOpaque(),identityScope:space.scope,
-            capabilities:['stable-identity','field-provenance','conditions','raw-bans','explicit-combat-defaults','elite-rosters','bloc-boss'],gameBuild:box.gameBuild??'unknown',
-            conditionsSnapshot:{blocBoss:simulatorBloc(s,aliases,now),at:box.exportedAt,target:observedTarget,weather,weatherScope:zone?'zone':node?'adventure-node':'unknown',
+            capabilities:['stable-identity','field-provenance','conditions','raw-bans','explicit-combat-defaults','elite-rosters','bloc-boss','candy-factory'],gameBuild:box.gameBuild??'unknown',
+            conditionsSnapshot:{blocBoss:simulatorBloc(s,aliases,now),candyFactory:simulatorCandyFactory(s,aliases,now),at:box.exportedAt,target:observedTarget,weather,weatherScope:zone?'zone':node?'adventure-node':'unknown',
                 phase:phase==='morning'?'day':phase,observedPhase:phase,bundleBuild:bundles.size===1?[...bundles][0]:'unknown',
                 eliteTeams,eliteProgress,tasteSwitches,nativeAutoSwitch:s.autoSwitch===undefined?true:typeof s.autoSwitch==='boolean'?s.autoSwitch:'unknown',
                 autoTeam:box.rules.autoTeam,activeSwitch:box.rules.activeSwitch},identityPersistent:!!trainer});

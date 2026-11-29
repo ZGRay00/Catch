@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.8.9",
-  "scriptSha256": "e3dde308d52ed8d4708beb72d5e895ccb9b320b1e1d1bda70017ec7e73141118",
-  "metadataSha256": "e95caf08354c3f6d7723f53d0914454cac603742c0433671fde6546a8f7bb3fb",
+  "version": "8.9.0",
+  "scriptSha256": "6ec2df6034315abdab8ecd041b1061aef0dde1bdf16e93d6d329368e863cfb18",
+  "metadataSha256": "10114aabac75ab2887f9aa1d5236b8ee8269b69986b43e48f3e340c314ce4acb",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "ab8eec6a81548641624774ab13ac2fdcb40d1ad1b13688b2bc371f204c1dfb25"
+      "sha256": "39552fb789b1b7f54ac21535db00b9716a00ad99b5aea002d3f154e154fa8236"
     },
     {
       "file": "build.manifest.json",
@@ -46,7 +46,7 @@
     },
     {
       "file": "src/data/candy.js",
-      "sha256": "aa8509c97712239920979eb6483eb2468ecf16d3bda77b7d4af3b3d59a16b408"
+      "sha256": "f8df825b77c52fade5c8190807e0dced8b12c7ee93295ddcd2950e58558d4dc3"
     },
     {
       "file": "src/core/settings-save.js",
@@ -130,7 +130,7 @@
     },
     {
       "file": "src/models/simulator-files.js",
-      "sha256": "cab564433bee35da9633fd75668ba121f800a457d23f8fa79c881d06d6745890"
+      "sha256": "68b464570fa3a0093ef5dc7c1cc1ddc94b1fd586bf2213173510ba55c2ff4f97"
     },
     {
       "file": "data/evolution.json",
@@ -146,7 +146,7 @@
     },
     {
       "file": "src/models/combat-team.js",
-      "sha256": "613d3a1e4f01d5ce66f6ba3e0c7f8b41b9a596782e31e2d3d0063187eedd9bda"
+      "sha256": "25c392f6e361dfa856a51f480a6e0f60f7b39becb0a7b06c5f3d1141a54e4cac"
     },
     {
       "file": "data/legend-elite.json",
@@ -206,7 +206,7 @@
     },
     {
       "file": "src/runtime/automation.js",
-      "sha256": "5b7bb4c87618b0a97502c8fa82f7f3c32935dfde5f5568abab5fbb1bb227b87f"
+      "sha256": "fcd5cabe199fa25f0d0b3319c8b73627b973c6e93909006a4c62c30aa77d62e3"
     },
     {
       "file": "src/runtime/level-coach.js",
@@ -278,7 +278,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "28de6b9a8b24d5c5a190757e026908dd98ef3b153f686a2a583c064eaabf1059"
+      "sha256": "b7f63d5f579b642fd9c0a96582ac074d1a41c5e1e5f1e8a62803cbc7a4ee359a"
     }
   ]
 }

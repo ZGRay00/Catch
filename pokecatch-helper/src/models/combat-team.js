@@ -1,6 +1,6 @@
     function candyContext(s,type,floor=50){
         if(!Object.hasOwn(CANDY_DATA.pools,type))return null;
-        const target=Math.floor(clamp(floor,1,999,50)),battleFloor=target%CANDY_DATA.step===0?target-1:target;
+        const target=Math.floor(clamp(floor,1,1000,50)),battleFloor=target%CANDY_DATA.step===0?target-1:target;
         const [[from,initial],[until,maximum]]=CANDY_DATA.curve;
         const level=Math.min(100,Math.floor(battleFloor<=until?initial+(maximum-initial)*(battleFloor-from)/(until-from):100));
         const rank=battleFloor<CANDY_DATA.rankFrom?0:Math.min(CANDY_DATA.rankMax,1+Math.floor((battleFloor-CANDY_DATA.rankFrom)/CANDY_DATA.rankEvery));
@@ -18,22 +18,35 @@
             label:`糖果工厂 · ${DATA.types[type]?.fr||type}主题`,key:`candy:${type}:${target}:${battleFloor}:${reg}:${maxDex}:${level}:${rank}:${statMult}`};
     }
     function candyGoalContext(s,settings,type){
-        const goal=settings.candyFloor>0?Math.ceil(settings.candyFloor/CANDY_DATA.step)*CANDY_DATA.step:50;
-        return candyContext(s,type,goal);
+        const target=settings.candyFloor>0?Math.ceil(settings.candyFloor/CANDY_DATA.step)*CANDY_DATA.step:0;
+        const context=candyContext(s,type,target||50);
+        if(!context)return null;
+        const previous=Number(s.candy?.best)||0;
+        const horizon=target||Math.min(1000,Math.max(100,Math.ceil((previous+10)/5)*5));
+        const floors=[1,25,50,56,61,71,81,horizon].filter((floor,index,list)=>floor<=horizon&&list.indexOf(floor)===index);
+        const foes=floors.flatMap(floor=>candyContext(s,type,floor).foes.map(foe=>({...foe,weight:foe.weight/floors.length})));
+        return {...context,foes,target,floors,key:context.key+':'+target+':'+floors.join(',')};
     }
     function candyPlan(s,settings,type){
         return candyTeamSearch(s,settings,candyGoalContext(s,settings,type),false).next().value;
     }
+    function candyRulesStatus(){
+        const bundles=gameBundleHashes();
+        return bundles.size===1&&bundles.has(CANDY_DATA.referenceBundle)?'reference-build':'unverified';
+    }
     function* candyTeamSearch(s,settings,context,sliced,now=Date.now()){
         if(!context)return null;
-        // The native run clones these fields only; PC injuries and temporary multipliers
-        // do not carry over, and low-level members are never raised to the level cap.
+        // The factory starts from healthy copies at their actual levels.
         const pool=(s.mons||[]).filter(mon=>teamEligible(s,mon,context.reg)).map(mon=>({uid:mon.uid,id:mon.id,reg:monRegion(mon),
-            level:Math.min(100,Math.max(1,Number(mon.level)||1)),shiny:!!mon.shiny,...mon.rank?{rank:mon.rank}:{},...mon.taste?{taste:mon.taste}:{}}));
-        const party=(s.eventTeams?.candy||[]).filter(uid=>pool.some(mon=>mon.uid===uid));
+            level:Math.min(100,Math.max(1,Number(mon.level)||1)),shiny:!!mon.shiny,...mon.rank?{rank:mon.rank}:{},...mon.taste?{taste:mon.taste}:{},
+            ...Array.isArray(mon.ban)?{ban:mon.ban.slice()}:{} }));
+        const eligible=new Set(pool.map(mon=>mon.uid));
+        const party=(s.eventTeams?.candy||[]).filter(uid=>eligible.has(uid));
         const state={...s,mons:pool,team:party,road:party};
-        const plan=yield* adventureTeamSearch(state,settings,[],{...context,pool,force:true,objective:'progress',now},sliced);
-        return{...plan,context,reason:'按今日主题的真实对手、已会招式与耐久选择工厂队伍'};
+        const plan=yield* adventureTeamSearch(state,{...settings,activeSwitch:false},[],{...context,pool,force:true,objective:'progress',now},sliced);
+        if(party.length===context.size&&plan.score<=plan.currentScore+1e-8)
+            return {...plan,uids:party,changed:false,score:plan.currentScore,gain:0,context,reason:'当前队在同一批楼层的评分已不低于候选队'};
+        return{...plan,context,reason:'按今日主题、多层对手、启用招式与耐久选择工厂队伍'};
     }
     function effectiveStats(mon) {
         const model = MONS.get(mon.id), level = clamp(mon.level, 1, 100, 1), scale = (mon.shiny ? 1.1 : 1) * (DATA.combat.rankStat ** (mon.rank || 0)) * (mon.statMult || 1);

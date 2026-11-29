@@ -927,10 +927,10 @@
             }
             this.candyClosed=null;
             const type=$('#candy-root .cr-type [data-type]')?.dataset.type;
-            if(!type||!DATA.types[type]){this.wait('等待糖果工厂今日主题加载；请确认活动已解锁并登录');return;}
+            if(!Object.hasOwn(CANDY_DATA.pools,type)){this.wait('等待糖果工厂今日主题加载；请确认活动已解锁并登录');return;}
             const context=candyGoalContext(s,cfg,type);
             if(cfg.optimizeRaid||underSpecialReview(e,'candy')){
-                const key=JSON.stringify([context.key,parisDay(now),rosterFingerprint(s),s.autoSwitch!==false,adventureTeamWeatherKey(s,[s.adv.chapter],now)]);
+                const key=JSON.stringify([context.key,candyRulesStatus(),parisDay(now),rosterFingerprint(s),s.autoSwitch!==false,adventureTeamWeatherKey(s,[s.adv.chapter],now)]);
                 const party=s.eventTeams?.candy||[],confirmed=d.recent.get(key);
                 if(!Array.isArray(confirmed)||confirmed.length!==party.length||confirmed.some((uid,i)=>party[i]!==uid)){
                     const edit=$('#candy-root [data-cr-team]');

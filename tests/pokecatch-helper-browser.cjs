@@ -225,7 +225,8 @@ async function main() {
             const xpPending=view.querySelector('[role="status"]')?.textContent;
             const deadline=performance.now()+5000;
             while(!view.querySelector('tbody tr')&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,15));
-            const ready=view.querySelector('thead')?.textContent.includes('EXP/分钟')&&!!view.querySelector('tbody tr');
+            const headings=Array.from(view.querySelectorAll('thead th'),cell=>cell.textContent);
+            const ready=headings.includes('战斗EXP/分')&&headings.includes('含糖EXP/分')&&!!view.querySelector('tbody tr');
             root.querySelector('[data-workspace="tasks"]').click();e.settings=original;mock.state.adv=adv;mock.state.travel.to=to;mock.save();e.onChange();
             return {moneyPending,xpPending,ready,released,idle:!e.running&&!e.driver.pendingMap};
         })()`);

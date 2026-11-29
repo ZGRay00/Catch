@@ -183,7 +183,6 @@
     }
     function geodePreview(s,tier,horizon,build){
         const verified=Object.entries(GEODE_RULES.verifiedBundles).find(([bundle,launcher])=>build===bundle||build===launcher);
-        if(!verified)return {error:'当前游戏构建尚未核对晶洞公式'};
         const seed=nurserySeed(s),opened=s?.under?.opened?.[tier]??0;
         if(!s?.adv||!s.under||!seed)return {error:'缺少地下记录或训练师标识'};
         if(!Number.isInteger(tier)||tier<0||tier>3||!Number.isSafeInteger(opened)||opened<0||
@@ -207,7 +206,7 @@
             rows.push({offset:offset+1,upgraded,rarity:pool,key:type+':'+pool,type});
         }
         const stock=s.under.geodes?.[tier]??0;
-        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,bundle:verified[0]};
+        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,verified:!!verified,bundle:verified?.[0]??null};
     }
 
     // Keep each day's pre-draw prediction and actual result together. A draw first

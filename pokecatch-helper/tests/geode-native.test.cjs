@@ -39,6 +39,7 @@ test('verified application matches interleaved geode upgrades and gem types acro
     for(const {save,actual} of groups)for(const [tier,events] of actual.entries()){
         const model=geodePreview(save,tier,12,bundle);
         assert.equal(model.bundle,bundle);
+        assert.equal(model.verified,true);
         assert.equal(model.stock,12);
         for(const [i,result] of events.entries()){
             assert.equal(model.rows[i].upgraded,result.to);

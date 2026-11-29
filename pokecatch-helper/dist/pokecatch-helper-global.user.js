@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.9.1
+// @version      8.9.2
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.9.1', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.2', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -8571,7 +8571,6 @@
     }
     function geodePreview(s,tier,horizon,build){
         const verified=Object.entries(GEODE_RULES.verifiedBundles).find(([bundle,launcher])=>build===bundle||build===launcher);
-        if(!verified)return {error:'当前游戏构建尚未核对晶洞公式'};
         const seed=nurserySeed(s),opened=s?.under?.opened?.[tier]??0;
         if(!s?.adv||!s.under||!seed)return {error:'缺少地下记录或训练师标识'};
         if(!Number.isInteger(tier)||tier<0||tier>3||!Number.isSafeInteger(opened)||opened<0||
@@ -8595,7 +8594,7 @@
             rows.push({offset:offset+1,upgraded,rarity:pool,key:type+':'+pool,type});
         }
         const stock=s.under.geodes?.[tier]??0;
-        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,bundle:verified[0]};
+        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,verified:!!verified,bundle:verified?.[0]??null};
     }
 
     // Keep each day's pre-draw prediction and actual result together. A draw first
@@ -16758,9 +16757,10 @@
                 const upgrade=row.upgraded>inputTier?' · 升档 '+GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded]:'';
                 return (DATA.types[row.type]?.fr||row.type)+'属性'+GEODE_TIERS[row.rarity]+'宝石'+upgrade;
             };
-            const firstGem=preview.rows?.[0],title=firstGem?'下一枚预计 '+describe(firstGem):'';
+            const firstGem=preview.rows?.[0],title=firstGem?'下一枚'+(preview.verified?'预计 ':'参考 ')+describe(firstGem):'';
             const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
-            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · 已核对构建 '+preview.bundle);
+            const confidence=preview.verified?'已核对构建 '+preview.bundle:'当前构建规则待核对，以下为参考预测。';
+            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · '+confidence);
             const predictions=(preview.rows||[]).map(row=>'第 '+row.offset+' 次 · '+describe(row)+
                 (preview.stock!==null&&row.offset>preview.stock?' · 当前库存之外':''));
             const seq=JSON.stringify([title,message,predictions]);

@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.1",
-  "scriptSha256": "938e79a7da0e93a6bae6d16bf7b7b84e4a21158d20c1effdbf5a2177170b613e",
-  "metadataSha256": "620e3e63e447bc8207daba38816f9d48fee5eb8b8650c3646b54319922892374",
+  "version": "8.9.2",
+  "scriptSha256": "6654c4d94eb38e0c1d863b2ab711b4cc9624744181aa18a2e9bbbd8736e1ccaf",
+  "metadataSha256": "02cd48607da63cec77b06688c64b05e978460298a77511db60fdcf6346173635",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "a51c86810999d2e3c68faec95c7009b226a613fad323e95acb70d89437eb02a1"
+      "sha256": "d7fc1eb3a5a42c152fdae86386e529b366c9a181e558b5312bc8d1a078a35573"
     },
     {
       "file": "build.manifest.json",
@@ -190,7 +190,7 @@
     },
     {
       "file": "src/models/field-insights.js",
-      "sha256": "3d231528e64954dfb7fc080d3313a6573db87197067ddc7b7fd4ac61ef611be8"
+      "sha256": "62053c8e49fcb961924a50601710b37618c9010984230d5af5922dc8fbde7f2b"
     },
     {
       "file": "src/core/telemetry.js",
@@ -242,7 +242,7 @@
     },
     {
       "file": "src/ui/field-insights.js",
-      "sha256": "63b1a765a6e66f82fce3b1822a21782ac8a1ebd175e17ea6074c6b5702132b8a"
+      "sha256": "c400df7861662fe73ce24a24752fc1710aa361cc325c26df7e55491ed3a0434a"
     },
     {
       "file": "src/ui/dex-panel.js",

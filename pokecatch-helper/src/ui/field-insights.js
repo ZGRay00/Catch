@@ -73,9 +73,10 @@
                 const upgrade=row.upgraded>inputTier?' · 升档 '+GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded]:'';
                 return (DATA.types[row.type]?.fr||row.type)+'属性'+GEODE_TIERS[row.rarity]+'宝石'+upgrade;
             };
-            const firstGem=preview.rows?.[0],title=firstGem?'下一枚预计 '+describe(firstGem):'';
+            const firstGem=preview.rows?.[0],title=firstGem?'下一枚'+(preview.verified?'预计 ':'参考 ')+describe(firstGem):'';
             const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
-            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · 已核对构建 '+preview.bundle);
+            const confidence=preview.verified?'已核对构建 '+preview.bundle:'当前构建规则待核对，以下为参考预测。';
+            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · '+confidence);
             const predictions=(preview.rows||[]).map(row=>'第 '+row.offset+' 次 · '+describe(row)+
                 (preview.stock!==null&&row.offset>preview.stock?' · 当前库存之外':''));
             const seq=JSON.stringify([title,message,predictions]);

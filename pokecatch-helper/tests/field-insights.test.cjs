@@ -27,20 +27,30 @@ test('underground separates rewards in reached floors, upcoming rewards and reca
     assert.match(expeditionPreview({...slot,res:{...slot.res,at:[0,4,2]}}).error,/格式/);
 });
 
-test('geode preview matches fixed native openings and rejects unknown builds or invalid counters',()=>{
+test('geode preview matches fixed native openings and remains available as a reference on other builds',()=>{
     const s={trainer:{id:'31415',since:98765432100},adv:{unlocked:2,badges:[]},mons:[{id:49303}],under:{slots:[],opened:[0,5,1,12],geodes:[3,0,0,0]}};
     const actual=['ghost:0','steel:0','normal:0','ground:0','electric:0','normal:1','ground:0','fire:0','poison:0','ghost:0','rock:0','fairy:0'];
     const model=geodePreview(s,0,12,'f1ef0dd44e');
     assert.deepEqual(model.rows.map(r=>r.key),actual);assert.equal(model.rows[5].upgraded,1);assert.equal(s.under.opened[0],0);
+    assert.equal(model.verified,true);
     assert.equal(model.stock,3);
     assert.equal(model.rows[5].rarity,1);
     for(const build of ['406d1bf388','e2eb68ec8c']){
         const current=geodePreview(s,0,12,build);
         assert.equal(current.bundle,'e2eb68ec8c');
+        assert.equal(current.verified,true);
         assert.deepEqual(current.rows,model.rows);
     }
-    assert.ok(geodePreview(s,0,12,'different-build').error);
-    s.under.opened[0]=-1;assert.ok(geodePreview(s,0,12,'bd1d674523').error);
+    for(const build of ['different-build','6e45170313',null,undefined]){
+        const reference=geodePreview(s,0,12,build);
+        assert.equal(reference.verified,false);
+        assert.equal(reference.bundle,null);
+        assert.equal(reference.stock,model.stock);
+        assert.deepEqual(reference.rows,model.rows);
+    }
+    assert.ok(geodePreview({...s,trainer:null},0,12,'different-build').error);
+    s.under.opened[0]=-1;
+    for(const build of ['bd1d674523','different-build'])assert.ok(geodePreview(s,0,12,build).error);
 });
 
 test('geode runtime checks the loaded application and rejects multiple different bundles',t=>{

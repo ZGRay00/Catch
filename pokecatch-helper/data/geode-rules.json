@@ -1,6 +1,8 @@
 {
-  "build": "bd1d674523",
-  "bundle": "f1ef0dd44e",
+  "verifiedBundles": {
+    "f1ef0dd44e": "bd1d674523",
+    "e2eb68ec8c": "406d1bf388"
+  },
   "stepMs": 2800,
   "maxFloors": 300,
   "upgrade": [

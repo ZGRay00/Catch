@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.0",
-  "scriptSha256": "6ec2df6034315abdab8ecd041b1061aef0dde1bdf16e93d6d329368e863cfb18",
-  "metadataSha256": "10114aabac75ab2887f9aa1d5236b8ee8269b69986b43e48f3e340c314ce4acb",
+  "version": "8.9.1",
+  "scriptSha256": "938e79a7da0e93a6bae6d16bf7b7b84e4a21158d20c1effdbf5a2177170b613e",
+  "metadataSha256": "620e3e63e447bc8207daba38816f9d48fee5eb8b8650c3646b54319922892374",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "39552fb789b1b7f54ac21535db00b9716a00ad99b5aea002d3f154e154fa8236"
+      "sha256": "a51c86810999d2e3c68faec95c7009b226a613fad323e95acb70d89437eb02a1"
     },
     {
       "file": "build.manifest.json",
@@ -186,11 +186,11 @@
     },
     {
       "file": "data/geode-rules.json",
-      "sha256": "331cc9996e9e79483593478eea8b0cc3054dd839718d7c7c787025d561338165"
+      "sha256": "c73afa1b8993949357eade5deeaf116f01f1d25925cd5cffb9a81ba0e90d1d30"
     },
     {
       "file": "src/models/field-insights.js",
-      "sha256": "d6a4fe6b8d01908f287475ee23b687cddf7a875db0e012468cbfac138b86b0dd"
+      "sha256": "3d231528e64954dfb7fc080d3313a6573db87197067ddc7b7fd4ac61ef611be8"
     },
     {
       "file": "src/core/telemetry.js",
@@ -222,7 +222,7 @@
     },
     {
       "file": "src/runtime/node-exports.js",
-      "sha256": "580ad67b4ca46d9ce273566a847c5724839d550739115ec5773e679e9e932551"
+      "sha256": "f838dab2656f9935df56fcae3eb9230650216c55100cc12bf8e04af91f7f2ce1"
     },
     {
       "file": "data/ui-icons.json",
@@ -242,7 +242,7 @@
     },
     {
       "file": "src/ui/field-insights.js",
-      "sha256": "b39524f90c2a82a1edca463b15e9da0d5554c24748e6bef2be46b2260143a72e"
+      "sha256": "63b1a765a6e66f82fce3b1822a21782ac8a1ebd175e17ea6074c6b5702132b8a"
     },
     {
       "file": "src/ui/dex-panel.js",

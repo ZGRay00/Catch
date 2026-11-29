@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.9.0
+// @version      8.9.1
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.9.0', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.1', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -8386,7 +8386,7 @@
         speciesRankCache.set(cacheKey,rows);
         return rows;
     }
-    const GEODE_RULES = {"build":"bd1d674523","bundle":"f1ef0dd44e","stepMs":2800,"maxFloors":300,"upgrade":[0.1,0.06,0.03],"regions":[{"key":"kanto","first":0,"open":true,"last":13,"badges":["Maître"],"pools":[["bug","poison","normal","flying","electric","ground","fairy","fire","grass","water","fighting","psychic","rock","steel","ghost"],["bug","poison","normal","flying","electric","ground","fairy","grass","fighting","water","psychic","rock","steel","ice","ghost"],["grass","poison","fire","flying","water","bug","normal","ground","fairy","fighting","psychic","rock","ice","ghost","electric","dragon"],["ice","flying","electric","fire","psychic"]]},{"key":"johto","first":14,"open":false,"last":29,"badges":["Maître Johto"],"pools":[["normal","flying","bug","poison","water","electric","fairy","psychic","grass","ground","fire","ice"],["normal","flying","bug","poison","water","electric","psychic","fairy","rock","grass","ground","steel","dark","ice","fire","fighting"],["grass","fire","water","poison","flying","fairy","electric","normal","psychic","dark","ghost","steel","ground","bug","rock","fighting","ice","dragon"],["electric","fire","water","psychic","flying","grass"]]},{"key":"hoenn","first":31,"open":false,"last":47,"badges":["Maître Hoenn"],"pools":[["dark","normal","bug","water","grass","flying","psychic","fairy","ground","fighting","rock","steel","electric","poison","fire","ghost","ice"],["dark","normal","bug","water","grass","psychic","fairy","flying","fighting","steel","rock","electric","poison","fire","ground","dragon","ghost","ice"],["grass","fire","fighting","water","ground","bug","flying","poison","dark","normal","psychic","fairy","ghost","steel","rock","electric","dragon","ice"],["rock","ice","steel","dragon","psychic","water","ground","flying"]]},{"key":"sinnoh","first":48,"open":false,"last":64,"badges":["Maître Sinnoh"],"pools":[["normal","flying","bug","electric","grass","poison","water","ghost","dark","steel","psychic","rock","fairy","ground","fighting"],["normal","flying","water","electric","bug","grass","ground","ghost","psychic","poison","dark","fighting","ice"],["grass","ground","fire","fighting","water","steel","normal","flying","bug","electric","poison","rock","ghost","dark","psychic","dragon","ice","fairy"],["psychic","steel","dragon","water","fire","normal","ghost","dark","grass"]]},{"key":"unova","first":66,"open":false,"last":82,"badges":["Maître Unys"],"pools":[["normal","dark","psychic","flying","electric","rock","fighting","water","bug","grass","poison","fairy","ground","ghost","ice","steel","fire"],["normal","dark","psychic","flying","electric","rock","fighting","water","ground","bug","grass","poison","fairy","fire","ghost","ice","steel"],["grass","fire","fighting","water","normal","flying","rock","psychic","ground","steel","bug","poison","dark","ice","electric","ghost","dragon"],["psychic","fire","steel","fighting","rock","grass","flying","electric","dragon","ground","ice","water","normal","bug"]]}],"plates":{"49301":["fire"],"49302":["water"],"49303":["grass"],"49304":["electric"],"49305":["ice"],"49306":["fighting"],"49307":["poison"],"49308":["ground"],"49309":["flying"],"49310":["psychic"],"49311":["bug"],"49312":["rock"],"49313":["ghost"],"49314":["dragon"],"49315":["dark"],"49316":["steel"]}};    function observeCasino(s,previous){
+    const GEODE_RULES = {"verifiedBundles":{"f1ef0dd44e":"bd1d674523","e2eb68ec8c":"406d1bf388"},"stepMs":2800,"maxFloors":300,"upgrade":[0.1,0.06,0.03],"regions":[{"key":"kanto","first":0,"open":true,"last":13,"badges":["Maître"],"pools":[["bug","poison","normal","flying","electric","ground","fairy","fire","grass","water","fighting","psychic","rock","steel","ghost"],["bug","poison","normal","flying","electric","ground","fairy","grass","fighting","water","psychic","rock","steel","ice","ghost"],["grass","poison","fire","flying","water","bug","normal","ground","fairy","fighting","psychic","rock","ice","ghost","electric","dragon"],["ice","flying","electric","fire","psychic"]]},{"key":"johto","first":14,"open":false,"last":29,"badges":["Maître Johto"],"pools":[["normal","flying","bug","poison","water","electric","fairy","psychic","grass","ground","fire","ice"],["normal","flying","bug","poison","water","electric","psychic","fairy","rock","grass","ground","steel","dark","ice","fire","fighting"],["grass","fire","water","poison","flying","fairy","electric","normal","psychic","dark","ghost","steel","ground","bug","rock","fighting","ice","dragon"],["electric","fire","water","psychic","flying","grass"]]},{"key":"hoenn","first":31,"open":false,"last":47,"badges":["Maître Hoenn"],"pools":[["dark","normal","bug","water","grass","flying","psychic","fairy","ground","fighting","rock","steel","electric","poison","fire","ghost","ice"],["dark","normal","bug","water","grass","psychic","fairy","flying","fighting","steel","rock","electric","poison","fire","ground","dragon","ghost","ice"],["grass","fire","fighting","water","ground","bug","flying","poison","dark","normal","psychic","fairy","ghost","steel","rock","electric","dragon","ice"],["rock","ice","steel","dragon","psychic","water","ground","flying"]]},{"key":"sinnoh","first":48,"open":false,"last":64,"badges":["Maître Sinnoh"],"pools":[["normal","flying","bug","electric","grass","poison","water","ghost","dark","steel","psychic","rock","fairy","ground","fighting"],["normal","flying","water","electric","bug","grass","ground","ghost","psychic","poison","dark","fighting","ice"],["grass","ground","fire","fighting","water","steel","normal","flying","bug","electric","poison","rock","ghost","dark","psychic","dragon","ice","fairy"],["psychic","steel","dragon","water","fire","normal","ghost","dark","grass"]]},{"key":"unova","first":66,"open":false,"last":82,"badges":["Maître Unys"],"pools":[["normal","dark","psychic","flying","electric","rock","fighting","water","bug","grass","poison","fairy","ground","ghost","ice","steel","fire"],["normal","dark","psychic","flying","electric","rock","fighting","water","ground","bug","grass","poison","fairy","fire","ghost","ice","steel"],["grass","fire","fighting","water","normal","flying","rock","psychic","ground","steel","bug","poison","dark","ice","electric","ghost","dragon"],["psychic","fire","steel","fighting","rock","grass","flying","electric","dragon","ground","ice","water","normal","bug"]]}],"plates":{"49301":["fire"],"49302":["water"],"49303":["grass"],"49304":["electric"],"49305":["ice"],"49306":["fighting"],"49307":["poison"],"49308":["ground"],"49309":["flying"],"49310":["psychic"],"49311":["bug"],"49312":["rock"],"49313":["ghost"],"49314":["dragon"],"49315":["dark"],"49316":["steel"]}};    function observeCasino(s,previous){
         const n=s.casino?.n||{},account=accountId(s);
         const spins=Number(n.spins)||0,spent=Number(n.spent)||0,won=Number(n.won)||0;
         const continuous=previous?.account===account&&spins>=previous.spins&&spent>=previous.spent&&won>=previous.won;
@@ -8550,8 +8550,28 @@
         }
         return {current,from,floors,rows,earned:[...earned],planned:[...planned],recalled:slot.recalled!=null};
     }
+    function undergroundNextThemes(s,now=Date.now()){
+        if(!s?.under)return [];
+        const status=undergroundStatus(s,now);
+        const known=value=>typeof value==='string'&&Object.hasOwn(UNDER_THEMES,value)?value:null;
+        const bays=Array.from({length:status.capacity},(_,bay)=>{
+            const slot=undergroundBay(s,bay,status),saved=known(s.under.next?.[bay]);
+            return {bay,occupied:!!slot,shown:known(slot?.theme||saved),saved};
+        });
+        return bays.map(({bay,saved})=>{
+            const conflict=saved&&bays.some(other=>other.bay!==bay&&other.shown===saved&&(other.occupied||other.bay<bay));
+            return {bay,theme:conflict?null:saved,state:conflict?'reroll':saved?'saved':'pending'};
+        });
+    }
+
+    function geodeRuntimeBuild(){
+        const bundles=gameBundleHashes();
+        if(bundles.size)return bundles.size===1?[...bundles][0]:null;
+        return nurseryRuntimeOptions().build;
+    }
     function geodePreview(s,tier,horizon,build){
-        if(build!==GEODE_RULES.build&&build!==GEODE_RULES.bundle)return {error:'当前游戏构建尚未核对晶洞公式'};
+        const verified=Object.entries(GEODE_RULES.verifiedBundles).find(([bundle,launcher])=>build===bundle||build===launcher);
+        if(!verified)return {error:'当前游戏构建尚未核对晶洞公式'};
         const seed=nurserySeed(s),opened=s?.under?.opened?.[tier]??0;
         if(!s?.adv||!s.under||!seed)return {error:'缺少地下记录或训练师标识'};
         if(!Number.isInteger(tier)||tier<0||tier>3||!Number.isSafeInteger(opened)||opened<0||
@@ -8572,9 +8592,10 @@
             while(pool>0&&!pools[pool].length)pool--;
             if(!pools[pool].length)return {error:'该账号还没有可用的宝石池'};
             const type=pools[pool][Math.floor(roll(9)*pools[pool].length)];
-            rows.push({offset:offset+1,upgraded,key:type+':'+pool,type});
+            rows.push({offset:offset+1,upgraded,rarity:pool,key:type+':'+pool,type});
         }
-        return {opened,rows};
+        const stock=s.under.geodes?.[tier]??0;
+        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,bundle:verified[0]};
     }
 
     // Keep each day's pre-draw prediction and actual result together. A draw first
@@ -15733,7 +15754,7 @@
         Object.assign(module.exports,{ROAMING_DATA,roamingProgress,roamingPlan,undergroundTeamContext,undergroundStatus,undergroundStartFloor,undergroundBay,acquisitionSources,legendRequirements,prerequisiteRoutes,dexWaitAdvice,hasWildSource,WILD_SHINY_IDS});
         Object.assign(module.exports,{normalizeServiceState,parallelPlan,taskExecutionState,undergroundBackgroundUnlocked,undergroundIdleMembers,configurationProfile,parseConfigurationProfile,importConfigurationProfile,shinyOdds,backgroundKeepalive,pageHidden});
         Object.assign(module.exports,{NURSERY_RULES,NURSERY_LINEAGE,nurseryHash,nurserySeed,nurseryFixedRoll,nurseryEggRate,nurseryEggKey,eggOutcome,nurseryParentPool,nurseryOffspringId,nurseryForecast,nurserySnapshot,NURSERY_LEDGER_LIMITS,NurseryLedger,NURSERY_STORE_PREFIX,nurseryRuntimeOptions,NurseryMonitor,nextNurseryFeed,nurseryFeedWindow});
-        Object.assign(module.exports,{ItemRoundTracker,expeditionPreview,geodePreview,RaidRerollLedger,routeMemberComparison,moveAdvice,familyMembers});
+        Object.assign(module.exports,{ItemRoundTracker,expeditionPreview,undergroundNextThemes,geodePreview,geodeRuntimeBuild,RaidRerollLedger,routeMemberComparison,moveAdvice,familyMembers});
         Object.assign(module.exports,{wildShinyForecast,nextRouteBerry,taskBerryChoices});
         Object.assign(module.exports,{wildHandoffCell,planWildHandoff,startWildHandoff,stepWildHandoff});
         return;
@@ -16683,14 +16704,16 @@
         const tier=chooser('晶洞档位',GEODE_TIERS.map((name,i)=>[i,name]));
         const range=chooser('向后查看',[12,24,48].map(n=>[n,n+' 次']));
         const summary=element('p','','hint'),floors=element('ol','');
-        const geodes=element('details',''),geodeText=element('p','','hint'),rolls=element('ol','');
+        const nextThemes=element('div','','sub');
+        const geodes=element('details',''),geodeText=element('p','','hint'),nextGem=element('p',''),rolls=element('ol','');
+        nextGem.setAttribute('role','status');
         const crystalIcon=gameItemIcon('0');
         tier.wrap.prepend(crystalIcon);
-        geodes.append(element('summary','未来晶洞 · 公式预测'),tier.wrap,range.wrap,geodeText,rolls);
-        under.append(slotMenu.wrap,targetMenu.wrap,summary,floors,geodes);
+        geodes.append(element('summary','未来晶洞 · 公式预测'),tier.wrap,range.wrap,nextGem,geodeText,rolls);
+        under.append(slotMenu.wrap,targetMenu.wrap,summary,floors,nextThemes,geodes);
         const roundTitle=element('strong','本轮掉落点'),roundNote=element('p','','hint'),roundRows=element('div','');
         item.append(roundTitle,roundNote,roundRows);
-        let last,slotKey,targetKey,underKey,geodeKey,raidKey,roundKey,previousAccount;
+        let last,slotKey,targetKey,underKey,nextThemesKey,geodeKey,raidKey,roundKey,previousAccount;
         const nameOf=reg=>DATA.regions.find(r=>r.key===reg)?.name||reg;
         const rewardText=values=>values.map(([name,n])=>name+' ×'+n).join('、')||'暂无掉落';
         function options(menu,rows){
@@ -16718,13 +16741,30 @@
             const labels=lines.map(r=>(r.reached?'已通过':'待到达')+' · 第 '+r.floor+' 层 · '+r.loot.map(v=>v.name+' ×'+v.n).join('、'));
             const view=JSON.stringify([status,labels]);
             if(view!==underKey){underKey=view;summary.textContent=status;floors.replaceChildren(...labels.map((t,i)=>element('li',t,lines[i].reached?'reached':'upcoming')));}
+            const next=undergroundNextThemes(s,now),themeSignature=JSON.stringify(next);
+            if(themeSignature!==nextThemesKey){
+                nextThemesKey=themeSignature;nextThemes.hidden=!next.length;
+                const names={flooded:'水淹洞窟',volcanic:'火山洞窟',crystal:'水晶洞窟',dark:'幽暗洞窟',ancient:'远古洞窟',galleries:'地下走廊'};
+                const list=element('ul','');
+                list.append(...next.map(({bay,theme,state})=>element('li','第 '+(bay+1)+' 槽 · '+(theme?
+                    names[theme]+'（'+UNDER_THEMES[theme].map(type=>DATA.types[type]?.fr||type).join('、')+'）':
+                    state==='reroll'?'主题冲突，等待游戏重抽':'等待游戏抽取'))));
+                nextThemes.replaceChildren(element('strong','下一趟地下探险 · 已排定主题'),list);
+            }
             if(!geodes.open)return;
             if(crystalIcon.getAttribute('src')!==GAME_UI_ICONS[tier.select.value])crystalIcon.src=GAME_UI_ICONS[tier.select.value];
-            const source=nurseryRuntimeOptions(),preview=geodePreview(s,+tier.select.value,+range.select.value,source.bundle||source.build);
-            const message=preview.error||('已开启 '+preview.opened+' 次 · 已核对游戏构建 '+GEODE_RULES.build+' · 下列结果为预测');
-            const predictions=(preview.rows||[]).map(r=>'第 '+r.offset+' 次 · '+GEODE_TIERS[r.upgraded]+'晶洞 · '+(DATA.types[r.type]?.fr||r.type)+'属性'+GEODE_TIERS[Number(r.key.split(':')[1])]+'宝石');
-            const seq=JSON.stringify([message,predictions]);
-            if(seq!==geodeKey){geodeKey=seq;geodeText.textContent=message;rolls.replaceChildren(...predictions.map(t=>element('li',t)));}
+            const inputTier=+tier.select.value,preview=geodePreview(s,inputTier,+range.select.value,geodeRuntimeBuild());
+            const describe=row=>{
+                const upgrade=row.upgraded>inputTier?' · 升档 '+GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded]:'';
+                return (DATA.types[row.type]?.fr||row.type)+'属性'+GEODE_TIERS[row.rarity]+'宝石'+upgrade;
+            };
+            const firstGem=preview.rows?.[0],title=firstGem?'下一枚预计 '+describe(firstGem):'';
+            const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
+            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · 已核对构建 '+preview.bundle);
+            const predictions=(preview.rows||[]).map(row=>'第 '+row.offset+' 次 · '+describe(row)+
+                (preview.stock!==null&&row.offset>preview.stock?' · 当前库存之外':''));
+            const seq=JSON.stringify([title,message,predictions]);
+            if(seq!==geodeKey){geodeKey=seq;nextGem.textContent=title;geodeText.textContent=message;rolls.replaceChildren(...predictions.map(t=>element('li',t)));}
         }
         function update(s,now,ui){
             last={s,ui};const ok=!!s?.adv&&engine.account===accountId(s);

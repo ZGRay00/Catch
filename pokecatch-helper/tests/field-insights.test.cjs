@@ -1,7 +1,7 @@
 'use strict';
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
-const {ItemRoundTracker,expeditionPreview,geodePreview,RaidRerollLedger,parisDay}=require('../../Pokecatch自动助手.user.js');
+const {ItemRoundTracker,expeditionPreview,undergroundNextThemes,geodePreview,geodeRuntimeBuild,RaidRerollLedger,parisDay}=require('../../Pokecatch自动助手.user.js');
 
 test('item observations deduplicate saves, isolate purchases and restart on chapter rollover',()=>{
     const tracker=new ItemRoundTracker(),engine={running:true,account:'P',runId:1,settings:{mode:'item',itemId:'deep-sea-tooth'}};
@@ -28,12 +28,39 @@ test('underground separates rewards in reached floors, upcoming rewards and reca
 });
 
 test('geode preview matches fixed native openings and rejects unknown builds or invalid counters',()=>{
-    const s={trainer:{id:'31415',since:98765432100},adv:{unlocked:2,badges:[]},mons:[{id:49303}],under:{slots:[],opened:[0,5,1,12]}};
+    const s={trainer:{id:'31415',since:98765432100},adv:{unlocked:2,badges:[]},mons:[{id:49303}],under:{slots:[],opened:[0,5,1,12],geodes:[3,0,0,0]}};
     const actual=['ghost:0','steel:0','normal:0','ground:0','electric:0','normal:1','ground:0','fire:0','poison:0','ghost:0','rock:0','fairy:0'];
     const model=geodePreview(s,0,12,'f1ef0dd44e');
     assert.deepEqual(model.rows.map(r=>r.key),actual);assert.equal(model.rows[5].upgraded,1);assert.equal(s.under.opened[0],0);
+    assert.equal(model.stock,3);
+    assert.equal(model.rows[5].rarity,1);
+    for(const build of ['406d1bf388','e2eb68ec8c']){
+        const current=geodePreview(s,0,12,build);
+        assert.equal(current.bundle,'e2eb68ec8c');
+        assert.deepEqual(current.rows,model.rows);
+    }
     assert.ok(geodePreview(s,0,12,'different-build').error);
     s.under.opened[0]=-1;assert.ok(geodePreview(s,0,12,'bd1d674523').error);
+});
+
+test('geode runtime checks the loaded application and rejects multiple different bundles',t=>{
+    const original=global.document;
+    t.after(()=>{if(original===undefined)delete global.document;else global.document=original;});
+    const scripts=['/bundle/app.e2eb68ec8c.js'];
+    global.document={querySelectorAll:()=>scripts.map(src=>({getAttribute:()=>src}))};
+    assert.equal(geodeRuntimeBuild(),'e2eb68ec8c');
+    scripts.push('/bundle/app.f3a9382a50.js');
+    assert.equal(geodeRuntimeBuild(),null);
+});
+
+test('next expedition themes use saved draws and flag the game reroll for a conflicting bay',()=>{
+    const s={under:{extra:3,next:{0:'volcanic',1:'volcanic',3:'ancient'},slots:[{bay:0,theme:'flooded'},{bay:2,theme:'ancient'}]}};
+    assert.deepEqual(undergroundNextThemes(s).map(row=>[row.theme,row.state]),[
+        ['volcanic','saved'],['volcanic','saved'],[null,'pending'],[null,'reroll'],
+    ]);
+    s.under.slots.shift();
+    assert.deepEqual(undergroundNextThemes(s)[1],{bay:1,theme:null,state:'reroll'});
+    assert.deepEqual(undergroundNextThemes({}),[]);
 });
 
 test('raid history retains pre-draw evidence through reload and excludes retrospective records from its hit rate',()=>{

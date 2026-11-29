@@ -19,14 +19,16 @@
         const tier=chooser('晶洞档位',GEODE_TIERS.map((name,i)=>[i,name]));
         const range=chooser('向后查看',[12,24,48].map(n=>[n,n+' 次']));
         const summary=element('p','','hint'),floors=element('ol','');
-        const geodes=element('details',''),geodeText=element('p','','hint'),rolls=element('ol','');
+        const nextThemes=element('div','','sub');
+        const geodes=element('details',''),geodeText=element('p','','hint'),nextGem=element('p',''),rolls=element('ol','');
+        nextGem.setAttribute('role','status');
         const crystalIcon=gameItemIcon('0');
         tier.wrap.prepend(crystalIcon);
-        geodes.append(element('summary','未来晶洞 · 公式预测'),tier.wrap,range.wrap,geodeText,rolls);
-        under.append(slotMenu.wrap,targetMenu.wrap,summary,floors,geodes);
+        geodes.append(element('summary','未来晶洞 · 公式预测'),tier.wrap,range.wrap,nextGem,geodeText,rolls);
+        under.append(slotMenu.wrap,targetMenu.wrap,summary,floors,nextThemes,geodes);
         const roundTitle=element('strong','本轮掉落点'),roundNote=element('p','','hint'),roundRows=element('div','');
         item.append(roundTitle,roundNote,roundRows);
-        let last,slotKey,targetKey,underKey,geodeKey,raidKey,roundKey,previousAccount;
+        let last,slotKey,targetKey,underKey,nextThemesKey,geodeKey,raidKey,roundKey,previousAccount;
         const nameOf=reg=>DATA.regions.find(r=>r.key===reg)?.name||reg;
         const rewardText=values=>values.map(([name,n])=>name+' ×'+n).join('、')||'暂无掉落';
         function options(menu,rows){
@@ -54,13 +56,30 @@
             const labels=lines.map(r=>(r.reached?'已通过':'待到达')+' · 第 '+r.floor+' 层 · '+r.loot.map(v=>v.name+' ×'+v.n).join('、'));
             const view=JSON.stringify([status,labels]);
             if(view!==underKey){underKey=view;summary.textContent=status;floors.replaceChildren(...labels.map((t,i)=>element('li',t,lines[i].reached?'reached':'upcoming')));}
+            const next=undergroundNextThemes(s,now),themeSignature=JSON.stringify(next);
+            if(themeSignature!==nextThemesKey){
+                nextThemesKey=themeSignature;nextThemes.hidden=!next.length;
+                const names={flooded:'水淹洞窟',volcanic:'火山洞窟',crystal:'水晶洞窟',dark:'幽暗洞窟',ancient:'远古洞窟',galleries:'地下走廊'};
+                const list=element('ul','');
+                list.append(...next.map(({bay,theme,state})=>element('li','第 '+(bay+1)+' 槽 · '+(theme?
+                    names[theme]+'（'+UNDER_THEMES[theme].map(type=>DATA.types[type]?.fr||type).join('、')+'）':
+                    state==='reroll'?'主题冲突，等待游戏重抽':'等待游戏抽取'))));
+                nextThemes.replaceChildren(element('strong','下一趟地下探险 · 已排定主题'),list);
+            }
             if(!geodes.open)return;
             if(crystalIcon.getAttribute('src')!==GAME_UI_ICONS[tier.select.value])crystalIcon.src=GAME_UI_ICONS[tier.select.value];
-            const source=nurseryRuntimeOptions(),preview=geodePreview(s,+tier.select.value,+range.select.value,source.bundle||source.build);
-            const message=preview.error||('已开启 '+preview.opened+' 次 · 已核对游戏构建 '+GEODE_RULES.build+' · 下列结果为预测');
-            const predictions=(preview.rows||[]).map(r=>'第 '+r.offset+' 次 · '+GEODE_TIERS[r.upgraded]+'晶洞 · '+(DATA.types[r.type]?.fr||r.type)+'属性'+GEODE_TIERS[Number(r.key.split(':')[1])]+'宝石');
-            const seq=JSON.stringify([message,predictions]);
-            if(seq!==geodeKey){geodeKey=seq;geodeText.textContent=message;rolls.replaceChildren(...predictions.map(t=>element('li',t)));}
+            const inputTier=+tier.select.value,preview=geodePreview(s,inputTier,+range.select.value,geodeRuntimeBuild());
+            const describe=row=>{
+                const upgrade=row.upgraded>inputTier?' · 升档 '+GEODE_TIERS[inputTier]+' → '+GEODE_TIERS[row.upgraded]:'';
+                return (DATA.types[row.type]?.fr||row.type)+'属性'+GEODE_TIERS[row.rarity]+'宝石'+upgrade;
+            };
+            const firstGem=preview.rows?.[0],title=firstGem?'下一枚预计 '+describe(firstGem):'';
+            const inventory=preview.stock===null?'库存未知':'库存 '+preview.stock+' 枚';
+            const message=preview.error||('该档已开启 '+preview.opened+' 次 · '+inventory+' · 已核对构建 '+preview.bundle);
+            const predictions=(preview.rows||[]).map(row=>'第 '+row.offset+' 次 · '+describe(row)+
+                (preview.stock!==null&&row.offset>preview.stock?' · 当前库存之外':''));
+            const seq=JSON.stringify([title,message,predictions]);
+            if(seq!==geodeKey){geodeKey=seq;nextGem.textContent=title;geodeText.textContent=message;rolls.replaceChildren(...predictions.map(t=>element('li',t)));}
         }
         function update(s,now,ui){
             last={s,ui};const ok=!!s?.adv&&engine.account===accountId(s);

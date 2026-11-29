@@ -162,8 +162,28 @@
         }
         return {current,from,floors,rows,earned:[...earned],planned:[...planned],recalled:slot.recalled!=null};
     }
+    function undergroundNextThemes(s,now=Date.now()){
+        if(!s?.under)return [];
+        const status=undergroundStatus(s,now);
+        const known=value=>typeof value==='string'&&Object.hasOwn(UNDER_THEMES,value)?value:null;
+        const bays=Array.from({length:status.capacity},(_,bay)=>{
+            const slot=undergroundBay(s,bay,status),saved=known(s.under.next?.[bay]);
+            return {bay,occupied:!!slot,shown:known(slot?.theme||saved),saved};
+        });
+        return bays.map(({bay,saved})=>{
+            const conflict=saved&&bays.some(other=>other.bay!==bay&&other.shown===saved&&(other.occupied||other.bay<bay));
+            return {bay,theme:conflict?null:saved,state:conflict?'reroll':saved?'saved':'pending'};
+        });
+    }
+
+    function geodeRuntimeBuild(){
+        const bundles=gameBundleHashes();
+        if(bundles.size)return bundles.size===1?[...bundles][0]:null;
+        return nurseryRuntimeOptions().build;
+    }
     function geodePreview(s,tier,horizon,build){
-        if(build!==GEODE_RULES.build&&build!==GEODE_RULES.bundle)return {error:'当前游戏构建尚未核对晶洞公式'};
+        const verified=Object.entries(GEODE_RULES.verifiedBundles).find(([bundle,launcher])=>build===bundle||build===launcher);
+        if(!verified)return {error:'当前游戏构建尚未核对晶洞公式'};
         const seed=nurserySeed(s),opened=s?.under?.opened?.[tier]??0;
         if(!s?.adv||!s.under||!seed)return {error:'缺少地下记录或训练师标识'};
         if(!Number.isInteger(tier)||tier<0||tier>3||!Number.isSafeInteger(opened)||opened<0||
@@ -184,9 +204,10 @@
             while(pool>0&&!pools[pool].length)pool--;
             if(!pools[pool].length)return {error:'该账号还没有可用的宝石池'};
             const type=pools[pool][Math.floor(roll(9)*pools[pool].length)];
-            rows.push({offset:offset+1,upgraded,key:type+':'+pool,type});
+            rows.push({offset:offset+1,upgraded,rarity:pool,key:type+':'+pool,type});
         }
-        return {opened,rows};
+        const stock=s.under.geodes?.[tier]??0;
+        return {opened,rows,stock:Number.isSafeInteger(stock)&&stock>=0?stock:null,bundle:verified[0]};
     }
 
     // Keep each day's pre-draw prediction and actual result together. A draw first

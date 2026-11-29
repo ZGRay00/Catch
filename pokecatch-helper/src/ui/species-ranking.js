@@ -6,14 +6,14 @@
             <div class="ranking-filters">
                 <label>属性<select data-rank="type"></select></label>
                 <label>榜单<select data-rank="order"><option value="overall">综合榜</option><option value="power">威力榜</option></select></label>
-                <label class="ranking-wide">计算口径<select data-rank="source"><option value="sheet">原表 · 插件 v${SPECIES_RANKING_DATA.version}</option><option value="game">游戏默认招式 · 按相同公式复算</option></select></label>
+                <label class="ranking-wide">计算口径<select data-rank="source"><option value="game" selected>现行游戏 · Lv.100 招式复算</option><option value="sheet">原表 · 插件 v${SPECIES_RANKING_DATA.version}</option></select></label>
                 <input class="ranking-wide" type="search" data-rank="search" aria-label="在此属性搜索宝可梦" placeholder="在此属性搜索名称或编号">
             </div>
             <details class="ranking-rules"><summary>分数怎么算？</summary>
                 <p>按 100 级、普通色、无星级及道具加成计算。双属性分别入榜，形态单列。每个属性独立计分。</p>
-                <p>期望输出 = 威力 × 命中率 × 1.5 × 攻击或特攻。命中率按威力从 40 到 150 线性降至 80%，两端分别取 100% 和 80%，先保留两位小数。</p>
+                <p>期望输出 = 威力 × 命中率 × 1.5 × 攻击或特攻。游戏口径取 100 级可用的本系攻击招式，使用原生威力及命中率，命中率保留两位小数。</p>
                 <p>耐久 = 生命 ×（防御 + 特防）。生命取种族值 × 2 + 110，其他能力取种族值 × 2 + 5。输出、耐久及两者乘积分别除以本属性最高值，再乘 100，得到输出分、耐久分和综合分。</p>
-                <p>游戏口径按版本 ${SPECIES_RANKING_DATA.bundle} 的默认学习表与专属招式威力复算，替换期望输出有变化的选招。两种口径都只比较本系静态表现。</p>
+                <p>已核对游戏构建 ${SPECIES_RANKING_DATA.build}（应用 ${SPECIES_RANKING_DATA.bundle}）。原表保留原始名单与公式。两种口径都比较本系静态表现。</p>
             </details>
             <div data-rank="results"></div>
             <div class="insight-pages ranking-pages"><button type="button" data-rank="prev">上一页</button><span data-rank="page" role="status"></span><button type="button" data-rank="next">下一页</button></div>`;
@@ -47,7 +47,8 @@
                     '期望输出 '+format(row.expected/1000)+' 千 · 耐久 '+format(row.bulk/1000)+' 千',
                     '输出分 '+format(row.outputScore)+' · 耐久分 '+format(row.bulkScore)+' · 综合分 '+format(row.overallScore),
                     '威力榜第 '+row.powerRank+' 名 · 综合榜第 '+row.overallRank+' 名'];
-                if(row.sheetMove!==row.gameMove)lines.push('原表选招为'+row.sheetMove+'，游戏默认招式复算选用'+row.gameMove+'。');
+                if(!row.sheetMove)lines.push('现行游戏榜新增条目。');
+                else if(row.sheetMove!==row.gameMove)lines.push('原表选招为'+row.sheetMove+'，游戏复算选用'+row.gameMove+'。');
                 for(const line of lines){const p=document.createElement('p');p.textContent=line;details.append(p);}
                 list.append(details);
             }

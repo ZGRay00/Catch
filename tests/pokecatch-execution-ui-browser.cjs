@@ -35,8 +35,10 @@ async function main(){
                 const box=el.getBoundingClientRect();return box.right<=innerWidth+1&&box.left>=-1;
             });
             const first=get('results').querySelector('.ranking-name').textContent;
+            const initialSource=get('source').value;
             get('next').click();const second=get('page').textContent;
             choose('type','water');choose('order','power');
+            choose('source','sheet');
             get('search').value='#42301';get('search').dispatchEvent(new Event('input'));
             const result=()=>get('results').querySelector('details');
             result().querySelector('summary').click();const sheet=result().textContent;
@@ -46,9 +48,10 @@ async function main(){
             q('[data-workspace="settings"]').click();const pref=q('[data-nursery-pref="autoFeed"]'),group=pref.closest('details');
             group.querySelector('summary').click();const visible=pref.checkVisibility()&&group.open;group.open=false;
             q('[data-workspace="tasks"]').click();
-            return {first,second,sheet,game,empty,fits,visible};
+            return {first,initialSource,second,sheet,game,empty,fits,visible};
         })()`);
         assert.equal(rankingUI.first,'请假王');assert.match(rankingUI.second,/^2 \//);
+        assert.equal(rankingUI.initialSource,'game');
         assert.match(rankingUI.sheet,/浊流（特殊）/);assert.match(rankingUI.game,/水炮（特殊）/);
         assert.match(rankingUI.empty,/没有匹配/);assert.ok(rankingUI.fits&&rankingUI.visible);
         checks.push('the 320px ranking view fits, pages, searches forms and switches audited move sources; nursery settings expand');

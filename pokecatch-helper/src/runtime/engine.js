@@ -656,6 +656,7 @@
             this.startItems=itemCounter(s,cfg.itemId);
             this.moneyRankingSince=null;
             this.moneyBoundaryUntil=0;
+            this.trainingBoundaryUntil=0;
             this.sessionItemId=cfg.itemId;
             this.trainProtected=cfg.mode==='train'?trainingUids(s,cfg):[];
             this.trainingSelection=cfg.trainUid;
@@ -1377,6 +1378,7 @@
             if(this.saveUnavailableAt!=null)return 3000;
             if(this.manual){const left=Number(this.manual.until)-now;return left>0?Math.min(1200,Math.max(50,left)):1200;}
             if(this.wildHandoff&&this.wildHandoff.stage!=='count')return 350;
+            if(this.trainingBoundaryUntil>now&&!this.driver.pendingMap?.arrival)return 400;
             if(Number.isFinite(this.driver.pendingMap?.started)||Number.isFinite(this.driver.teamTask?.started)){
                 const at=this.driver.pendingMap?.arrival?.at??this.driver.teamTask?.pending?.at;
                 if(at!=null)return now-at<1800?350:1200;
@@ -1905,7 +1907,7 @@
                 const pending = this.driver.pendingMap;
                 if(pending.options?.farmSegment){this.followFarmSegment(s,pending,now);return;}
                 const mode=this.settings.mode;
-                if(!pending.options?.zone&&!pending.routePlan)this.previewDestination(s,pending.row,now);
+                if(!pending.options?.zone&&!pending.options?.preferredTraining&&!pending.routePlan)this.previewDestination(s,pending.row,now);
                 if(pending.arrival){this.observeMapArrival(s,pending,now);return;}
                 if(pending.options?.zone&&pending.options.tier&&(Number(s.elite?.[pending.row.id]?.t)||0)+1!==pending.options.tier){
                     this.driver.pendingMap=null;
@@ -1947,6 +1949,15 @@
                 if (!wasWaiting&&now - pending.started > 60000) { this.stop('地图操作超时，请检查地区解锁和页面控件'); return; }
                 if(!pending.options?.zone&&!this.routeRequestValid(s,pending,now)){
                     this.driver.pendingMap=null;this.telemetry.sample=null;this.status='地图或队伍条件已变化，重新比较路线';return;
+                }
+                if(pending.options?.preferredTraining){
+                    if(s.adv.battle||s.adv.pending){
+                        pending.started=now;
+                        this.waitForPreferredTraining(s,pending.row,now);
+                        return;
+                    }
+                    this.trainingBoundaryUntil=0;
+                    this.previewDestination(s,pending.row,now);
                 }
                 if(!pending.options?.zone&&!pending.options?.restart&&this.routeReached(s,pending.row)){
                     if(this.driver.nav('adventure'))this.confirmMapArrival(s,pending,now);
@@ -2007,7 +2018,8 @@
             const paired=this.visit?.activeRoutePlan;
             const pairedReady=paired&&this.verifiedFarmHeld(s,now);
             if(paired&&!pairedReady)delete this.visit.activeRoutePlan;
-            if(this.settings.mode!=='item'&&!directedHunt&&!pairedReady&&this.settings.autoTeam&&(!startingBattle||this.target||this.settings.mode==='progress')&&this.fitTeam(s,now))return;
+            const preferredTraining=this.preferredTrainingDeparture(s,now);
+            if(!preferredTraining&&this.settings.mode!=='item'&&!directedHunt&&!pairedReady&&this.settings.autoTeam&&(!startingBattle||this.target||this.settings.mode==='progress')&&this.fitTeam(s,now))return;
             const roadPending=Array.isArray(s.road)&&s.road.length>0&&(s.road.length!==s.team.length||s.road.some((uid,i)=>uid!==s.team[i]));
             if(roadPending)this.telemetry.sample=null;
             if (this.target && this.target.members.includes(s.adv.chapter) && !roadPending) {
@@ -2025,6 +2037,10 @@
                     this.log(`${this.target.name} 本次驻留累计失败 ${count} 次，避开 15 分钟`);this.target=null;this.telemetry.sample=null;
                     if(dex)dexRoutes=dexRanking(s,this.settings,this.cooldowns,now,dex);
                 }
+            }
+            if(preferredTraining){
+                this.followPreferredTraining(s,preferredTraining,roadPending,now);
+                return;
             }
             if (this.settings.mode === 'progress') { this.progress(s, now); return; }
             if(this.settings.mode==='shiny'){
@@ -2736,6 +2752,36 @@
             const ready=available();
             return ready?selectYieldRoutes(request,ready,cooldowns,now):null;
         }
+        preferredTrainingDeparture(s,now){
+            if(this.settings.mode!=='train')return null;
+            const key=farmMapChoice(this.settings);
+            if(!key||String(CHAPTERS.get(s.adv.chapter)?.loop)===key||this.cooldowns[key]>now)return null;
+            const candidate=yieldRouteScope('xp',s,this.settings).maps.find(row=>row.key===key);
+            if(!candidate||this.strictPlanning&&!pickupNavigationKnown(this.settings,candidate))return null;
+            const rows=this.rankedYieldRoutes(s,'xp',this.cooldowns,now);
+            if(!rows)return {row:candidate,checking:true};
+            const row=rows.find(route=>route.key===key&&route.trainingSafe);
+            return row?{row,checking:false}:null;
+        }
+        waitForPreferredTraining(s,row,now){
+            this.trainingBoundaryUntil=now+2000;
+            this.previewDestination(s,row,now);
+            this.status=`首选地图 · ${row.name} · 等待当前战斗或奖励结算`;
+            this.driver.nav('adventure');
+        }
+        followPreferredTraining(s,departure,roadPending,now){
+            const {row,checking}=departure;
+            if(checking||roadPending){
+                this.lastProgress=now;
+                this.status=`首选地图 · ${row.name} · ${checking?'正在核对当前队伍':'等待新队伍在治疗点上阵'}`;
+                this.driver.nav('adventure');
+                return;
+            }
+            if(s.adv.battle||s.adv.pending){this.waitForPreferredTraining(s,row,now);return;}
+            this.trainingBoundaryUntil=0;
+            this.travel(row,now,{preferredTraining:true});
+            if(this.driver.pendingMap?.row===row)this.log(`前往首选练级地图 · ${row.name}`);
+        }
         farm(s, now, mode) {
             const rank=cooldowns=>mode==='item'?itemRanking(s,this.settings,this.metrics,cooldowns,now):this.rankedYieldRoutes(s,'xp',cooldowns,now);
             const held=mode==='train'&&this.heldFarm(s,'xp',now);
@@ -3128,6 +3174,7 @@
             if(!chapter||row.reg!==chapter.reg||String(chapter.loop)!==row.key||!row.members?.includes(row.id)||
                 !row.members.every(id=>{const c=CHAPTERS.get(id);return c?.reg===row.reg&&String(c.loop)===row.key;}))return false;
             if(this.cooldowns[row.key]>now)return false;
+            if(options?.preferredTraining&&(mode!=='train'||row.key!==farmMapChoice(this.settings)))return false;
             const progress=new Set(['kanto',currentRegion(s),...(s.travel?.to||[]),s.link?.to]);
             if(!progress.has(row.reg)||!Number.isInteger(s.adv.unlocked)||s.adv.unlocked<row.id)return false;
             if(mode==='item'&&!itemRanking(s,this.settings,{},this.cooldowns,now).some(r=>routeIdentity(r)===routeIdentity(row)))return false;

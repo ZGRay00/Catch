@@ -63,6 +63,59 @@ test('linked travel confirms the destination wallet only after the native side c
     e.observeMapArrival(s,pending,now+2400);assert.equal(e.target,target);
 });
 
+test('active Unova league review cannot supersede the preferred Giant Chasm departure',async t=>{
+    const {s,e,save}=fixture(t,{mode:'train',region:'current',trainMap:'83',trainLevel:100,autoTeam:true,trainBuff:false,trainBuddy:false});
+    const cave={...row(83),trainingSafe:true,rate:115000},league={...row(77),trainingSafe:true,rate:210000};
+    s.travel.to=['unova'];
+    s.mons.forEach(mon=>mon.reg='unova');
+    Object.assign(s.adv,{chapter:77,unlocked:83,loops:[league.key],battle:{kind:'gym'},nodes:[{type:'gym'}]});
+    save();e.strictPlanning=true;
+    e.confirmMapArrival(e.read(),{row:league},now);
+    const reviews=[],clicks=[];
+    let ranked=null;
+    e.rankedYieldRoutes=()=>ranked;
+    e.fitTeam=(_state,_now,_roamer,preview)=>{
+        reviews.push(preview?.key??league.key);
+        return !preview;
+    };
+    e.driver.map=(target,_state,options)=>{clicks.push(target.key);assert.equal(options.preferredTraining,true);return true;};
+
+    await e.step(now);
+    assert.deepEqual(reviews,[],'a pending preference assessment must not start a competing current-map review');
+    ranked=[league,cave];
+    await e.step(now+1200);
+    assert.deepEqual(reviews,[cave.key]);
+    assert.equal(e.nextDelay(now+1300),400);
+    assert.match(e.status,/巨人洞窟.*结算/);
+    assert.equal(e.driver.pendingMap,null);
+
+    delete s.adv.battle;save();await e.step(now+1600);
+    assert.equal(e.driver.pendingMap.row,cave);
+    s.adv.pending={type:'reward'};save();await e.step(now+2000);
+    assert.deepEqual(clicks,[],'a new reward must settle even after navigation was queued');
+    delete s.adv.pending;save();await e.step(now+2400);
+    assert.deepEqual(clicks,[cave.key]);
+    s.adv.chapter=cave.id;s.adv.loops=[cave.key];save();await e.step(now+2800);
+    assert.equal(e.target,cave);
+    assert.equal(e.driver.pendingMap,null);
+    assert.ok(reviews.every(key=>key===cave.key));
+});
+
+test('an unsafe or cooling down preferred training map leaves the fallback team review available',async t=>{
+    const {s,e}=fixture(t,{mode:'train',trainMap:'1',trainLevel:100,autoTeam:true});
+    let reviews=0;
+    e.fitTeam=()=>{reviews++;return true;};
+    e.rankedYieldRoutes=()=>[{...row(0),trainingSafe:true},{...row(1),trainingSafe:false}];
+    await e.step(now);
+    assert.equal(reviews,1);
+    assert.equal(e.driver.pendingMap,null);
+    e.cooldowns['1']=now+60000;
+    e.rankedYieldRoutes=()=>assert.fail('a cooling down preference cannot block the current map');
+    await e.step(now+1200);
+    assert.equal(reviews,2);
+    assert.equal(s.adv.chapter,0);
+});
+
 function verifiedMoneyTrip(t){
     const {s,e,save}=fixture(t,{autoPrepare:true,autoTeam:true,autoEvolve:false,moneyBuff:false});
     const roster=[[370,97],[277,100],[465,100],[10,99],[289,100],[13,75],[635,100],[612,100],[534,100],[609,100],[598,100],[530,100],[637,100]];

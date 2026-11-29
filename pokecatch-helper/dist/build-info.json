@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.9.6",
-  "scriptSha256": "fdd929f79bca07c70f1c73b328da3bb1a988178d77ae4889562416167f38b706",
-  "metadataSha256": "4a0f859a86631fb228750ec04f8d778c42d15fe9f4c1721b5d28042dfc778d8b",
+  "version": "8.9.7",
+  "scriptSha256": "4f16193d052acf472426b7ae7aec1a78ab1de037bbc4c64e5092c35bf476ee71",
+  "metadataSha256": "fe256c5fb2f33c5f956a5a071b663119db2a91be218e29d50d9f5f717fdb203b",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "bd7f096ee6c08159c269b15e7e2816eb284f2782699cc5e5743f6672f56eecf5"
+      "sha256": "025b8e535373d7ab501aa8ef2619b9823462889bd39620f3102af6c89634ed20"
     },
     {
       "file": "build.manifest.json",
@@ -178,11 +178,11 @@
     },
     {
       "file": "data/species-ranking.json",
-      "sha256": "cd80480c223ff5b8a88b1067d65aa4c39f117cac54b9d09d0da9220c5f565a08"
+      "sha256": "707d227f9ba27ed734e529d49ac16cc808956817505afb347efcb9340752f47b"
     },
     {
       "file": "src/models/species-ranking.js",
-      "sha256": "0e12d68259dfee4f3d269e52b7be3e1dcc38dacb25df27a4374acee73e68f246"
+      "sha256": "f6130d9cea085b0692dd5e018aa215a16f4ec38f084c94d9fc7e549c6b4349e8"
     },
     {
       "file": "data/geode-rules.json",
@@ -214,7 +214,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "1576df404834c9f5744d0b202fa1d86cf7ee165cea385222bdf84b7545ad5297"
+      "sha256": "038cd3b0f31c36827770c0e1cc126d8063f3388005d4ca0f5a54d994e336fcbb"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -234,7 +234,7 @@
     },
     {
       "file": "src/ui/species-ranking.js",
-      "sha256": "e3e196990abd924ab6ebb400e96c8930e1f141550537f3d99e92b90b5c7a67fd"
+      "sha256": "f650e3c49ef9a5beb672fe2a3f8c0289b8fef5c5dca1a1ce24be772d36a052ef"
     },
     {
       "file": "src/ui/gameplay-insights.js",

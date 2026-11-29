@@ -78,7 +78,7 @@
         const host = document.createElement('div');ownedHost=host;host.id = 'pokecatch-auto-helper';
         host.style.cssText = 'display:block!important;visibility:visible!important;opacity:1!important;position:fixed;right:14px;top:86px;z-index:2147483000;max-width:calc(100vw - 20px);';
         const root = host.attachShadow({ mode: 'open' });
-        const underStartControls = `<label class="field"><span>地下探险出发层</span><select data-setting="underStartChoice"><option value="auto">最高已解锁层</option>${UNDER_START_FLOORS.map(n=>`<option value="${n}">第 ${n} 层</option>`).join('')}</select></label><div class="hint" data-under-start-note></div><label class="field"><span>地下探险配队</span><select data-setting="underGoal"><option value="depth">冲层 · 优先连战和守卫</option><option value="money">刷金币 · 优先每小时收益</option><option value="native">自动优化 · 地下探险优先（游戏推荐）</option></select></label><div class="hint">自动优化可派出主队成员，确认出发后会重新检查当前任务的队伍。</div>`;
+        const underStartControls = `<label class="field"><span>地下探险出发层</span><select data-setting="underStartChoice"><option value="auto">最高已解锁层</option>${UNDER_START_FLOORS.map(n=>`<option value="${n}">第 ${n} 层</option>`).join('')}</select></label><div class="hint" data-under-start-note></div><label class="field"><span>地下探险配队</span><select data-setting="underGoal"><option value="depth">冲层 · 优先连战和守卫</option><option value="money">刷金币 · 优先每小时收益</option><option value="native">自动优化 · 地下探险优先（游戏推荐）</option></select></label><div class="hint">配队方式按账号自动保存，已有队列也会使用。自动优化可派出主队成员，确认出发后会重新检查当前任务的队伍。</div>`;
         const purchaseToggle = `<label class="purchase-toggle">
             <strong>自动购买</strong><span data-purchase-state aria-hidden="true"></span>
             <input type="checkbox" role="switch" data-setting="autoPurchase" aria-label="自动购买">
@@ -789,10 +789,12 @@
                 if(formSettings().mode==='breed')updateBreedingOptions(engine.state);
             }
             for (const input of root.querySelectorAll('[data-setting]')) {
-                const value = input.dataset.setting==='underStartChoice'?(formSettings().underAutoStart?'auto':undergroundStartFloor(formSettings(),UNDER_START_FLOORS)):formSettings()[input.dataset.setting];
+                const key=input.dataset.setting;
+                const value=key==='underGoal'?engine.settings.underGoal:formSettings()[key];
                 if (input.type === 'checkbox') input.checked = value;
+                else if(key==='underStartChoice')input.value=formSettings().underAutoStart?'auto':String(undergroundStartFloor(formSettings(),UNDER_START_FLOORS));
                 else if(!budgetDrafts.has(input))input.value = String(value);
-                if(input.dataset.setting!=='autoPurchase')input.disabled = formLocked();
+                if(key!=='autoPurchase'&&key!=='underGoal')input.disabled = formLocked();
             }
             const card=selectedCard();
             const dailyBase=queueForm||engine.daily?.base||formSettings();
@@ -856,8 +858,9 @@
             query('#progress-candy-toggle').classList.toggle('hidden',mode!=='progress');
             query('#candy-hint').textContent='先按经验缺口使用库存。购买档位按金币商店所属地区的徽章解锁，页面确认最高档后逐份购买。预算不足或经验会超过当前等级上限时，继续地图练级。';
         }
-        const editableControls=root.querySelectorAll('[data-setting]:not([data-setting="autoPurchase"]), [data-mode], #item-search');
+        const editableControls=root.querySelectorAll('[data-setting]:not([data-setting="autoPurchase"], [data-setting="underGoal"]), [data-mode], #item-search');
         const purchaseInputs=root.querySelectorAll('[data-setting="autoPurchase"]');
+        const underGoalInputs=root.querySelectorAll('[data-setting="underGoal"]');
         function renderPurchases(s){
             const inSettings=ui.workspace==='settings';
             const cardVisible=inSettings||(ui.workspace==='tasks'&&!query('#task-purchase').hidden);
@@ -1060,6 +1063,7 @@
             editNote.hidden=!editingJob;
             if(editingJob)editNote.textContent=queueError||(editingJob===newQueueJob?'正在配置要加入队列的新任务':`正在编辑队列中的「${planned.find(job=>job.id===editingJob)?.title||'任务'}」`);
             renderPurchases(s);
+            for(const input of underGoalInputs)input.disabled=locked||!engine.account;
             query('#reset').disabled = locked; query('#restore').disabled = locked || !engine.oldLoops;
             query('#import-profile').disabled=locked||!!editingJob||!engine.account;
             if(formLocked()!==lastLockState){
@@ -1417,18 +1421,21 @@
                 }
                 syncSettings();render();return true;
             }
-            if (formLocked()) return false;
-            const previous=formSettings();
+            const accountSetting=key==='underGoal';
+            if(formLocked()||accountSetting&&(!engine.account||engine.running||engine.suspended))return false;
+            const draft=queueForm&&!accountSetting;
+            const previous=draft?queueForm:engine.settings;
             const patch=key==='underStartChoice'?{underAutoStart:value==='auto',underFrom:value==='auto'?previous.underFrom:Number(value)}:{[key]:value};
             if(key==='trainUids')patch.trainUid='selected';
             if(key==='legendIds')patch.legendId=value[0]??null;
             const settings=normalizeSettings({...previous,...patch});
-            if(queueForm)queueForm=settings;else engine.settings=settings;
+            if(draft)queueForm=settings;else engine.settings=settings;
             try {
-                if(engine.account&&!editingJob&&!engine.persist())throw new Error('当前标签页无权保存设置，请切回管理该账号的标签页');
+                if(engine.account&&!draft&&!engine.persist())throw new Error('当前标签页无权保存设置，请切回管理该账号的标签页');
+                if(accountSetting)engine.status='地下探险配队已保存';
                 if (key === 'mode'&&!queueForm) { dailySelected=false; engine.status = `已选择${MODE_NAMES[engine.settings.mode]}，设置目标后开始`; engine.action = ''; }
             } catch(error) {
-                if(queueForm)queueForm=previous;else engine.settings=previous;
+                if(draft)queueForm=previous;else engine.settings=previous;
                 engine.status='设置未保存：'+(error.message||'请检查浏览器存储空间');
                 syncSettings();render();return false;
             }
@@ -1613,6 +1620,7 @@
             const jobs=engine.editableQueue(),i=jobs.findIndex(job=>job.id===editingJob),current=jobs[i];
             if(jobs.length>=50&&!current){engine.status='任务队列最多保存 50 项';render();return;}
             const settings=normalizeSettings(formSettings());
+            settings.underGoal=engine.settings.underGoal;
             if(editingJob&&editingJob!==newQueueJob&&!current){queueError='该任务已被移除，请取消编辑并返回队列。';render();return;}
             if(trainingEntry()&&engine.state){
                 if(trainingStatus(engine.state,settings).missing)return;

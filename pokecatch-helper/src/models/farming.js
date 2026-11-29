@@ -105,7 +105,7 @@
             appliedQueueEdits:new Set(engine.appliedQueueEdits),queueEdits:engine.queueEdits};
         try{
             engine.applyQueueEdits();
-            engine.settings=engine.taskSettings(profile.settings);engine.queue=profile.queue;engine.queueIndex=0;engine.queueRunning=false;engine.checkpoint=null;
+            engine.settings=engine.taskSettings(profile.settings,profile.settings.underGoal);engine.queue=profile.queue;engine.queueIndex=0;engine.queueRunning=false;engine.checkpoint=null;
             if(engine.persist(false,false)===false)throw new Error('另一个标签页已接管，配置未导入');
         }catch(err){Object.assign(engine,before);throw err;}
         engine.teamCheck=null;engine.target=null;engine.visit=null;engine.preparation=null;engine.raidPreparation=null;

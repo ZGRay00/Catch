@@ -338,9 +338,10 @@
                 return false;
             }
         }
-        taskSettings(raw) {
+        taskSettings(raw, underGoal = this.settings.underGoal) {
             const settings = normalizeSettings(raw);
             settings.autoPurchase = this.refreshAutoPurchase();
+            settings.underGoal = underGoal;
             return settings;
         }
         setAutoPurchase(enabled) {
@@ -731,8 +732,9 @@
             }
         }
         idleTaskSettings(){
-            if(!this.daily)return this.queueDraftBase?{...this.queueDraftBase,autoPurchase:this.settings.autoPurchase}:this.settings;
-            return {...this.daily.base,mode:this.daily.menuMode||this.daily.base.mode,autoPurchase:this.settings.autoPurchase};
+            const {autoPurchase,underGoal}=this.settings;
+            if(!this.daily)return this.queueDraftBase?{...this.queueDraftBase,autoPurchase,underGoal}:this.settings;
+            return {...this.daily.base,mode:this.daily.menuMode||this.daily.base.mode,autoPurchase,underGoal};
         }
         yieldLegendToDaily(s,now){
             const zone=s.adv.zone,daily=this.daily;

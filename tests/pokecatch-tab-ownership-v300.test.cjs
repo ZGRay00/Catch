@@ -214,6 +214,31 @@ test('reloaded queue checkpoints find the intended job by ID even when its old i
     resumed.stop();
 });
 
+test('underground team preference survives old queue entries, resume checkpoints and job transitions',t=>{
+    const {e,storage,key,make}=fixture(t);
+    e.stop();
+    e.settings.underGoal='native';
+    e.updateQueue([{id:'old-depth',settings:{mode:'money',underGoal:'depth'}},{id:'old-money',settings:{mode:'money',underGoal:'money'}}]);
+    e.startQueue();
+    assert.equal(e.running,true,e.status);
+    assert.equal(e.settings.underGoal,'native');
+    e.suspend();
+
+    const oldCheckpoint=JSON.parse(storage.getItem(key));
+    oldCheckpoint.resume.settings.underGoal='depth';
+    storage.setItem(key,JSON.stringify(oldCheckpoint));
+    const resumed=make();
+    resumed.tryResume();
+    assert.equal(resumed.running,true,resumed.status);
+    assert.equal(resumed.settings.underGoal,'native');
+
+    resumed.completeTask('first job finished');
+    assert.equal(resumed.queue[resumed.queueIndex].id,'old-money');
+    assert.equal(resumed.settings.underGoal,'native');
+    resumed.stop();
+    assert.equal(make().settings.underGoal,'native');
+});
+
 test('storage failures during ownership checks still allow Stop to clear its local scheduler',t=>{
     const {e,storage}=fixture(t);storage.getItem=()=>{throw new Error('storage unavailable');};e.timer=setTimeout(()=>{},60000);
     assert.doesNotThrow(()=>e.stop('storage unavailable'));assert.equal(e.running,false);assert.equal(e.timer,null);

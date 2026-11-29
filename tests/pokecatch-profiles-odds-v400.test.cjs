@@ -12,8 +12,9 @@ test('configuration backups export only normalized settings and fresh pending jo
 
 test('profile import is reviewed settings only and never starts a task or writes the native save',()=>{
     const f=engine(),before=f.data.get('gachamon-save-v1');f.e.services.underDispatched=3;
-    const profile=H.configurationProfile({settings:{mode:'train',trainLevel:75},queue:[{id:'one',settings:{mode:'progress'},status:'done'}]});
+    const profile=H.configurationProfile({settings:{mode:'train',trainLevel:75,underGoal:'money'},queue:[{id:'one',settings:{mode:'progress'},status:'done'}]});
     H.importConfigurationProfile(f.e,JSON.stringify(profile));assert.equal(f.e.settings.mode,'train');assert.equal(f.e.settings.trainLevel,75);assert.equal(f.e.running,false);assert.equal(f.e.checkpoint,null);
+    assert.equal(f.e.settings.underGoal,'money');
     assert.equal(f.e.queue[0].status,'pending');assert.equal(f.e.services.underDispatched,3);assert.equal(f.data.get('gachamon-save-v1'),before);
     assert.equal(JSON.parse(f.data.get('pokecatch-helper:v1:v400-profile')).resume,null);
 });

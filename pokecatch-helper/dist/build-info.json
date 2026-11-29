@@ -1,12 +1,12 @@
 {
   "schema": 1,
-  "version": "8.8.7",
-  "scriptSha256": "99e4a799e7ccf3e670e80fcac4611d1df759abf5fa4c8670a5ac548d793a4a40",
-  "metadataSha256": "9e2cdb461bcaeee5602e1cf1aebe6a05886173e02f7b30e6b1b9be29932c9635",
+  "version": "8.8.8",
+  "scriptSha256": "71ffb1670bbb2c6d4119ea18d8d275c5eebaada2fa34582af1a4d654710adfe6",
+  "metadataSha256": "71ec626be668aee5e1443577dc2c8ceac3e046e83bda67d4cc4a0db4949f74d3",
   "inputs": [
     {
       "file": "package.json",
-      "sha256": "d1fec1d1dd7256ec19d4fe0aca664ff0c1be06c59bd54efe5b421263854baedd"
+      "sha256": "8068e9f07e1494c1421f4ca2fce7c4dcac8e0c01195bc43ca582c027a4845930"
     },
     {
       "file": "build.manifest.json",
@@ -70,7 +70,7 @@
     },
     {
       "file": "src/models/farming.js",
-      "sha256": "2d2e96d1ddfa2662a0860d41ae86d3e69d96cea6a365d9e8c908bf6a4a2d99f2"
+      "sha256": "74787347dcbcb841b62aaf6bdb65482d25b5dd383df289e94aa160bdf4ae23c8"
     },
     {
       "file": "src/models/nursery-model.js",
@@ -202,7 +202,7 @@
     },
     {
       "file": "src/runtime/engine.js",
-      "sha256": "1cc694bdca6332bacd989d70abdefefe2d21a53cf75e68c04717b36cd2fa5c5c"
+      "sha256": "08b9428c776f55c18e964674582a89dab6e80fcf8259fb7274959b543da4db54"
     },
     {
       "file": "src/services/boss-moves.js",
@@ -266,7 +266,7 @@
     },
     {
       "file": "src/ui/mount.js",
-      "sha256": "0c0423b5dfdbda9a4c1a47c0df50da6c8ae9546d8fd7fd494191c29bf35315bb"
+      "sha256": "740c84e60fe324cc849f6be780fcbd3f427226b1859cdd8990aa1a82108b63e9"
     }
   ]
 }

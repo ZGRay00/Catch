@@ -19,6 +19,8 @@
         if (xp) {
             Object.assign(metric, { xp: value.xp, xpSeconds: value.xpSeconds, xpRuns: value.xpRuns });
             if (multiplier != null) metric.xpMultiplier = multiplier;
+            if(nonnegative(value.battleXp)&&positive(value.battleXpSeconds)&&positive(value.battleXpRuns))
+                Object.assign(metric,{battleXp:value.battleXp,battleXpSeconds:value.battleXpSeconds,battleXpRuns:value.battleXpRuns});
         }
         if (items) {
             metric.itemCounts = Object.fromEntries(Object.entries(value.itemCounts)
@@ -39,6 +41,12 @@
     function itemLedger(s) {
         const intake = s.stats?.itemIn;
         return intake && typeof intake === 'object' ? intake : null;
+    }
+    const trainingCandies=[...Object.keys(DATA.automation.candies),'rare-candy'];
+    const noCandyUse=JSON.stringify(trainingCandies.map(()=>0));
+    function trainingCandyUse(s){
+        const ledger=s.stats?.itemOut;
+        return ledger&&typeof ledger==='object'?JSON.stringify(trainingCandies.map(id=>Number(ledger[id])||0)):null;
     }
     function itemSnapshot(s, ledger) {
         const ids = ledger ? Object.keys(ledger) : new Set([...Object.keys(s.items || {}), ...Object.keys(s.link?.stash?.items || {})]);
@@ -85,7 +93,7 @@
                 run: s.adv.runs || 0, startNode: s.adv.node, started: now, advanced: false, deaths: totalDeaths(s, row),
                 xp: targets?null:experienceTotal(s), targets, xpSuffix:trainingXpSuffix(targets),
                 condition:partyRunCondition(s,row,settings,now),profile:JSON.stringify(partyMons(s).map(rosterCombatKey)),down:0,hp:new Map(partyMons(s).map(m=>[m.uid,m.hp])),
-                expenses:routeExpenseSignature(s), party: JSON.stringify(s.team || []), ledger: !!ledger, items: itemSnapshot(s,ledger) };
+                expenses:routeExpenseSignature(s), party: JSON.stringify(s.team || []), ledger: !!ledger, items: itemSnapshot(s,ledger),candyUse:trainingCandyUse(s) };
         }
         observe(s, row, settings, now, goals) {
             const old = this.sample;
@@ -116,6 +124,8 @@
                 });
                 if(gains.every(gain=>gain!=null))xp=gains.reduce((a,b)=>a+b,0);
             }else if(!targets&&!old.targets&&old.xp!=null&&currentXp!=null&&currentXp>=old.xp)xp=currentXp-old.xp;
+            const candyUse=trainingCandyUse(s),knownCandyUse=old.candyUse!==null&&candyUse!==null;
+            if(candyUse!==null&&(old.candyUse??noCandyUse)!==candyUse)xp=null;
             // Ordinary leagues increment runs once per chapter. A return to the
             // first room alone is not evidence that all league chapters were cleared.
             const completeLoop=!row.league||(s.adv.runs||0)-old.run>=row.members.length;
@@ -129,6 +139,12 @@
                     const key=old.key+old.xpSuffix,record=old.xpSuffix?this.metrics[key]||{net:0,seconds:0,runs:0}:m;
                     if(old.xpSuffix&&record.xpRuns>=8){record.xp*=.75;record.xpSeconds*=.75;record.xpRuns*=.75;}
                     record.xp=(record.xp||0)+result.xp;record.xpSeconds=(record.xpSeconds||0)+seconds;record.xpRuns=(record.xpRuns||0)+1;
+                    if(knownCandyUse){
+                        if(record.battleXpRuns>=8){record.battleXp*=.75;record.battleXpSeconds*=.75;record.battleXpRuns*=.75;}
+                        record.battleXp=(record.battleXp||0)+result.xp;
+                        record.battleXpSeconds=(record.battleXpSeconds||0)+seconds;
+                        record.battleXpRuns=(record.battleXpRuns||0)+1;
+                    }
                     record.xpMultiplier=DATA.economy.xpMultipliers[economicRegion(s)];record.at=now;this.metrics[key]=record;
                 }
                 if(old.items && (!ledger || Object.entries(old.items).every(([id,count])=>itemCounter(s,id)>=count))){

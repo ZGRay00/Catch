@@ -146,7 +146,9 @@
                 </div>
                 <div data-fields="roam" class="hidden"><div class="field"><span>游荡目标</span><select data-setting="roamId" aria-label="游荡宝可梦目标"></select></div><div class="field"><span>搜寻时限（分钟）</span><input data-setting="roamMinutes" type="number" min="0" max="720" aria-label="游荡搜寻时限，0 为不限时"></div>${roamingBallControl('roam')}<div class="hint">填 0 持续在线追踪，或填 5–720 分钟限时。捕获确认后完成。游荡目标为普通色；真正离线不会产生新遭遇。</div></div>
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
-                <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div><label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
+                <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div>
+                    <label class="setting"><span>计入掉落经验糖选图</span><input data-setting="trainCandyYield" type="checkbox" aria-describedby="train-candy-yield-hint"></label><div class="hint" id="train-candy-yield-hint">糖果入库，达标耗时按战斗经验估算。</div>
+                    <label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
                 <div data-fields="shiny" class="hidden wild-handoff-card">
                     <label class="purchase-toggle" for="shiny-fast-route"><strong>快图攒次数 · 回目标图刷闪</strong><span id="shiny-fast-state">已关闭</span><input id="shiny-fast-route" data-setting="shinyFastRoute" type="checkbox" role="switch" aria-describedby="shiny-fast-hint"></label>
@@ -1204,7 +1206,7 @@
                 }
                 const gained=engine.started&&engine.trainingSelection===settings.trainUid&&xp!=null&&engine.startTrainingXp!=null?Math.max(0,xp-engine.startTrainingXp):0;
                 primary = gained.toLocaleString(); primaryLabel = engine.trainingXpRebased?'恢复后新增 EXP':settings.trainUid==='team'?'本次全队 EXP':'练级对象 EXP'; goalLabel = `目标 Lv.${settings.trainLevel} · 上限 ${p.cap || '—'}`; goalValue = `${p.targets.filter(m=>m.level>=settings.trainLevel).length}/${p.targets.length} 达标`; percent = p.targets.length ? p.targets.reduce((n,m)=>n+Math.min(1,m.level/settings.trainLevel),0)/p.targets.length*100 : 0;
-                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。按全队经验/分钟选图，达到目标或当前等级上限时停止；不使用糖果。`;
+                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${settings.trainCandyYield?'按含掉落经验糖的收益选图，糖果入库。':'按战斗经验选图。'}达到目标或当前等级上限时停止。`;
             } else if (mode === 'money') { goalLabel = '金币目标'; goalValue = settings.moneyTarget ? `${s.money.toLocaleString()} / ${settings.moneyTarget.toLocaleString()}` : '持续刷钱'; percent = settings.moneyTarget ? s.money/settings.moneyTarget*100 : 0; }
             else if(mode==='shiny'){const goals=shinyGoals(settings),left=missingShinies(s,settings).length;primary=(goals.length-left)+'/'+goals.length;primaryLabel='目标异色';goalLabel=goals.slice(0,3).map(id=>MONS.get(id).name).join('、')+(goals.length>3?' 等':'');goalValue=`${shinyRoutes?.length||0} 张可刷地图`;percent=(goals.length-left)/goals.length*100;hint='按当前野生遭遇表、轮换与特殊现象选图。运行实况显示各地图每轮预计遇到目标物种的次数，捕获目标异色后完成。';}
             else if(mode==='breed'){
@@ -1319,7 +1321,8 @@
                     const held=prep?engine.coach.heldTrainingRoutes(s,prep):engine.heldFarm(s,'xp',now)?.rows;
                     if(held){rows=held;retained=true;}
                     else{
-                        const request=prep?preparationRankingRequest(s,engine.settings,prep,engine.metrics,now):yieldRankingRequest('xp',s,engine.settings,engine.metrics,now);
+                        const trainingSettings=preview?{...engine.settings,mode:'train',trainUid:'team',trainCandyYield:false}:engine.settings;
+                        const request=prep?preparationRankingRequest(s,engine.settings,prep,engine.metrics,now):yieldRankingRequest('xp',s,trainingSettings,engine.metrics,now);
                         const cooldowns=prep?(prep.avoid||{}):engine.cooldowns;
                         rows=engine.evaluateRouteRanking(request,cooldowns,now,true);
                         if(rows!==null)leagueNotes=excludedTrainingLeagues(request,rows,cooldowns,now);
@@ -1338,7 +1341,7 @@
                     }
                     return;
                 }
-                signature=JSON.stringify([mode,preview,!!prep,retained,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id])]);
+                signature=JSON.stringify([mode,preview,!!prep,retained,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
             }
             if(signature!==null&&signature===viewSignature)return;viewSignature=signature;
             const view = query('#view'), scroll = view.scrollTop; view.replaceChildren();
@@ -1356,7 +1359,13 @@
                     const table=document.createElement('table');table.innerHTML='<thead><tr><th>地图</th><th>预计目标遭遇 / 轮</th></tr></thead><tbody></tbody>';
                     for(const row of shinyRoutes){const tr=document.createElement('tr');textCell(tr,row.name);textCell(tr,row.expected.toLocaleString('zh-CN',{maximumSignificantDigits:3}));table.tBodies[0].appendChild(tr);}view.appendChild(table);if(!shinyRoutes.length)view.append('当前范围、时段和地图退避条件下暂无可用路线。');
                 } else {
-                    if(retained){
+                    const showCandy=mode==='train'&&!prep;
+                    const rankWithCandy=showCandy&&!preview&&engine.settings.trainCandyYield;
+                    if(showCandy&&rows.length){
+                        const note=document.createElement('div');note.className='hint';
+                        note.textContent=(rankWithCandy?'按含糖收益选图。':'按战斗经验选图。')+'含糖估算按目标剩余经验和地图掉落计算。糖果入库，达标耗时按战斗经验显示。';
+                        view.appendChild(note);
+                    }else if(retained){
                         const note=document.createElement('div');note.className='hint';note.textContent='沿用已规划的路线与队伍。继续记录整轮实测，战败后复评。';view.appendChild(note);
                     }else if(mode==='train'&&rows.length){
                         const note=document.createElement('div');note.className='hint';note.textContent=preview?'按当前队伍比较各地图的每分钟经验。':trainingComparison(rows,s.adv.chapter,!!prep);view.appendChild(note);
@@ -1372,22 +1381,33 @@
                         view.appendChild(note);
                     }
                     const table = document.createElement('table');
-                    table.innerHTML = `<thead><tr><th>地图</th><th>${mode === 'item' ? '实得/小时（样本）' : '来源 / 整轮'}</th><th>${mode === 'item' ? '预计个/小时' : mode === 'train' ? 'EXP/分钟' : '₽/分钟'}</th></tr></thead><tbody></tbody>`;
+                    table.innerHTML = showCandy?'<thead><tr><th>地图</th><th>来源</th><th>战斗EXP/分</th><th>含糖EXP/分</th></tr></thead><tbody></tbody>':
+                        `<thead><tr><th>地图</th><th>${mode === 'item' ? '实得/小时（样本）' : '来源 / 整轮'}</th><th>${mode === 'item' ? '预计个/小时' : mode === 'train' ? 'EXP/分钟' : '₽/分钟'}</th></tr></thead><tbody></tbody>`;
+                    const countText=value=>Number.isFinite(value)?Math.round(value).toLocaleString():'—';
                     const selectedKey=prep?prep.route?.key:engine.target?.key;
                     for(const league of leagueNotes){
                         const tr=table.tBodies[0].insertRow();
                         textCell(tr,league.name+'已解锁');textCell(tr,'暂不选图');textCell(tr,league.rate===null?'—':Math.round(league.rate).toLocaleString());
+                        if(showCandy)textCell(tr,'—');
                         const detail=table.tBodies[0].insertRow().insertCell();
-                        detail.colSpan=3;detail.className='hint warn';detail.style.textAlign='left';detail.textContent=league.reason;
+                        detail.colSpan=showCandy?4:3;detail.className='hint warn';detail.style.textAlign='left';detail.textContent=league.reason;
                     }
                     for(const row of rows){
                         const tr=document.createElement('tr'),selected=preview?row.members.includes(s.adv.chapter):selectedKey===row.key;
                         tr.classList.toggle('active',selected);textCell(tr,(selected?'▶ ':'')+row.name);
                         let source='估算';
                         if(mode==='item')source=row.measured?(row.actualRate*60).toFixed(2)+'（'+Math.floor(row.samples)+' 轮）':'暂无样本';
-                        else if(row.measured)source=(mode==='train'&&row.samples<2?'估算＋实测':'实测')+' / '+Math.floor(row.samples);
+                        else if(rankWithCandy&&row.battleSamples>0)source=(row.battleSamples<2?'估算＋实测':'战斗实测')+' / '+Math.floor(row.battleSamples);
+                        else if(rankWithCandy&&row.candyMeasuredTime)source='实测轮时';
+                        else if(!rankWithCandy&&row.measured)source=(mode==='train'&&row.samples<2?'估算＋实测':'实测')+' / '+Math.floor(row.samples);
                         else if(mode==='train'&&row.leagueTraining?.partial)source='前 '+row.leagueTraining.completedMembers.length+' 关估算';
-                        textCell(tr,source);textCell(tr,mode==='item'?(row.rate*60).toFixed(2):Math.round(row.rate).toLocaleString());table.tBodies[0].appendChild(tr);
+                        textCell(tr,source);
+                        textCell(tr,mode==='item'?(row.rate*60).toFixed(2):countText(rankWithCandy?row.battleRate:row.rate));
+                        if(showCandy){
+                            textCell(tr,countText(row.combinedRate));
+                            tr.lastChild.title=`用于含糖估算的战斗经验 ${countText(row.battleRate)} ＋ 经验糖 ${countText(row.candyRate)} EXP/分`;
+                        }
+                        table.tBodies[0].appendChild(tr);
                         if(mode==='money'&&row.battleFit?.roamingRisk){
                             const detail=table.tBodies[0].insertRow().insertCell();
                             detail.colSpan=3;detail.className='hint warn';detail.style.textAlign='left';
@@ -1405,7 +1425,7 @@
                         }
                         if(mode==='train'&&row.leagueTraining?.failedAt!=null&&row.samples<2){
                             const detail=table.tBodies[0].insertRow().insertCell();
-                            detail.colSpan=3;detail.className='hint';detail.style.textAlign='left';
+                            detail.colSpan=showCandy?4:3;detail.className='hint';detail.style.textAlign='left';
                             detail.textContent=CHAPTERS.get(row.leagueTraining.failedAt).name+'：'+row.leagueTraining.stopReason+'。估算已计入挑战和重开耗时。';
                         }
                     }
@@ -1609,7 +1629,7 @@
         function goalIdentity(cfg){
             const keys={
                 dex:['dexSpecies','dexWeather','dexRegions'],shiny:['shinyId','shinySpecies','shinyWeather','shinyRegions'],
-                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems'],
+                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield'],
                 breed:['breedId','breedShiny'],elite:['eliteRegion','eliteTier'],world:['worldCapture'],
                 resource:['resourceItem','resourceAction','useUid'],progress:['progressUntil'],
             };

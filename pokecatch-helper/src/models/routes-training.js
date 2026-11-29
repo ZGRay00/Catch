@@ -238,6 +238,27 @@
         const ordinary=clearsWithinLimits(battleFit,STORY_FIT_LIMITS)||efficient&&(!row.trainingFrontier||covered)||!row.trainingFrontier&&maxLevel<=lead;
         return{...row,battleFit,leagueTraining,maxLevel,trainingSafe:leagueTraining?leagueTraining.allowed:ordinary};
     }
+    function trainingCandyDrops(s,now){
+        const region=economicRegion(s),drops=new Map();
+        const roaming=ROAMING_DATA.groups.some(group=>s.adv.badges?.includes(group.badge));
+        for(const [id,candy] of Object.entries(DATA.automation.candies)){
+            for(const source of ITEMS.get(id)?.sources||[]){
+                if(!source.repeat||!sourceAvailable(s,source,id,now))continue;
+                const count=roaming?source.expected:source.beforeRoaming??source.expected;
+                const chapter=drops.get(source.ch)??{town:0,other:0};
+                chapter[source.kind==='town'?'town':'other']+=count*(candy.xp[region]||0);
+                drops.set(source.ch,chapter);
+            }
+        }
+        return drops;
+    }
+    function routeCandyXp(drops,members,seconds){
+        const cadence=Math.min(1,seconds*1000/Math.max(1,DATA.townCooldown||1));
+        return members.reduce((xp,id)=>{
+            const chapter=drops.get(id);
+            return chapter?xp+chapter.town*cadence+chapter.other:xp;
+        },0);
+    }
     function xpRouteScore(row,m,speed,projection){
         const {battleFit,leagueTraining}=row,{yieldMembers,xpMult,targets,buddy}=projection;
         const base=row.members.reduce((n,id)=>n+(CHAPTERS.get(id).xpEstimate||0),0),perMember=(leagueTraining?.xpPerMember??base)*xpMult;
@@ -251,8 +272,24 @@
         // Route selection caps the useful XP at the current goal. The clock needs
         // the uncapped pace of one ordinary learner, even in its final partial loop.
         const modelMemberRate=perMember/seconds*60*factor;
-        return{...row,rate:confidence*(actualRate||0)+(1-confidence)*estimate,estimatedRate:estimate,actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,
-            xpShares,modelMemberRate};
+        const ordinaryRate=confidence*(actualRate||0)+(1-confidence)*estimate;
+        if(!projection.candyTargets)return {...row,rate:ordinaryRate,estimatedRate:estimate,actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,xpShares,modelMemberRate};
+        const elapsed=m?.loopSeconds??seconds/factor;
+        const battleSamples=m?.battleXpRuns||0,battleMeasured=m?.battleXpSeconds>0;
+        const battleActualRate=battleMeasured?m.battleXp/m.battleXpSeconds*60:null;
+        const battleConfidence=battleMeasured?Math.min(1,battleSamples/2):0;
+        const scope=targets??projection.candyTargets;
+        const perTarget=target=>perMember*(target.uid===buddy?1.3:1);
+        const usefulBattle=scope.reduce((sum,target)=>sum+Math.min(target.remaining,perTarget(target)),0);
+        const remaining=scope.reduce((sum,target)=>sum+target.remaining,0);
+        const battleRate=Math.min(remaining/elapsed*60,(battleActualRate||0)*battleConfidence+usefulBattle/elapsed*60*(1-battleConfidence));
+        const gaps=Math.max(0,remaining-battleRate*elapsed/60);
+        const dropXp=routeCandyXp(projection.candyDrops,leagueTraining?.completedMembers??row.members,elapsed);
+        const candyRate=Math.min(gaps,dropXp)/elapsed*60,combinedRate=battleRate+candyRate;
+        return {...row,rate:projection.rankWithCandy?combinedRate:ordinaryRate,estimatedRate:estimate,
+            actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,xpShares,modelMemberRate,
+            battleRate,battleActualRate,battleSamples,candyRate,combinedRate,candyMeasuredTime:m?.loopSeconds>0,
+            rankWithCandy:projection.rankWithCandy};
     }
     function trainingCompletionTime(s,targets,route,targetRank=0){
         if(!targets.length)return null;
@@ -279,8 +316,9 @@
         }
         if(!includingRanks)return {minutes:0,capped};
         if(!route?.members?.includes(s.adv.chapter))return null;
-        const measured=route.measured&&Number.isFinite(route.actualRate)&&route.xpShares>0;
-        const rate=measured?route.actualRate/route.xpShares:route.modelMemberRate;
+        const actualRate=route.rankWithCandy?route.battleActualRate:route.actualRate;
+        const measured=(route.rankWithCandy||route.measured)&&Number.isFinite(actualRate)&&route.xpShares>0;
+        const rate=measured?actualRate/route.xpShares:route.modelMemberRate;
         if(!(Number.isFinite(rate)&&rate>0))return null;
         return {minutes:remaining/rate,rankMinutes:futureRanks?includingRanks/rate:null,capped,measured};
     }
@@ -398,6 +436,8 @@
     function makeYieldRankingRequest(kind,s,settings,metrics,now,maps,reg,otherWallet=null,goals,separateMoney=false){
         const xp=kind!=='money';
         const targets=xp?trainingXpTargets(s,settings,goals):null,suffix=trainingXpSuffix(targets);
+        const candyTargets=kind==='xp'&&settings.mode==='train'?
+            targets??trainingXpTargets(s,settings,trainingUids(s,settings).map(uid=>({uid,goal:settings.trainLevel}))):null;
         const states=maps.map(row=>otherWallet&&(row.reg===s.link.to)===(otherWallet.link.side==='to')?otherWallet:s);
         const previewMoney=!xp&&settings.mode==='money'&&settings.autoTeam&&s.mons.length>s.team.length;
         const split=!xp&&separateMoney;
@@ -413,19 +453,25 @@
                 const metricKey=routeMetricKey(s,settings,now),otherKey=otherWallet&&routeMetricKey(otherWallet,settings,now);
                 keys=maps.map((row,i)=>{
                     const key=states[i]===s?metricKey:otherKey,exact=key(row),legacy=suffix?null:key(row,false);
-                    return [exact+suffix,exact===legacy?null:legacy];
+                    return [exact+suffix,exact===legacy?null:legacy,exact];
                 });
                 yieldMetricLookups.set(metricSignature,keys);
                 if(yieldMetricLookups.size>6)yieldMetricLookups.delete(yieldMetricLookups.keys().next().value);
             }
-            samples=keys.map(([exact,legacy])=>{
+            samples=keys.map(([exact,legacy,base])=>{
                 const m=metrics[exact];
-                if(xp?m?.xpSeconds>0:m?.seconds>0)return xp?{xp:m.xp,xpSeconds:m.xpSeconds,xpRuns:m.xpRuns}:{net:m.net,seconds:m.seconds,runs:m.runs};
                 const mixed=legacy&&metrics[legacy],seconds=xp?mixed?.xpSeconds:mixed?.seconds,runs=xp?mixed?.xpRuns:mixed?.runs;
-                if(seconds>0&&runs>0)return {historicalRate:(xp?mixed.xp:mixed.net)/seconds*60};
+                const historicalRate=seconds>0&&runs>0?(xp?mixed.xp:mixed.net)/seconds*60:undefined;
+                if(xp){
+                    const loop=metrics[base];
+                    const loopSeconds=loop?.seconds>0&&loop.runs>=2?loop.seconds/loop.runs:undefined;
+                    return {xp:m?.xp,xpSeconds:m?.xpSeconds,xpRuns:m?.xpRuns,battleXp:m?.battleXp,
+                        battleXpSeconds:m?.battleXpSeconds,battleXpRuns:m?.battleXpRuns,loopSeconds,historicalRate};
+                }
+                if(m?.seconds>0)return {net:m.net,seconds:m.seconds,runs:m.runs};
+                if(historicalRate!==undefined)return {historicalRate};
             });
         }
-        const maxCycleXp=targets?Math.max(0,...maps.map(row=>row.members.reduce((sum,id)=>sum+(CHAPTERS.get(id)?.xpEstimate||0),0)))*1.3*(activeYieldBuff(s,'xp',now)?.mult||1):0;
         const signature=JSON.stringify([...battleInputs,!xp&&!split?samples:null,
             previewMoney&&!split?rosterFingerprint(s):null]);
         const needsSlices=kind==='preparation' ? maps.length>=4||maps.some(row=>row.league)
@@ -434,9 +480,16 @@
             search:sliced=>scoreYieldRoutes(kind,s,settings,maps,split?[]:samples,now,sliced,states,previewMoney&&!split)};
         if(xp){
             const growing=partyMons(s).filter(mon=>mon.level<trainingCap(s,mon)),buddy=s.buddy?.uid;
-            const projection={yieldMembers:growing.length+(growing.some(mon=>mon.uid===buddy)?.3:0),xpMult:activeYieldBuff(s,'xp',now)?.mult||1,targets,buddy};
+            const xpMult=activeYieldBuff(s,'xp',now)?.mult||1;
+            const candyDrops=candyTargets&&trainingCandyDrops(s,now);
+            const maxCycleXp=(targets||candyTargets)?Math.max(0,...maps.map(row=>row.members.reduce((sum,id)=>sum+(CHAPTERS.get(id)?.xpEstimate||0),0)))*1.3*xpMult:0;
+            const relevantXp=candyDrops&&!samples.some(sample=>sample?.battleXpRuns>0)?
+                maxCycleXp+Math.max(0,...maps.map(row=>routeCandyXp(candyDrops,row.members,Infinity))):Infinity;
+            const projection={yieldMembers:growing.length+(growing.some(mon=>mon.uid===buddy)?.3:0),xpMult,targets,buddy,
+                candyTargets,candyDrops,rankWithCandy:settings.trainCandyYield===true};
             const currentSamples=new Map(maps.map((row,i)=>[row.key,samples[i]]));
-            const refreshSignature=JSON.stringify([samples,projection.yieldMembers,projection.xpMult,buddy,targets?.map(t=>[t.uid,t.goal,Math.min(t.remaining,maxCycleXp)])]);
+            const refreshSignature=JSON.stringify([samples,projection.yieldMembers,projection.xpMult,buddy,targets?.map(t=>[t.uid,t.goal,Math.min(t.remaining,maxCycleXp)]),
+                candyTargets?.map(t=>[t.uid,Math.min(t.remaining,relevantXp)]),projection.rankWithCandy,candyDrops&&[...candyDrops]]);
             // XP ticks and measured rounds change how a route pays, not how the same team fights.
             request.refreshRows=rows=>refreshYieldRows(rows,refreshSignature,row=>xpRouteScore(row,currentSamples.get(row.key),settings.speed,projection));
             return request;

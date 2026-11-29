@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         PokéCatch 自动助手 · 图鉴 / 刷钱 / 团体战
 // @namespace    local.pokecatch.auto-helper
-// @version      8.9.3
+// @version      8.9.4
 // @description  图鉴与队列挂机、实测掉落、配队与招式对比、闪蛋及地下预览、团体战观察、异常诊断与可选恢复，支持触屏与在线更新。
 // @match        https://pokecatch-online.app/*
 // @match        https://pokecatch-online.netlify.app/*
@@ -25,7 +25,7 @@
 (function () {
     'use strict';
 
-    const VERSION = '8.9.3', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
+    const VERSION = '8.9.4', PREFIX = 'pokecatch-helper:v1:', SAVE_KEY = 'gachamon-save-v1';
     const hasGameDocument=typeof window!=='undefined'&&typeof document!=='undefined';
     function isTopGameDocument(doc){
         try{
@@ -458,7 +458,7 @@
         autoTeam: true, teamMinutes: 5,autoEvolve:true,activeSwitch:false,
         autoPrepare:true,prepareMargin:2,prepareGap:3,prepareIdleMinutes:5,progressCandy:true,
         legendId: 145, legendIds: [], legendTier: 0, legendMinutes: 0, roamId:243,roamMinutes:0,roamAllowMasterBall:false,itemId: 'rare-candy', itemQuantity: 10,
-        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1,
+        trainUid: 'team', trainUids: [], trainLevel: 100, trainGems: false, trainRank: 1, trainCandyYield:false,
         breedId:1,breedGoal:1,breedShiny:false,pensionExpand:false,autoEggs:true,autoUnderCollect:true,autoUnderDispatch:true,
         shinyId:25,shinyFastRoute:false,autoBuff:false,trainBuddy:true,trainBuff:true,moneyBuff:true,
         dexRegions:[],dexSpecies:[],dexWeather:[],shinyRegions:[],shinySpecies:[],shinyWeather:[],
@@ -5708,6 +5708,27 @@
         const ordinary=clearsWithinLimits(battleFit,STORY_FIT_LIMITS)||efficient&&(!row.trainingFrontier||covered)||!row.trainingFrontier&&maxLevel<=lead;
         return{...row,battleFit,leagueTraining,maxLevel,trainingSafe:leagueTraining?leagueTraining.allowed:ordinary};
     }
+    function trainingCandyDrops(s,now){
+        const region=economicRegion(s),drops=new Map();
+        const roaming=ROAMING_DATA.groups.some(group=>s.adv.badges?.includes(group.badge));
+        for(const [id,candy] of Object.entries(DATA.automation.candies)){
+            for(const source of ITEMS.get(id)?.sources||[]){
+                if(!source.repeat||!sourceAvailable(s,source,id,now))continue;
+                const count=roaming?source.expected:source.beforeRoaming??source.expected;
+                const chapter=drops.get(source.ch)??{town:0,other:0};
+                chapter[source.kind==='town'?'town':'other']+=count*(candy.xp[region]||0);
+                drops.set(source.ch,chapter);
+            }
+        }
+        return drops;
+    }
+    function routeCandyXp(drops,members,seconds){
+        const cadence=Math.min(1,seconds*1000/Math.max(1,DATA.townCooldown||1));
+        return members.reduce((xp,id)=>{
+            const chapter=drops.get(id);
+            return chapter?xp+chapter.town*cadence+chapter.other:xp;
+        },0);
+    }
     function xpRouteScore(row,m,speed,projection){
         const {battleFit,leagueTraining}=row,{yieldMembers,xpMult,targets,buddy}=projection;
         const base=row.members.reduce((n,id)=>n+(CHAPTERS.get(id).xpEstimate||0),0),perMember=(leagueTraining?.xpPerMember??base)*xpMult;
@@ -5721,8 +5742,24 @@
         // Route selection caps the useful XP at the current goal. The clock needs
         // the uncapped pace of one ordinary learner, even in its final partial loop.
         const modelMemberRate=perMember/seconds*60*factor;
-        return{...row,rate:confidence*(actualRate||0)+(1-confidence)*estimate,estimatedRate:estimate,actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,
-            xpShares,modelMemberRate};
+        const ordinaryRate=confidence*(actualRate||0)+(1-confidence)*estimate;
+        if(!projection.candyTargets)return {...row,rate:ordinaryRate,estimatedRate:estimate,actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,xpShares,modelMemberRate};
+        const elapsed=m?.loopSeconds??seconds/factor;
+        const battleSamples=m?.battleXpRuns||0,battleMeasured=m?.battleXpSeconds>0;
+        const battleActualRate=battleMeasured?m.battleXp/m.battleXpSeconds*60:null;
+        const battleConfidence=battleMeasured?Math.min(1,battleSamples/2):0;
+        const scope=targets??projection.candyTargets;
+        const perTarget=target=>perMember*(target.uid===buddy?1.3:1);
+        const usefulBattle=scope.reduce((sum,target)=>sum+Math.min(target.remaining,perTarget(target)),0);
+        const remaining=scope.reduce((sum,target)=>sum+target.remaining,0);
+        const battleRate=Math.min(remaining/elapsed*60,(battleActualRate||0)*battleConfidence+usefulBattle/elapsed*60*(1-battleConfidence));
+        const gaps=Math.max(0,remaining-battleRate*elapsed/60);
+        const dropXp=routeCandyXp(projection.candyDrops,leagueTraining?.completedMembers??row.members,elapsed);
+        const candyRate=Math.min(gaps,dropXp)/elapsed*60,combinedRate=battleRate+candyRate;
+        return {...row,rate:projection.rankWithCandy?combinedRate:ordinaryRate,estimatedRate:estimate,
+            actualRate,measured,samples,trainingSafe,fallback:!trainingSafe,xpShares,modelMemberRate,
+            battleRate,battleActualRate,battleSamples,candyRate,combinedRate,candyMeasuredTime:m?.loopSeconds>0,
+            rankWithCandy:projection.rankWithCandy};
     }
     function trainingCompletionTime(s,targets,route,targetRank=0){
         if(!targets.length)return null;
@@ -5749,8 +5786,9 @@
         }
         if(!includingRanks)return {minutes:0,capped};
         if(!route?.members?.includes(s.adv.chapter))return null;
-        const measured=route.measured&&Number.isFinite(route.actualRate)&&route.xpShares>0;
-        const rate=measured?route.actualRate/route.xpShares:route.modelMemberRate;
+        const actualRate=route.rankWithCandy?route.battleActualRate:route.actualRate;
+        const measured=(route.rankWithCandy||route.measured)&&Number.isFinite(actualRate)&&route.xpShares>0;
+        const rate=measured?actualRate/route.xpShares:route.modelMemberRate;
         if(!(Number.isFinite(rate)&&rate>0))return null;
         return {minutes:remaining/rate,rankMinutes:futureRanks?includingRanks/rate:null,capped,measured};
     }
@@ -5868,6 +5906,8 @@
     function makeYieldRankingRequest(kind,s,settings,metrics,now,maps,reg,otherWallet=null,goals,separateMoney=false){
         const xp=kind!=='money';
         const targets=xp?trainingXpTargets(s,settings,goals):null,suffix=trainingXpSuffix(targets);
+        const candyTargets=kind==='xp'&&settings.mode==='train'?
+            targets??trainingXpTargets(s,settings,trainingUids(s,settings).map(uid=>({uid,goal:settings.trainLevel}))):null;
         const states=maps.map(row=>otherWallet&&(row.reg===s.link.to)===(otherWallet.link.side==='to')?otherWallet:s);
         const previewMoney=!xp&&settings.mode==='money'&&settings.autoTeam&&s.mons.length>s.team.length;
         const split=!xp&&separateMoney;
@@ -5883,19 +5923,25 @@
                 const metricKey=routeMetricKey(s,settings,now),otherKey=otherWallet&&routeMetricKey(otherWallet,settings,now);
                 keys=maps.map((row,i)=>{
                     const key=states[i]===s?metricKey:otherKey,exact=key(row),legacy=suffix?null:key(row,false);
-                    return [exact+suffix,exact===legacy?null:legacy];
+                    return [exact+suffix,exact===legacy?null:legacy,exact];
                 });
                 yieldMetricLookups.set(metricSignature,keys);
                 if(yieldMetricLookups.size>6)yieldMetricLookups.delete(yieldMetricLookups.keys().next().value);
             }
-            samples=keys.map(([exact,legacy])=>{
+            samples=keys.map(([exact,legacy,base])=>{
                 const m=metrics[exact];
-                if(xp?m?.xpSeconds>0:m?.seconds>0)return xp?{xp:m.xp,xpSeconds:m.xpSeconds,xpRuns:m.xpRuns}:{net:m.net,seconds:m.seconds,runs:m.runs};
                 const mixed=legacy&&metrics[legacy],seconds=xp?mixed?.xpSeconds:mixed?.seconds,runs=xp?mixed?.xpRuns:mixed?.runs;
-                if(seconds>0&&runs>0)return {historicalRate:(xp?mixed.xp:mixed.net)/seconds*60};
+                const historicalRate=seconds>0&&runs>0?(xp?mixed.xp:mixed.net)/seconds*60:undefined;
+                if(xp){
+                    const loop=metrics[base];
+                    const loopSeconds=loop?.seconds>0&&loop.runs>=2?loop.seconds/loop.runs:undefined;
+                    return {xp:m?.xp,xpSeconds:m?.xpSeconds,xpRuns:m?.xpRuns,battleXp:m?.battleXp,
+                        battleXpSeconds:m?.battleXpSeconds,battleXpRuns:m?.battleXpRuns,loopSeconds,historicalRate};
+                }
+                if(m?.seconds>0)return {net:m.net,seconds:m.seconds,runs:m.runs};
+                if(historicalRate!==undefined)return {historicalRate};
             });
         }
-        const maxCycleXp=targets?Math.max(0,...maps.map(row=>row.members.reduce((sum,id)=>sum+(CHAPTERS.get(id)?.xpEstimate||0),0)))*1.3*(activeYieldBuff(s,'xp',now)?.mult||1):0;
         const signature=JSON.stringify([...battleInputs,!xp&&!split?samples:null,
             previewMoney&&!split?rosterFingerprint(s):null]);
         const needsSlices=kind==='preparation' ? maps.length>=4||maps.some(row=>row.league)
@@ -5904,9 +5950,16 @@
             search:sliced=>scoreYieldRoutes(kind,s,settings,maps,split?[]:samples,now,sliced,states,previewMoney&&!split)};
         if(xp){
             const growing=partyMons(s).filter(mon=>mon.level<trainingCap(s,mon)),buddy=s.buddy?.uid;
-            const projection={yieldMembers:growing.length+(growing.some(mon=>mon.uid===buddy)?.3:0),xpMult:activeYieldBuff(s,'xp',now)?.mult||1,targets,buddy};
+            const xpMult=activeYieldBuff(s,'xp',now)?.mult||1;
+            const candyDrops=candyTargets&&trainingCandyDrops(s,now);
+            const maxCycleXp=(targets||candyTargets)?Math.max(0,...maps.map(row=>row.members.reduce((sum,id)=>sum+(CHAPTERS.get(id)?.xpEstimate||0),0)))*1.3*xpMult:0;
+            const relevantXp=candyDrops&&!samples.some(sample=>sample?.battleXpRuns>0)?
+                maxCycleXp+Math.max(0,...maps.map(row=>routeCandyXp(candyDrops,row.members,Infinity))):Infinity;
+            const projection={yieldMembers:growing.length+(growing.some(mon=>mon.uid===buddy)?.3:0),xpMult,targets,buddy,
+                candyTargets,candyDrops,rankWithCandy:settings.trainCandyYield===true};
             const currentSamples=new Map(maps.map((row,i)=>[row.key,samples[i]]));
-            const refreshSignature=JSON.stringify([samples,projection.yieldMembers,projection.xpMult,buddy,targets?.map(t=>[t.uid,t.goal,Math.min(t.remaining,maxCycleXp)])]);
+            const refreshSignature=JSON.stringify([samples,projection.yieldMembers,projection.xpMult,buddy,targets?.map(t=>[t.uid,t.goal,Math.min(t.remaining,maxCycleXp)]),
+                candyTargets?.map(t=>[t.uid,Math.min(t.remaining,relevantXp)]),projection.rankWithCandy,candyDrops&&[...candyDrops]]);
             // XP ticks and measured rounds change how a route pays, not how the same team fights.
             request.refreshRows=rows=>refreshYieldRows(rows,refreshSignature,row=>xpRouteScore(row,currentSamples.get(row.key),settings.speed,projection));
             return request;
@@ -8676,6 +8729,8 @@
         if (xp) {
             Object.assign(metric, { xp: value.xp, xpSeconds: value.xpSeconds, xpRuns: value.xpRuns });
             if (multiplier != null) metric.xpMultiplier = multiplier;
+            if(nonnegative(value.battleXp)&&positive(value.battleXpSeconds)&&positive(value.battleXpRuns))
+                Object.assign(metric,{battleXp:value.battleXp,battleXpSeconds:value.battleXpSeconds,battleXpRuns:value.battleXpRuns});
         }
         if (items) {
             metric.itemCounts = Object.fromEntries(Object.entries(value.itemCounts)
@@ -8696,6 +8751,12 @@
     function itemLedger(s) {
         const intake = s.stats?.itemIn;
         return intake && typeof intake === 'object' ? intake : null;
+    }
+    const trainingCandies=[...Object.keys(DATA.automation.candies),'rare-candy'];
+    const noCandyUse=JSON.stringify(trainingCandies.map(()=>0));
+    function trainingCandyUse(s){
+        const ledger=s.stats?.itemOut;
+        return ledger&&typeof ledger==='object'?JSON.stringify(trainingCandies.map(id=>Number(ledger[id])||0)):null;
     }
     function itemSnapshot(s, ledger) {
         const ids = ledger ? Object.keys(ledger) : new Set([...Object.keys(s.items || {}), ...Object.keys(s.link?.stash?.items || {})]);
@@ -8742,7 +8803,7 @@
                 run: s.adv.runs || 0, startNode: s.adv.node, started: now, advanced: false, deaths: totalDeaths(s, row),
                 xp: targets?null:experienceTotal(s), targets, xpSuffix:trainingXpSuffix(targets),
                 condition:partyRunCondition(s,row,settings,now),profile:JSON.stringify(partyMons(s).map(rosterCombatKey)),down:0,hp:new Map(partyMons(s).map(m=>[m.uid,m.hp])),
-                expenses:routeExpenseSignature(s), party: JSON.stringify(s.team || []), ledger: !!ledger, items: itemSnapshot(s,ledger) };
+                expenses:routeExpenseSignature(s), party: JSON.stringify(s.team || []), ledger: !!ledger, items: itemSnapshot(s,ledger),candyUse:trainingCandyUse(s) };
         }
         observe(s, row, settings, now, goals) {
             const old = this.sample;
@@ -8773,6 +8834,8 @@
                 });
                 if(gains.every(gain=>gain!=null))xp=gains.reduce((a,b)=>a+b,0);
             }else if(!targets&&!old.targets&&old.xp!=null&&currentXp!=null&&currentXp>=old.xp)xp=currentXp-old.xp;
+            const candyUse=trainingCandyUse(s),knownCandyUse=old.candyUse!==null&&candyUse!==null;
+            if(candyUse!==null&&(old.candyUse??noCandyUse)!==candyUse)xp=null;
             // Ordinary leagues increment runs once per chapter. A return to the
             // first room alone is not evidence that all league chapters were cleared.
             const completeLoop=!row.league||(s.adv.runs||0)-old.run>=row.members.length;
@@ -8786,6 +8849,12 @@
                     const key=old.key+old.xpSuffix,record=old.xpSuffix?this.metrics[key]||{net:0,seconds:0,runs:0}:m;
                     if(old.xpSuffix&&record.xpRuns>=8){record.xp*=.75;record.xpSeconds*=.75;record.xpRuns*=.75;}
                     record.xp=(record.xp||0)+result.xp;record.xpSeconds=(record.xpSeconds||0)+seconds;record.xpRuns=(record.xpRuns||0)+1;
+                    if(knownCandyUse){
+                        if(record.battleXpRuns>=8){record.battleXp*=.75;record.battleXpSeconds*=.75;record.battleXpRuns*=.75;}
+                        record.battleXp=(record.battleXp||0)+result.xp;
+                        record.battleXpSeconds=(record.battleXpSeconds||0)+seconds;
+                        record.battleXpRuns=(record.battleXpRuns||0)+1;
+                    }
                     record.xpMultiplier=DATA.economy.xpMultipliers[economicRegion(s)];record.at=now;this.metrics[key]=record;
                 }
                 if(old.items && (!ledger || Object.entries(old.items).every(([id,count])=>itemCounter(s,id)>=count))){
@@ -14483,7 +14552,7 @@
             const cfg=this.settings;
             return JSON.stringify([this.localSnapshot.sourceEpoch,cfg.mode,kind,cfg.region,cfg.speed,cfg.autoTeam,
                 s.autoSwitch!==false,helperSwitchEnabled(s,cfg),s.link?.side,s.link?.to,
-                kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
+                kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,cfg.trainCandyYield,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
         }
         farmingTeamHeld(s,now,check=this.teamCheck){
             const row=this.target,party=s.team.join('|');
@@ -14513,23 +14582,36 @@
             if(!this.visit||this.target?.key!==row.key||!this.routeReached(s,row)||
                 this.settings.autoTeam&&this.strictPlanning&&!this.farmingTeamHeld(s,now)||
                 s.road?.length&&s.road.join('|')!==s.team.join('|'))return;
-            this.visit.farmPlan={kind,row,rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
+            this.visit.farmPlan={kind,row,rows,battleRows:rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
         }
         updateHeldFarmSample(s,sample,now){
             const kind=this.settings.mode==='train'?'xp':'money',held=this.heldFarm(s,kind,now);
             if(!held)return;
-            const amount=kind==='xp'?sample.xp:sample.net;
+            if(kind==='xp'){
+                this.refreshHeldXp(s,held,now);
+                return;
+            }
+            const amount=sample.net;
             if(!Number.isFinite(amount)||!(sample.seconds>0))return;
-            const record=this.metrics[metricsKey(s,held.row,this.settings,now)+(kind==='xp'?trainingXpSuffix(trainingXpTargets(s,this.settings)):'')];
-            const seconds=kind==='xp'?record?.xpSeconds:record?.seconds,net=kind==='xp'?record?.xp:record?.net;
+            const record=this.metrics[metricsKey(s,held.row,this.settings,now)];
+            const seconds=record?.seconds,net=record?.net;
             const rate=seconds>0&&Number.isFinite(net)?net/seconds*60:amount/sample.seconds*60;
-            const runs=kind==='xp'?record?.xpRuns:record?.runs;
+            const runs=record?.runs;
             held.row={...held.row,rate,actualRate:rate,measured:true,samples:runs??((held.row.samples||0)+1)};
             held.rows=held.rows.map(row=>row.key===held.row.key?held.row:row).sort(compareYieldRows);
         }
+        refreshHeldXp(s,held,now){
+            if(held.rows.some(row=>!row.battleFit))return;
+            const request=yieldRankingRequest('xp',s,this.settings,this.metrics,now);
+            held.rows=request.refreshRows(held.battleRows??held.rows);
+            held.row=held.rows.find(row=>row.key===held.row.key)??held.row;
+        }
         rankedYieldRoutes(s,kind,cooldowns=this.cooldowns,now=Date.now(),view=false){
             const held=this.heldFarm(s,kind,now);
-            if(held)return availableRankedRoutes(held.rows,cooldowns,now);
+            if(held){
+                if(kind==='xp')this.refreshHeldXp(s,held,now);
+                return availableRankedRoutes(held.rows,cooldowns,now);
+            }
             const request=yieldRankingRequest(kind,s,this.settings,this.metrics,now,{separateMoney:true});
             const rows=this.evaluateRouteRanking(request,cooldowns,now,view);
             if(!rows?.length)return rows;
@@ -14602,7 +14684,7 @@
             const rank=cooldowns=>mode==='item'?itemRanking(s,this.settings,this.metrics,cooldowns,now):this.rankedYieldRoutes(s,'xp',cooldowns,now);
             const held=mode==='train'&&this.heldFarm(s,'xp',now);
             const all=mode==='item'?rank({}):null;
-            const rows=all?all.filter(row=>!(this.cooldowns[row.key]>now)):held?.rows||rank(this.cooldowns);
+            const rows=all?all.filter(row=>!(this.cooldowns[row.key]>now)):held&&!this.settings.trainCandyYield?held.rows:rank(this.cooldowns);
             if(all){
                 const best=all[0],open=rows[0],here=rows.find(row=>row.key===this.target?.key&&row.members.includes(s.adv.chapter));
                 const chosen=here&&!this.routeWorthSwitch(s,here,open,now,'item')?here:open;
@@ -14641,16 +14723,17 @@
             const current = rows.find(row => row.key === this.target?.key);
             const label = mode === 'item' ? `${ITEMS.get(this.settings.itemId)?.name} · 本次 ${Math.max(0, itemCounter(s, this.settings.itemId) - this.startItems)}/${this.settings.itemQuantity}` : `练级至 Lv.${this.settings.trainLevel}`;
             if(mode==='train'&&current&&current.members.includes(s.adv.chapter)&&this.visit){
-                if(!held){
+                const rateLabel=this.settings.trainCandyYield?'含糖估算':current.measured?'战斗实测':'战斗预计';
+                if(!held||this.settings.trainCandyYield){
                     const next=rows[0],switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
                     if(safe&&switchRoute){
-                        this.log(`选择练级路线：${current.name} → ${next.name} · ${Math.round(next.rate)} EXP/分钟`);
+                        this.log(`选择练级路线：${current.name} → ${next.name} · ${this.settings.trainCandyYield?'含糖估算 ':''}${Math.round(next.rate)} EXP/分钟`);
                         this.travel(next,now);return;
                     }
-                    if(!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
+                    if(!held&&!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
                 }
                 this.target=current;
-                this.status=`${label} · ${current.name} · ${current.measured?'实测':'预计'} ${Math.round(current.rate)} EXP/分钟`;
+                this.status=`${label} · ${current.name} · ${rateLabel} ${Math.round(current.rate)} EXP/分钟`;
                 this.driver.nav('adventure');return;
             }
             if (mode==='item'&&current&&current.members.includes(s.adv.chapter)&&!this.routeWorthSwitch(s,current,rows[0],now,'item')) {
@@ -15375,7 +15458,8 @@
             if(next.trainingSafe&&!current.trainingSafe&&kind==='xp')return true;
             if(!(next.rate>0))return false;
             if(kind!=='xp'&&this.visit&&now-this.visit.started<15000)return false;
-            const dependable=row=>kind==='item'?row.useMeasuredTime:row.measured&&row.samples>=(kind==='xp'?3:2);
+            const dependable=row=>kind==='item'?row.useMeasuredTime:row.rankWithCandy?
+                row.battleSamples>=3&&row.candyMeasuredTime:row.measured&&row.samples>=(kind==='xp'?3:2);
             const threshold=dependable(current)&&dependable(next)?.05:.08;
             const incumbent=kind==='money'&&current.measured&&current.samples<2&&Number.isFinite(current.estimatedReward)&&current.estimatedSeconds>0
                 ?(current.rate+current.estimatedReward/current.estimatedSeconds*60)/2:current.rate;
@@ -18277,7 +18361,9 @@
                 </div>
                 <div data-fields="roam" class="hidden"><div class="field"><span>游荡目标</span><select data-setting="roamId" aria-label="游荡宝可梦目标"></select></div><div class="field"><span>搜寻时限（分钟）</span><input data-setting="roamMinutes" type="number" min="0" max="720" aria-label="游荡搜寻时限，0 为不限时"></div>${roamingBallControl('roam')}<div class="hint">填 0 持续在线追踪，或填 5–720 分钟限时。捕获确认后完成。游荡目标为普通色；真正离线不会产生新遭遇。</div></div>
                 <div data-fields="item" class="hidden"><div class="field"><span>搜索道具</span><input id="item-search" type="search" placeholder="名称或英文编号" aria-label="筛选道具"></div><div class="field"><span>道具目标</span><select data-setting="itemId" aria-label="道具目标"></select></div><div class="field"><span>本次获取</span><input data-setting="itemQuantity" type="number" min="1" max="99999" aria-label="本次道具数量"></div><div id="item-field-insight"></div></div>
-                <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div><label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
+                <div data-fields="train" class="hidden"><div class="field"><span>快捷选择</span><select data-setting="trainUid" aria-label="练级对象"><option value="team">当前冒险队伍 · 全队</option></select></div><fieldset class="trainee-list"><legend id="train-count">练级目标</legend><div id="train-members" class="checks"></div><details id="train-pc-field"><summary>从电脑勾选成员</summary><input id="train-search" type="search" placeholder="名称、编号或成员 UID" aria-label="搜索电脑成员"><div id="train-pc" class="checks"></div><button type="button" id="train-more">显示更多成员</button></details><small id="train-selection-hint"></small></fieldset><div class="field"><span>目标等级</span><input data-setting="trainLevel" type="number" min="1" max="100" aria-label="目标等级"></div>
+                    <label class="setting"><span>计入掉落经验糖选图</span><input data-setting="trainCandyYield" type="checkbox" aria-describedby="train-candy-yield-hint"></label><div class="hint" id="train-candy-yield-hint">糖果入库，达标耗时按战斗经验估算。</div>
+                    <label id="train-gems-toggle"><input data-setting="trainGems" type="checkbox">使用库存宝石升阶（指定目标 · Lv.100）</label><div id="train-rank-settings"><label class="field"><span>目标阶数</span><input type="number" data-setting="trainRank" min="1" max="5"></label><small>仅对指定的最终形态生效。目标等级设为 100 后，升阶会回到 Lv.5，再练至 Lv.100。每颗宝石占一份道具额度。</small></div></div>
                 <div data-fields="progress" class="hidden"><div class="field"><span>完成章节</span><select data-setting="progressUntil" aria-label="主线目标章节"></select></div><label class="setting"><span><input type="checkbox" data-setting="autoTravel">达到条件后自动跨地区开局</span></label></div>
                 <div data-fields="shiny" class="hidden wild-handoff-card">
                     <label class="purchase-toggle" for="shiny-fast-route"><strong>快图攒次数 · 回目标图刷闪</strong><span id="shiny-fast-state">已关闭</span><input id="shiny-fast-route" data-setting="shinyFastRoute" type="checkbox" role="switch" aria-describedby="shiny-fast-hint"></label>
@@ -19335,7 +19421,7 @@
                 }
                 const gained=engine.started&&engine.trainingSelection===settings.trainUid&&xp!=null&&engine.startTrainingXp!=null?Math.max(0,xp-engine.startTrainingXp):0;
                 primary = gained.toLocaleString(); primaryLabel = engine.trainingXpRebased?'恢复后新增 EXP':settings.trainUid==='team'?'本次全队 EXP':'练级对象 EXP'; goalLabel = `目标 Lv.${settings.trainLevel} · 上限 ${p.cap || '—'}`; goalValue = `${p.targets.filter(m=>m.level>=settings.trainLevel).length}/${p.targets.length} 达标`; percent = p.targets.length ? p.targets.reduce((n,m)=>n+Math.min(1,m.level/settings.trainLevel),0)/p.targets.length*100 : 0;
-                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。按全队经验/分钟选图，达到目标或当前等级上限时停止；不使用糖果。`;
+                hint = p.missing ? '所选目标不在当前冒险队伍中，请重新选择。' : `当前 ${p.targets.map(m=>`${MONS.get(m.id)?.name || m.id} Lv.${m.level}`).join('、')}。${settings.trainCandyYield?'按含掉落经验糖的收益选图，糖果入库。':'按战斗经验选图。'}达到目标或当前等级上限时停止。`;
             } else if (mode === 'money') { goalLabel = '金币目标'; goalValue = settings.moneyTarget ? `${s.money.toLocaleString()} / ${settings.moneyTarget.toLocaleString()}` : '持续刷钱'; percent = settings.moneyTarget ? s.money/settings.moneyTarget*100 : 0; }
             else if(mode==='shiny'){const goals=shinyGoals(settings),left=missingShinies(s,settings).length;primary=(goals.length-left)+'/'+goals.length;primaryLabel='目标异色';goalLabel=goals.slice(0,3).map(id=>MONS.get(id).name).join('、')+(goals.length>3?' 等':'');goalValue=`${shinyRoutes?.length||0} 张可刷地图`;percent=(goals.length-left)/goals.length*100;hint='按当前野生遭遇表、轮换与特殊现象选图。运行实况显示各地图每轮预计遇到目标物种的次数，捕获目标异色后完成。';}
             else if(mode==='breed'){
@@ -19450,7 +19536,8 @@
                     const held=prep?engine.coach.heldTrainingRoutes(s,prep):engine.heldFarm(s,'xp',now)?.rows;
                     if(held){rows=held;retained=true;}
                     else{
-                        const request=prep?preparationRankingRequest(s,engine.settings,prep,engine.metrics,now):yieldRankingRequest('xp',s,engine.settings,engine.metrics,now);
+                        const trainingSettings=preview?{...engine.settings,mode:'train',trainUid:'team',trainCandyYield:false}:engine.settings;
+                        const request=prep?preparationRankingRequest(s,engine.settings,prep,engine.metrics,now):yieldRankingRequest('xp',s,trainingSettings,engine.metrics,now);
                         const cooldowns=prep?(prep.avoid||{}):engine.cooldowns;
                         rows=engine.evaluateRouteRanking(request,cooldowns,now,true);
                         if(rows!==null)leagueNotes=excludedTrainingLeagues(request,rows,cooldowns,now);
@@ -19469,7 +19556,7 @@
                     }
                     return;
                 }
-                signature=JSON.stringify([mode,preview,!!prep,retained,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id])]);
+                signature=JSON.stringify([mode,preview,!!prep,retained,mode==='train'&&engine.settings.trainCandyYield,prep?prep.route?.key:engine.target?.key,(preview||mode==='train')&&s.adv.chapter,leagueNotes,rows.map(row=>[row.key,row.name,row.rate,row.measured,row.useMeasuredTime,row.actualRate,row.samples,row.projectedMoneyRate,row.projectedMoneyTurns,row.planCoverage,row.leagueTraining?.failedAt,row.leagueTraining?.stopReason,row.estimatedSeconds,row.estimatedReward,row.battleFit?.roamingRisk?.id,row.battleRate,row.combinedRate,row.battleSamples,row.candyMeasuredTime])]);
             }
             if(signature!==null&&signature===viewSignature)return;viewSignature=signature;
             const view = query('#view'), scroll = view.scrollTop; view.replaceChildren();
@@ -19487,7 +19574,13 @@
                     const table=document.createElement('table');table.innerHTML='<thead><tr><th>地图</th><th>预计目标遭遇 / 轮</th></tr></thead><tbody></tbody>';
                     for(const row of shinyRoutes){const tr=document.createElement('tr');textCell(tr,row.name);textCell(tr,row.expected.toLocaleString('zh-CN',{maximumSignificantDigits:3}));table.tBodies[0].appendChild(tr);}view.appendChild(table);if(!shinyRoutes.length)view.append('当前范围、时段和地图退避条件下暂无可用路线。');
                 } else {
-                    if(retained){
+                    const showCandy=mode==='train'&&!prep;
+                    const rankWithCandy=showCandy&&!preview&&engine.settings.trainCandyYield;
+                    if(showCandy&&rows.length){
+                        const note=document.createElement('div');note.className='hint';
+                        note.textContent=(rankWithCandy?'按含糖收益选图。':'按战斗经验选图。')+'含糖估算按目标剩余经验和地图掉落计算。糖果入库，达标耗时按战斗经验显示。';
+                        view.appendChild(note);
+                    }else if(retained){
                         const note=document.createElement('div');note.className='hint';note.textContent='沿用已规划的路线与队伍。继续记录整轮实测，战败后复评。';view.appendChild(note);
                     }else if(mode==='train'&&rows.length){
                         const note=document.createElement('div');note.className='hint';note.textContent=preview?'按当前队伍比较各地图的每分钟经验。':trainingComparison(rows,s.adv.chapter,!!prep);view.appendChild(note);
@@ -19503,22 +19596,33 @@
                         view.appendChild(note);
                     }
                     const table = document.createElement('table');
-                    table.innerHTML = `<thead><tr><th>地图</th><th>${mode === 'item' ? '实得/小时（样本）' : '来源 / 整轮'}</th><th>${mode === 'item' ? '预计个/小时' : mode === 'train' ? 'EXP/分钟' : '₽/分钟'}</th></tr></thead><tbody></tbody>`;
+                    table.innerHTML = showCandy?'<thead><tr><th>地图</th><th>来源</th><th>战斗EXP/分</th><th>含糖EXP/分</th></tr></thead><tbody></tbody>':
+                        `<thead><tr><th>地图</th><th>${mode === 'item' ? '实得/小时（样本）' : '来源 / 整轮'}</th><th>${mode === 'item' ? '预计个/小时' : mode === 'train' ? 'EXP/分钟' : '₽/分钟'}</th></tr></thead><tbody></tbody>`;
+                    const countText=value=>Number.isFinite(value)?Math.round(value).toLocaleString():'—';
                     const selectedKey=prep?prep.route?.key:engine.target?.key;
                     for(const league of leagueNotes){
                         const tr=table.tBodies[0].insertRow();
                         textCell(tr,league.name+'已解锁');textCell(tr,'暂不选图');textCell(tr,league.rate===null?'—':Math.round(league.rate).toLocaleString());
+                        if(showCandy)textCell(tr,'—');
                         const detail=table.tBodies[0].insertRow().insertCell();
-                        detail.colSpan=3;detail.className='hint warn';detail.style.textAlign='left';detail.textContent=league.reason;
+                        detail.colSpan=showCandy?4:3;detail.className='hint warn';detail.style.textAlign='left';detail.textContent=league.reason;
                     }
                     for(const row of rows){
                         const tr=document.createElement('tr'),selected=preview?row.members.includes(s.adv.chapter):selectedKey===row.key;
                         tr.classList.toggle('active',selected);textCell(tr,(selected?'▶ ':'')+row.name);
                         let source='估算';
                         if(mode==='item')source=row.measured?(row.actualRate*60).toFixed(2)+'（'+Math.floor(row.samples)+' 轮）':'暂无样本';
-                        else if(row.measured)source=(mode==='train'&&row.samples<2?'估算＋实测':'实测')+' / '+Math.floor(row.samples);
+                        else if(rankWithCandy&&row.battleSamples>0)source=(row.battleSamples<2?'估算＋实测':'战斗实测')+' / '+Math.floor(row.battleSamples);
+                        else if(rankWithCandy&&row.candyMeasuredTime)source='实测轮时';
+                        else if(!rankWithCandy&&row.measured)source=(mode==='train'&&row.samples<2?'估算＋实测':'实测')+' / '+Math.floor(row.samples);
                         else if(mode==='train'&&row.leagueTraining?.partial)source='前 '+row.leagueTraining.completedMembers.length+' 关估算';
-                        textCell(tr,source);textCell(tr,mode==='item'?(row.rate*60).toFixed(2):Math.round(row.rate).toLocaleString());table.tBodies[0].appendChild(tr);
+                        textCell(tr,source);
+                        textCell(tr,mode==='item'?(row.rate*60).toFixed(2):countText(rankWithCandy?row.battleRate:row.rate));
+                        if(showCandy){
+                            textCell(tr,countText(row.combinedRate));
+                            tr.lastChild.title=`用于含糖估算的战斗经验 ${countText(row.battleRate)} ＋ 经验糖 ${countText(row.candyRate)} EXP/分`;
+                        }
+                        table.tBodies[0].appendChild(tr);
                         if(mode==='money'&&row.battleFit?.roamingRisk){
                             const detail=table.tBodies[0].insertRow().insertCell();
                             detail.colSpan=3;detail.className='hint warn';detail.style.textAlign='left';
@@ -19536,7 +19640,7 @@
                         }
                         if(mode==='train'&&row.leagueTraining?.failedAt!=null&&row.samples<2){
                             const detail=table.tBodies[0].insertRow().insertCell();
-                            detail.colSpan=3;detail.className='hint';detail.style.textAlign='left';
+                            detail.colSpan=showCandy?4:3;detail.className='hint';detail.style.textAlign='left';
                             detail.textContent=CHAPTERS.get(row.leagueTraining.failedAt).name+'：'+row.leagueTraining.stopReason+'。估算已计入挑战和重开耗时。';
                         }
                     }
@@ -19740,7 +19844,7 @@
         function goalIdentity(cfg){
             const keys={
                 dex:['dexSpecies','dexWeather','dexRegions'],shiny:['shinyId','shinySpecies','shinyWeather','shinyRegions'],
-                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems'],
+                legend:['legendId','legendIds','legendTier'],roam:['roamId'],item:['itemId'],train:['trainUid','trainUids','trainLevel','trainRank','trainGems','trainCandyYield'],
                 breed:['breedId','breedShiny'],elite:['eliteRegion','eliteTier'],world:['worldCapture'],
                 resource:['resourceItem','resourceAction','useUid'],progress:['progressUntil'],
             };

@@ -2604,7 +2604,7 @@
             const cfg=this.settings;
             return JSON.stringify([this.localSnapshot.sourceEpoch,cfg.mode,kind,cfg.region,cfg.speed,cfg.autoTeam,
                 s.autoSwitch!==false,helperSwitchEnabled(s,cfg),s.link?.side,s.link?.to,
-                kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
+                kind==='xp'?[cfg.trainUid,cfg.trainUids,cfg.trainLevel,cfg.trainCandyYield,this.trainProtected]:[cfg.moneyTarget,cfg.stopMinutes]]);
         }
         farmingTeamHeld(s,now,check=this.teamCheck){
             const row=this.target,party=s.team.join('|');
@@ -2634,23 +2634,36 @@
             if(!this.visit||this.target?.key!==row.key||!this.routeReached(s,row)||
                 this.settings.autoTeam&&this.strictPlanning&&!this.farmingTeamHeld(s,now)||
                 s.road?.length&&s.road.join('|')!==s.team.join('|'))return;
-            this.visit.farmPlan={kind,row,rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
+            this.visit.farmPlan={kind,row,rows,battleRows:rows,inputs:this.farmPlanningKey(s,kind),party:s.team.join('|'),deaths:totalDeaths(s,row)};
         }
         updateHeldFarmSample(s,sample,now){
             const kind=this.settings.mode==='train'?'xp':'money',held=this.heldFarm(s,kind,now);
             if(!held)return;
-            const amount=kind==='xp'?sample.xp:sample.net;
+            if(kind==='xp'){
+                this.refreshHeldXp(s,held,now);
+                return;
+            }
+            const amount=sample.net;
             if(!Number.isFinite(amount)||!(sample.seconds>0))return;
-            const record=this.metrics[metricsKey(s,held.row,this.settings,now)+(kind==='xp'?trainingXpSuffix(trainingXpTargets(s,this.settings)):'')];
-            const seconds=kind==='xp'?record?.xpSeconds:record?.seconds,net=kind==='xp'?record?.xp:record?.net;
+            const record=this.metrics[metricsKey(s,held.row,this.settings,now)];
+            const seconds=record?.seconds,net=record?.net;
             const rate=seconds>0&&Number.isFinite(net)?net/seconds*60:amount/sample.seconds*60;
-            const runs=kind==='xp'?record?.xpRuns:record?.runs;
+            const runs=record?.runs;
             held.row={...held.row,rate,actualRate:rate,measured:true,samples:runs??((held.row.samples||0)+1)};
             held.rows=held.rows.map(row=>row.key===held.row.key?held.row:row).sort(compareYieldRows);
         }
+        refreshHeldXp(s,held,now){
+            if(held.rows.some(row=>!row.battleFit))return;
+            const request=yieldRankingRequest('xp',s,this.settings,this.metrics,now);
+            held.rows=request.refreshRows(held.battleRows??held.rows);
+            held.row=held.rows.find(row=>row.key===held.row.key)??held.row;
+        }
         rankedYieldRoutes(s,kind,cooldowns=this.cooldowns,now=Date.now(),view=false){
             const held=this.heldFarm(s,kind,now);
-            if(held)return availableRankedRoutes(held.rows,cooldowns,now);
+            if(held){
+                if(kind==='xp')this.refreshHeldXp(s,held,now);
+                return availableRankedRoutes(held.rows,cooldowns,now);
+            }
             const request=yieldRankingRequest(kind,s,this.settings,this.metrics,now,{separateMoney:true});
             const rows=this.evaluateRouteRanking(request,cooldowns,now,view);
             if(!rows?.length)return rows;
@@ -2723,7 +2736,7 @@
             const rank=cooldowns=>mode==='item'?itemRanking(s,this.settings,this.metrics,cooldowns,now):this.rankedYieldRoutes(s,'xp',cooldowns,now);
             const held=mode==='train'&&this.heldFarm(s,'xp',now);
             const all=mode==='item'?rank({}):null;
-            const rows=all?all.filter(row=>!(this.cooldowns[row.key]>now)):held?.rows||rank(this.cooldowns);
+            const rows=all?all.filter(row=>!(this.cooldowns[row.key]>now)):held&&!this.settings.trainCandyYield?held.rows:rank(this.cooldowns);
             if(all){
                 const best=all[0],open=rows[0],here=rows.find(row=>row.key===this.target?.key&&row.members.includes(s.adv.chapter));
                 const chosen=here&&!this.routeWorthSwitch(s,here,open,now,'item')?here:open;
@@ -2762,16 +2775,17 @@
             const current = rows.find(row => row.key === this.target?.key);
             const label = mode === 'item' ? `${ITEMS.get(this.settings.itemId)?.name} · 本次 ${Math.max(0, itemCounter(s, this.settings.itemId) - this.startItems)}/${this.settings.itemQuantity}` : `练级至 Lv.${this.settings.trainLevel}`;
             if(mode==='train'&&current&&current.members.includes(s.adv.chapter)&&this.visit){
-                if(!held){
+                const rateLabel=this.settings.trainCandyYield?'含糖估算':current.measured?'战斗实测':'战斗预计';
+                if(!held||this.settings.trainCandyYield){
                     const next=rows[0],switchRoute=this.routeWorthSwitch(s,current,next,now,'xp');
                     if(safe&&switchRoute){
-                        this.log(`选择练级路线：${current.name} → ${next.name} · ${Math.round(next.rate)} EXP/分钟`);
+                        this.log(`选择练级路线：${current.name} → ${next.name} · ${this.settings.trainCandyYield?'含糖估算 ':''}${Math.round(next.rate)} EXP/分钟`);
                         this.travel(next,now);return;
                     }
-                    if(!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
+                    if(!held&&!switchRoute)this.rememberFarm(s,'xp',current,rows,now);
                 }
                 this.target=current;
-                this.status=`${label} · ${current.name} · ${current.measured?'实测':'预计'} ${Math.round(current.rate)} EXP/分钟`;
+                this.status=`${label} · ${current.name} · ${rateLabel} ${Math.round(current.rate)} EXP/分钟`;
                 this.driver.nav('adventure');return;
             }
             if (mode==='item'&&current&&current.members.includes(s.adv.chapter)&&!this.routeWorthSwitch(s,current,rows[0],now,'item')) {
@@ -3496,7 +3510,8 @@
             if(next.trainingSafe&&!current.trainingSafe&&kind==='xp')return true;
             if(!(next.rate>0))return false;
             if(kind!=='xp'&&this.visit&&now-this.visit.started<15000)return false;
-            const dependable=row=>kind==='item'?row.useMeasuredTime:row.measured&&row.samples>=(kind==='xp'?3:2);
+            const dependable=row=>kind==='item'?row.useMeasuredTime:row.rankWithCandy?
+                row.battleSamples>=3&&row.candyMeasuredTime:row.measured&&row.samples>=(kind==='xp'?3:2);
             const threshold=dependable(current)&&dependable(next)?.05:.08;
             const incumbent=kind==='money'&&current.measured&&current.samples<2&&Number.isFinite(current.estimatedReward)&&current.estimatedSeconds>0
                 ?(current.rate+current.estimatedReward/current.estimatedSeconds*60)/2:current.rate;

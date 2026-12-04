@@ -1,4 +1,4 @@
-# PokéCatch 自动助手
+# PokéCatch 自动助手 **停止更新**
 
 适用于 [PokéCatch](https://pokecatch-online.app/) 的 Tampermonkey 用户脚本。当前版本 **8.9.7**。
 
